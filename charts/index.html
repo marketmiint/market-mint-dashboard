@@ -1158,7 +1158,7 @@ body.popped #po{display:none}
     const lastT = BARS[BARS.length - 1].timestamp;
     const lv = (price, t, c) => { if (price != null) chart.createOverlay({ name: "mmLevel", groupId: "bo", lock: true, points: [{ timestamp: lastT, value: price }], extendData: { t, c } }); };
     if (r.stage === "forming") lv(r.pivot, "Pivot", "#3b8a4c");
-    else { lv(r.entry, "Breakout", "#111827"); lv(r.stop, "8% stop", DN); }
+    else { lv(r.entry, "Breakout", INK); lv(r.stop, "8% stop", DN); }
     const k = (BOD.charts || {})[SYM], i0 = k && BOD.dates ? BOD.dates.indexOf(k.d0) : -1;
     // Breakout Desk keeps only ~150 days per stock, so a base that began earlier is cut at that window's first day while its
     // low comes from the whole base. Rebuild each box from our own full history: start = the peak that began the base
