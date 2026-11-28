@@ -77,3 +77,8 @@ footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 @media (min-width:761px){.mmh .mmlive:not([hidden])+.join{margin-left:0}}
 @keyframes mmpulse{50%{opacity:.35}}
 @media (max-width:760px){.mmh .mmlive{order:3;width:100%;margin-left:0}}
+/* dark mode: dark text on bright accents */
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .mmh .join{color:#06120e}
+}
+:root[data-theme="dark"] .mmh .join{color:#06120e}

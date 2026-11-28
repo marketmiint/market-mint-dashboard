@@ -82,3 +82,8 @@ td .co b{font-size:14px}
 .shr:hover{color:var(--mint-d);border-color:var(--mint-d)}
 .mmtoast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:99}
 .mmtoast.on{opacity:1;transform:translate(-50%,0)}
+/* dark mode: dark text on bright accents */
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .btn.p,:root:not([data-theme="light"]) .badge,:root:not([data-theme="light"]) .s80,:root:not([data-theme="light"]) .s65,:root:not([data-theme="light"]) .btn2 .n,:root:not([data-theme="light"]) .tool .btn.on{color:#06120e}
+}
+:root[data-theme="dark"] .btn.p,:root[data-theme="dark"] .badge,:root[data-theme="dark"] .s80,:root[data-theme="dark"] .s65,:root[data-theme="dark"] .btn2 .n,:root[data-theme="dark"] .tool .btn.on{color:#06120e}

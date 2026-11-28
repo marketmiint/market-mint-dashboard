@@ -312,6 +312,39 @@ body.popped #po{display:none}
   .cside{right:0;top:0;width:88vw}
   .cside:not([hidden]) ~ .crail{display:none}
 }
+/* dark mode fixes */
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .ctools button.on,:root:not([data-theme="light"]) .crail button.on,:root:not([data-theme="light"]) .cbot .bb.on,:root:not([data-theme="light"]) .dbar .b.on,:root:not([data-theme="light"]) .bocat{background:#14281f;color:#5fdca5}
+:root:not([data-theme="light"]) .wrow.on,:root:not([data-theme="light"]) .wpr.on{background:#14281f}
+:root:not([data-theme="light"]) .erow.on{background:#2a2210}
+:root:not([data-theme="light"]) .bocat{border-color:#24543a}.bocat .sw2{background:var(--card);color:#5fdca5;border-color:#24543a}
+:root:not([data-theme="light"]) .cwrap .clg{background:rgba(17,20,24,.85)}
+:root:not([data-theme="light"]) .irow:hover{background:rgba(17,20,24,.95)}
+:root:not([data-theme="light"]) .irow.off .inm,:root:not([data-theme="light"]) .irow.off .inm i{color:#6b7280}
+:root:not([data-theme="light"]) .wpt button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+:root:not([data-theme="light"]) .imp .drop.over,:root:not([data-theme="light"]) .imp .drop:hover{background:#13203a}
+:root:not([data-theme="light"]) .imp .fr em{color:#e8b54a}
+:root:not([data-theme="light"]) .wpr.add,:root:not([data-theme="light"]) .lpk button,:root:not([data-theme="light"]) .wrow .wcp{color:#5fdca5}
+:root:not([data-theme="light"]) .wfl .wfb.on,:root:not([data-theme="light"]) .erow .up{color:#7aa7ff}
+:root:not([data-theme="light"]) .wst.on{color:#f0b44c;border-color:#6b4f1d}
+:root:not([data-theme="light"]) .hint{background:#e8ebef;color:#111418}
+:root:not([data-theme="light"]) .wbo,:root:not([data-theme="light"]) .boinfo{background:#14281f;color:#5fdca5}
+}
+:root[data-theme="dark"] .ctools button.on,:root[data-theme="dark"] .crail button.on,:root[data-theme="dark"] .cbot .bb.on,:root[data-theme="dark"] .dbar .b.on,:root[data-theme="dark"] .bocat{background:#14281f;color:#5fdca5}
+:root[data-theme="dark"] .wrow.on,:root[data-theme="dark"] .wpr.on{background:#14281f}
+:root[data-theme="dark"] .erow.on{background:#2a2210}
+:root[data-theme="dark"] .bocat{border-color:#24543a}.bocat .sw2{background:var(--card);color:#5fdca5;border-color:#24543a}
+:root[data-theme="dark"] .cwrap .clg{background:rgba(17,20,24,.85)}
+:root[data-theme="dark"] .irow:hover{background:rgba(17,20,24,.95)}
+:root[data-theme="dark"] .irow.off .inm,:root[data-theme="dark"] .irow.off .inm i{color:#6b7280}
+:root[data-theme="dark"] .wpt button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+:root[data-theme="dark"] .imp .drop.over,:root[data-theme="dark"] .imp .drop:hover{background:#13203a}
+:root[data-theme="dark"] .imp .fr em{color:#e8b54a}
+:root[data-theme="dark"] .wpr.add,:root[data-theme="dark"] .lpk button,:root[data-theme="dark"] .wrow .wcp{color:#5fdca5}
+:root[data-theme="dark"] .wfl .wfb.on,:root[data-theme="dark"] .erow .up{color:#7aa7ff}
+:root[data-theme="dark"] .wst.on{color:#f0b44c;border-color:#6b4f1d}
+:root[data-theme="dark"] .hint{background:#e8ebef;color:#111418}
+:root[data-theme="dark"] .wbo,:root[data-theme="dark"] .boinfo{background:#14281f;color:#5fdca5}
 </style>
 </head>
 <body data-root="../" class="cpg">
@@ -391,6 +424,7 @@ body.popped #po{display:none}
   const DAY = 86400000;
   const css = (k, f) => (getComputedStyle(document.documentElement).getPropertyValue(k) || "").trim() || f;
   const UP = css("--up", "#0f8f55"), DN = css("--down", "#d0342c"), INK = css("--ink", "#111827"), MUT = css("--muted", "#6b7280"), LINE = css("--line", "#e8eaef"), CARD = css("--card", "#ffffff");
+  const DARKBG = /^#[0-9a-f]{6}$/i.test(CARD) && parseInt(CARD.slice(1, 3), 16) < 100;
   const fmtD = t => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const num = (p, d) => p == null ? "–" : Number(p).toLocaleString("en-IN", { minimumFractionDigits: d ?? (Math.abs(p) < 100 ? 2 : 1), maximumFractionDigits: d ?? (Math.abs(p) < 100 ? 2 : 1) });
   const vol = v => !v ? "–" : v >= 1e7 ? (v / 1e7).toFixed(2) + " Cr" : v >= 1e5 ? (v / 1e5).toFixed(2) + " L" : Math.round(v).toLocaleString("en-IN");
@@ -495,7 +529,7 @@ body.popped #po{display:none}
     createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length) return []; const x = o.extendData || {};
       return [{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [6, 4] }, ignoreEvent: true },
         { type: "text", attrs: { x: b.width - 8, y: c[0].y - 3, text: x.t + " ₹" + num(o.points[0].value), align: "right", baseline: "bottom" },
-          styles: { color: x.c, backgroundColor: "rgba(255,255,255,.85)", borderColor: "transparent", paddingLeft: 4, paddingRight: 4, paddingTop: 1, paddingBottom: 1, size: 11, weight: 700 }, ignoreEvent: true }]; } });
+          styles: { color: x.c, backgroundColor: DARKBG ? "rgba(17,20,24,.85)" : "rgba(255,255,255,.85)", borderColor: "transparent", paddingLeft: 4, paddingRight: 4, paddingTop: 1, paddingBottom: 1, size: 11, weight: 700 }, ignoreEvent: true }]; } });
   K.registerOverlay({ name: "mmBase", totalStep: 3, needDefaultPointFigure: false,
     createPointFigures: ({ coordinates: c, overlay: o }) => { if (c.length < 2) return []; const x = o.extendData || {}, col = x.on ? "#3b8a4c" : "#9ca3af";
       return [{ type: "polygon", attrs: { coordinates: [c[0], { x: c[1].x, y: c[0].y }, c[1], { x: c[0].x, y: c[1].y }] },
@@ -690,7 +724,7 @@ body.popped #po{display:none}
       xAxis: { axisLine: { color: LINE }, tickLine: { color: LINE }, tickText: { color: MUT, size: 11.5 } },
       yAxis: { axisLine: { color: LINE }, tickLine: { color: LINE }, tickText: { color: MUT, size: 11.5 } },
       separator: { color: LINE },
-      crosshair: { horizontal: { line: { color: "#9ca3af" }, text: { backgroundColor: INK } }, vertical: { line: { color: "#9ca3af" }, text: { backgroundColor: INK } } },
+      crosshair: { horizontal: { line: { color: "#9ca3af" }, text: { color: CARD, backgroundColor: INK, borderColor: INK } }, vertical: { line: { color: "#9ca3af" }, text: { color: CARD, backgroundColor: INK, borderColor: INK } } },
       overlay: { line: { color: "#2563eb" }, point: { color: "#2563eb", borderColor: "rgba(37,99,235,.35)", activeColor: "#2563eb", activeBorderColor: "rgba(37,99,235,.35)" } },
     },
   });
