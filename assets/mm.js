@@ -216,7 +216,7 @@
     ["orders/", "Order wins", "Orders", I.order, "Live order wins and their size"],
     ["breakouts/", "Breakouts", "Breakouts", I.bo, "Stocks forming and breaking out"],
     ["charts/", "Charts", "Charts", I.chart, "Full charts: drawing tools, indicators, every order, result, split and bonus"],
-    ["market/", "Market", "Market", I.mkt, "Is it a good time to buy? Safety light, breadth, indices, your own index"],
+    ["market/", "Market", "Market", I.mkt, "Is it a good time to buy? Safety light, breadth, indices, index valuation, your own index"],
     ["strength/", "Sector strength", "Strength", I.str, "Which industries and indices lead the market"],
     ["screener/?v=inst", "FII + DII buying", "FII + DII", I.scr, "Stocks institutions keep adding"],
     ["about/", "About", "About", I.about, "Who we are, where the numbers come from"],
@@ -230,6 +230,7 @@
     if (rest.startsWith("s/") || rest.startsWith("stock/")) return "s/";
     if (rest.startsWith("screener/") && new URLSearchParams(location.search).get("v") === "inst") return "screener/?v=inst";
     if (rest.startsWith("screener/") || rest.startsWith("heatmap/")) return "earnings/";
+    if (rest.startsWith("valuation/")) return "market/";   // Valuation is a view of the Market tab
     return (TABS.find(t => t[0] && rest.startsWith(t[0])) || [""])[0];
   })();
 

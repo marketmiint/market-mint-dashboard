@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Index valuation | Market Mint</title>
+<meta name="description" content="Indices: P/E, P/B and dividend yield compared. Every NSE index against its own history, with median, percentile and a plain verdict.">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/nav.css">
+<link rel="stylesheet" href="../assets/mm.css">
+<style>
+:root{--z1:#0f8f55;--z2:#4aa673;--z3:#8a93a0;--z4:#d9822b;--z5:#d0342c}
+.ttl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* toolbar like the video: index picker + Compare all | Bands over */
+.tool{display:flex;gap:12px 22px;flex-wrap:wrap;align-items:center;padding:12px 16px}
+.tool .grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tool .lb{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.tool select{height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:14px;min-width:230px}
+.tool .btn.on{background:var(--mint-d);color:#fff;border-color:var(--mint-d)}
+.tool .sep{width:1px;height:26px;background:var(--line)}
+@media (max-width:700px){.tool .sep{display:none}.tool select{min-width:0;flex:1}}
+.ph .asof{font-weight:500;color:var(--muted);font-size:13px}
+.sub{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.sub .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sub input[type=search]{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:13px;width:170px}
+th.s{cursor:pointer;user-select:none}th.s:hover,th.s.on{color:var(--ink)}
+#tbl tbody tr{cursor:pointer}#tbl tbody tr:hover td{background:var(--soft)}
+#tbl td:first-child{position:sticky;left:0;background:var(--card);z-index:1}#tbl tbody tr:hover td:first-child{background:var(--soft)}
+#tbl th:first-child{position:sticky;left:0;z-index:2}
+#tbl td:first-child a{color:var(--ink)}#tbl tbody tr:hover td:first-child a{color:var(--mint-d)}
+.ty{text-align:left!important;color:var(--muted)}
+.zone{display:inline-flex;align-items:center;gap:5px;font-weight:600;font-size:13px;white-space:nowrap}
+.zone i{font-style:normal;font-size:10px}
+.z1{color:var(--z1)}.z2{color:var(--z2)}.z3{color:var(--z3)}.z4{color:var(--z4)}.z5{color:var(--z5)}
+.zsum{display:flex;gap:6px;flex-wrap:wrap}
+.zsum button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;display:flex;gap:5px;align-items:center}
+.zsum button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.zsum b{color:var(--ink)}
+/* P/E vs own median */
+.vbars{padding:14px 16px 8px;overflow-x:auto}
+.vbars svg{display:block;height:auto}
+.vbars .bar{cursor:pointer}.vbars .bar:hover rect{opacity:.75}
+/* one index */
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h3{margin:0 0 4px;font-size:20px;letter-spacing:-.02em}
+.dh .x{border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.kpis>div{padding:12px 16px;border-right:1px solid var(--line)}.kpis>div:last-child{border-right:0}
+.kpis small{display:block;color:var(--muted);font-size:12px}.kpis b{font-size:18px}.kpis span{font-size:12px;color:var(--muted)}
+.kpis .zone{font-size:16px}
+@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}.kpis>div{border-bottom:1px solid var(--line)}}
+.dctl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px 0}
+.vchart{padding:6px 8px 0}.vchart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:4px 18px 12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+.how div{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+.how b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+@media (max-width:760px){.how{grid-template-columns:1fr}}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:6px 9px;border-radius:8px;z-index:50;white-space:nowrap}
+</style>
+</head>
+<body data-root="../">
+<script src="../assets/mm.js"></script>
+<main class="wrap">
+  <div class="ttl">
+    <h1 class="pt">Market</h1>
+    <span class="seg2"><a href="../market/">Health &amp; indices</a><a href="./" class="on">Valuation</a></span>
+  </div>
+  <p class="lead">Is each index cheap or expensive against its <b>own</b> history? Today's P/E, P/B and dividend yield for every NSE index, next to its usual level.</p>
+
+  <section class="panel"><div class="tool">
+    <div class="grp"><span class="lb">Index</span><select id="pick" aria-label="Choose an index"><option value="">Choose an index…</option></select>
+      <button class="btn s on" id="all" type="button">Compare all</button></div>
+    <span class="sep"></span>
+    <div class="grp"><span class="lb">Bands over</span><span class="seg" id="win"><button data-v="all">All history</button><button data-v="10y">10Y</button><button data-v="5y">5Y</button><button data-v="m21" class="on" title="NSE has used consolidated earnings for index P/E since 1 Apr 2021">Since Apr 2021</button></span></div>
+  </div></section>
+
+  <div id="cmp">
+    <section class="panel">
+      <h2 class="ph"><span>Indices: P/E, P/B and dividend yield compared</span><span class="asof" id="asof"></span></h2>
+      <div class="sub"><span>Each index against its own history · click a row for its stocks</span>
+        <span class="r"><span class="seg2" id="grp"><button data-g="" class="on">All</button><button data-g="Broad">Broad</button><button data-g="Sector">Sector</button><button data-g="Theme">Theme</button><button data-g="Strategy">Strategy</button><button data-g="Industry">Industry</button><button data-g="Mine">My indices</button></span>
+        <input type="search" id="q" placeholder="Find an index"></span></div>
+      <div class="sub"><span class="zsum" id="zsum"></span></div>
+      <div class="tscroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="panel">
+      <h2 class="ph"><span>P/E vs own median</span><span class="asof">Below zero: cheaper than usual. Above zero: dearer than usual.</span></h2>
+      <div class="vbars" id="bars"></div>
+    </section>
+  </div>
+
+  <section class="panel" id="detail" hidden></section>
+  <section class="panel" id="mem" hidden></section>
+
+  <section class="panel">
+    <h2 class="ph">How to read this</h2>
+    <div class="how">
+      <div><b>P/E, P/B, dividend yield</b>Price to earnings and price to book: lower means you pay less for each rupee of profit or net worth. Dividend yield works the other way: a higher yield means cheaper.</div>
+      <div><b>Median and percentile</b>Median is the index's usual P/E over the chosen period. Percentile says where today sits: 10 means only 10% of past days were cheaper, 90 means today is dearer than 90% of the past.</div>
+      <div><b>NSE indices and "ours"</b>NSE publishes P/E, P/B and dividend yield for its own indices. For every industry, every sector and your own custom indices we work out P/E ourselves: total market value of the stocks ÷ their total profit of the last 4 quarters, weekly since 2019. Today's stocks are used for the whole history.</div>
+      <div><b>Zone (P/E)</b>Undervalued below 15, slightly undervalued 15 to 35, fairly valued 35 to 65, slightly overvalued 65 to 85, overvalued 85 and above (P/E percentile).</div>
+    </div>
+    <p class="pad muted" style="font-size:13px;margin:0;padding-top:0">Source: NSE Indices (niftyindices.com), updated every trading evening. NSE has used consolidated earnings for index P/E since 1 April 2021, which made P/E read lower than before, so "Since Apr 2021" is the fairest P/E comparison. Each index is judged only against itself. A cheap index can stay cheap, so check the <a href="../market/">safety light</a> too. For learning only, not investment advice.</p>
+  </section>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(async () => {
+  const { esc, fmtDate, pct, inr, crs, cls } = MM;
+  const $ = id => document.getElementById(id);
+  const ZONES = [[15, "Undervalued", "z1", "▼"], [35, "Slightly undervalued", "z2", "▼"], [65, "Fairly valued", "z3", "–"], [85, "Slightly overvalued", "z4", "▲"], [101, "Overvalued", "z5", "▲"]];
+  const zoneOf = p => p == null ? null : ZONES.find(z => p < z[0]);
+  const zoneTag = p => { const z = zoneOf(p); return z ? `<span class="zone ${z[2]}"><i>${z[3]}</i>${z[1]}</span>` : '<span class="muted">Short history</span>'; };
+  const LBL = { pe: "P/E", pb: "P/B", dy: "Div. yield" };
+  const WLBL = { m21: "since Apr 2021", "5y": "5 years", "10y": "10 years", all: "all history" };
+  const q = new URLSearchParams(location.search);
+  const S = { win: q.get("w") || "m21", grp: "", q: "", zf: "", sort: q.get("s") || "vs", dir: 1, open: q.get("i") || "" };
+  const slug = n => n.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/index$/, "");   // same ids as site/valuation.py
+  const vj = async f => { const r = await fetch(MM.DATA + "val/" + f, { cache: "no-cache" }); if (!r.ok) throw new Error(f); return r.json(); };
+
+  let D, IDX = {};
+  try {
+    [D, IDX] = await Promise.all([vj("index.json"), MM.getJSON("indices.json").then(x => Object.fromEntries((x.indices || []).map(i => [slug(i.name), i]))).catch(() => ({}))]);
+  } catch (e) { $("cmp").innerHTML = '<section class="panel"><div class="empty">Valuation data is not ready yet. Please check back after 8:30 PM.</div></section>'; return; }
+  const OWN = await vj("own.json").catch(() => null);
+  const rows = D.rows.concat(OWN ? OWN.rows : []).sort((a, b) => a.name.localeCompare(b.name));
+  MM.updated(D.t);
+  $("asof").textContent = "As of " + fmtDate(D.t);
+  function picker() {
+    const og = (t, a) => a.length ? `<optgroup label="${t}">${a.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}</optgroup>` : "";
+    $("pick").innerHTML = '<option value="">Choose an index…</option>' + og("NSE indices", rows.filter(r => !r.own)) + og("Industries (all their stocks)", rows.filter(r => r.grp === "Industry"))
+      + og("Sectors (all their stocks)", rows.filter(r => r.own && r.grp === "Sector")) + og("My indices", rows.filter(r => r.mine));
+    $("pick").value = S.open;
+  }
+  picker();
+
+  const st = (r, k, w = S.win) => r.s[w] && r.s[w][k];
+  const pctOf = (r, k = "pe", w = S.win) => st(r, k, w)?.[1] ?? null;
+  const vsMed = (r, k = "pe", w = S.win) => { const s = st(r, k, w); return s && r[k] != null && s[0] ? (r[k] / s[0] - 1) * 100 : null; };
+  const fx = (v, d = 2) => v == null ? "–" : Number(v).toFixed(d);
+  const typeOf = r => r.mine ? "My index" : r.own ? `${r.grp} <small style="display:inline;font-size:11px">· ours</small>` : r.grp;
+
+  // ---------- my own indices (built on the Market page, saved in this browser): P/E worked out here from the stocks
+  const H = {};
+  function wstats(vals, now) {
+    const v = vals.filter(x => x != null).sort((a, b) => a - b);
+    if (v.length < 26 || now == null) return null;
+    const n = v.length, med = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2;
+    return [Math.round(med * 100) / 100, Math.round((v.filter(x => x < now).length + v.filter(x => x === now).length / 2) / n * 100)];
+  }
+  async function mineRows() {
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem("mm-custom") || "[]"); } catch (e) {}
+    if (!list.length) return [];
+    const ax = (await vj("axis.json")).d, n = ax.length, cache = {};
+    const out = [];
+    for (const c of list) {
+      const docs = (await Promise.all(c.syms.map(sy => cache[sy] || (cache[sy] = vj(`s/${encodeURIComponent(sy)}.json`).catch(() => null))))).filter(Boolean);
+      if (!docs.length) continue;
+      const total = docs.reduce((a, x) => a + (x.m[n - 1] || 0), 0);
+      const pe = ax.map((_, t) => { let mc = 0, er = 0, wt = 0; for (const x of docs) { if (x.m[t] == null || x.e[t] == null) continue; mc += x.m[t]; er += x.e[t]; wt += x.m[n - 1] || 0; }
+        return total && wt >= 0.6 * total && er > 0 && mc / er <= 300 ? Math.round(mc / er * 100) / 100 : null; });   // over 300 = not meaningful
+      if (pe[n - 1] == null) continue;
+      const first = pe.findIndex(v => v != null), sw = {};
+      for (const w of ["m21", "3y", "5y", "10y", "all"]) {
+        const cut = w === "m21" ? D.method : w === "all" ? "" : (() => { const d = new Date(ax[n - 1]); d.setFullYear(d.getFullYear() - parseInt(w)); return d.toISOString().slice(0, 10); })();
+        const a = Math.max(0, ax.findIndex(x => x >= cut));
+        sw[w] = { pe: wstats(pe.slice(a), pe[n - 1]), pb: null, dy: null };
+      }
+      const id = "my-" + String(c.id || c.name).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      H[id] = { d: ax.slice(first), pe: pe.slice(first), pb: [], dy: [] };
+      out.push({ id, name: c.name, grp: "Mine", own: 1, mine: 1, syms: c.syms, n: c.syms.length, from: ax[first], day: ax[n - 1], pe: pe[n - 1], pb: null, dy: null, s: sw });
+    }
+    return out;
+  }
+
+  // ---------- compare-all table (same columns as the video)
+  const COLS = [["name", "Index"], ["grp", "Type"], ["pe", "P/E"], ["med", "Median P/E"], ["vs", "P/E vs median"], ["pct", "P/E percentile"], ["pb", "P/B"], ["dy", "Div. yield"], ["z", "Zone (P/E)"], ["from", "History from"]];
+  const VAL = { name: r => r.name, grp: r => r.grp, pe: r => r.pe, med: r => st(r, "pe")?.[0], vs: r => vsMed(r), pct: r => pctOf(r), pb: r => r.pb, dy: r => r.dy, z: r => pctOf(r), from: r => r.from };
+  function list() {
+    const qq = S.q.toLowerCase();
+    let a = rows.filter(r => (!S.grp || r.grp === S.grp) && (!qq || r.name.toLowerCase().includes(qq)));
+    if (S.zf !== "") a = a.filter(r => { const z = zoneOf(pctOf(r)); return z && ZONES.indexOf(z) === +S.zf; });
+    const f = VAL[S.sort] || VAL.vs;
+    return a.slice().sort((x, y) => { const p = f(x), q2 = f(y); if (p == null) return 1; if (q2 == null) return -1; return (typeof p === "string" ? p.localeCompare(q2) : p - q2) * S.dir; });
+  }
+  function zsum() {
+    const base = rows.filter(r => !S.grp || r.grp === S.grp);
+    const c = ZONES.map(z => base.filter(r => zoneOf(pctOf(r)) === z).length);
+    $("zsum").innerHTML = `<button data-z="" class="${S.zf === "" ? "on" : ""}">All <b>${base.length}</b></button>` + ZONES.map((z, i) => `<button data-z="${i}" class="${S.zf === String(i) ? "on" : ""}"><span class="zone ${z[2]}"><i>${z[3]}</i>${z[1]}</span><b>${c[i]}</b></button>`).join("");
+    $("zsum").querySelectorAll("button").forEach(b => b.onclick = () => { S.zf = b.dataset.z; table(); });
+  }
+  function table() {
+    zsum();
+    const a = list();
+    $("tbl").querySelector("thead").innerHTML = "<tr>" + COLS.map(([c, t]) => `<th class="s ${S.sort === c ? "on" : ""} ${c === "grp" || c === "z" ? "ty" : ""}" data-c="${c}">${t}${S.sort === c ? (S.dir > 0 ? " ↑" : " ↓") : ""}</th>`).join("") + "</tr>";
+    $("tbl").querySelector("tbody").innerHTML = a.map(r => {
+      const v = vsMed(r), p = pctOf(r);
+      return `<tr data-i="${r.id}"><td><a href="?i=${r.id}">${esc(r.name)}</a></td><td class="ty">${typeOf(r)}</td>
+        <td><b>${fx(r.pe)}</b></td><td class="muted">${fx(st(r, "pe")?.[0])}</td>
+        <td class="${v == null ? "" : v > 0 ? "down" : "up"}">${v == null ? "–" : pct(v)}</td><td>${p ?? "–"}</td>
+        <td>${fx(r.pb)}</td><td>${r.dy == null ? "–" : fx(r.dy) + "%"}</td><td class="ty">${zoneTag(p)}</td><td class="muted">${new Date(r.from + "T12:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" })}</td></tr>`;
+    }).join("") || `<tr><td colspan="10" class="empty">${S.grp === "Mine" ? 'No custom index yet. Make one on the <a href="../market/#indices">Market page</a> ("Create your own index"), then come back.' : "No index matches."}</td></tr>`;
+    $("tbl").querySelectorAll("th.s").forEach(th => th.onclick = () => { const c = th.dataset.c; S.dir = S.sort === c ? -S.dir : (["name", "grp", "vs", "pct", "z"].includes(c) ? 1 : -1); S.sort = c; table(); url(); });
+    $("tbl").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = e => { e.preventDefault(); open(tr.dataset.i); });
+    bars(a);
+  }
+
+  // ---------- P/E vs own median: one column per index, cheapest on the left
+  function bars(a) {
+    const b = a.map(r => [r, vsMed(r)]).filter(x => x[1] != null).sort((x, y) => x[1] - y[1]);
+    if (!b.length) { $("bars").innerHTML = '<div class="empty">Nothing to show.</div>'; return; }
+    const n = b.length, cw = Math.max(16, Math.min(40, (($("bars").clientWidth || 1100) - 100) / n)), W = n * cw + 60, top = 16, mid = 150, base = mid * 2 - top, H = base + 150;
+    const mx = Math.max(10, ...b.map(x => Math.abs(x[1])));
+    const sc = v => v / mx * (mid - top - 6);
+    const grid = [-1, -.5, 0, .5, 1].map(f => { const y = mid - f * (mid - top - 6); return `<line x1="44" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" ${f ? 'stroke-dasharray="3 4"' : ""}/><text x="38" y="${y + 4}" font-size="11" fill="var(--muted)" text-anchor="end">${f ? (f > 0 ? "+" : "") + Math.round(f * mx) + "%" : "0"}</text>`; }).join("");
+    const cols = b.map(([r, v], i) => {
+      const x = 50 + i * cw, h = Math.abs(sc(v)), z = zoneOf(pctOf(r));
+      return `<g class="bar" data-i="${r.id}"><title>${esc(r.name)}: ${pct(v)} vs median</title><rect x="${x + 2}" y="${v > 0 ? mid - h : mid}" width="${cw - 4}" height="${Math.max(1, h)}" rx="2" fill="var(--${z ? z[2] : "z3"})"/>
+        <text transform="translate(${x + cw / 2 + 3},${base + 10}) rotate(-60)" font-size="10.5" fill="var(--muted)" text-anchor="end">${esc((t => t.length > 24 ? t.slice(0, 23) + "…" : t)(r.name.replace(/^Nifty\s?/i, "")))}</text></g>`;
+    }).join("");
+    const full = Math.max(W, $("bars").clientWidth - 32);
+    $("bars").innerHTML = `<svg viewBox="0 0 ${full} ${H}" width="${full}">${grid}${cols}</svg>`;
+    $("bars").querySelectorAll(".bar").forEach(g => g.onclick = () => open(g.dataset.i));
+  }
+
+  // ---------- one index: numbers, history chart with median + zone edges, member stocks
+  let dk = "pe", drange = "10y";
+  async function open(id) {
+    const r = rows.find(x => x.id === id);
+    if (!r) { S.open = ""; $("pick").value = ""; $("cmp").hidden = false; $("detail").hidden = $("mem").hidden = true; $("all").classList.add("on"); url(); table(); return; }
+    S.open = id; url(); $("pick").value = id;
+    $("all").classList.remove("on"); $("cmp").hidden = true;
+    const el = $("detail"); el.hidden = false; el.innerHTML = '<div class="empty">Loading history…</div>';
+    scrollTo({ top: 0, behavior: "smooth" });
+    members(r);
+    try { H[id] = H[id] || await vj(r.own ? `own/${id}.json` : `${id}.json`); } catch (e) { el.innerHTML = '<div class="empty">History not available.</div>'; return; }
+    drawDetail(r);
+  }
+  function drawDetail(r) {
+    if (r.own) dk = "pe";
+    const el = $("detail"), p = pctOf(r), v = vsMed(r);
+    const k5 = (k, unit = "") => { const s = st(r, k); return `<div><small>${LBL[k]}</small><b>${fx(r[k])}${unit}</b><br><span>median ${s ? fx(s[0]) + unit : "–"} · ${s ? s[1] + "th pct" : "–"}</span></div>`; };
+    el.innerHTML = `<div class="dh"><div><h3>${esc(r.name)}</h3><span class="muted" style="font-size:13px">${r.mine ? "My index" : r.own ? r.grp + " · all its listed stocks · our calculation" : r.grp + " index"} · history from ${fmtDate(r.from)} · as of ${fmtDate(r.day)}</span></div><button class="x" aria-label="Back to all indices" title="Compare all">×</button></div>
+      <div class="kpis"><div><small>Zone (P/E, ${WLBL[S.win]})</small>${zoneTag(p)}<br><span>${p == null ? "" : `${p}% of days were cheaper`}</span></div>
+        <div><small>P/E vs median</small><b class="${v == null ? "" : v > 0 ? "down" : "up"}">${v == null ? "–" : pct(v)}</b><br><span>${v == null ? "" : v > 0 ? "dearer than usual" : "cheaper than usual"}</span></div>${k5("pe")}${r.own ? `<div style="grid-column:span 2"><small>How we work it out</small><span>Total market value of its ${r.n} stocks ÷ their total profit of the last 4 quarters, every week since ${fmtDate(r.from)}.${r.cov != null && r.cov < 100 ? ` Stocks with data make up ${r.cov}% of its value.` : ""} P/B and dividend yield are only available for NSE indices.</span></div>` : k5("pb") + k5("dy", "%")}</div>
+      <div class="dctl"><span class="seg" id="dk">${(r.own ? ["pe"] : ["pe", "pb", "dy"]).map(k => `<button data-v="${k}" class="${k === dk ? "on" : ""}">${LBL[k]}</button>`).join("")}</span>
+        <span class="seg" id="dr">${[["5y", "5Y"], ["10y", "10Y"], ["all", "All"]].map(([x, t]) => `<button data-v="${x}" class="${x === drange ? "on" : ""}">${t}</button>`).join("")}</span></div>
+      <div class="vchart" id="vc"></div>
+      <div class="legend"><span><i style="border-color:var(--ink)"></i>${LBL[dk]}</span><span><i style="border-color:var(--amber);border-top-style:dashed"></i>Median ${WLBL[S.win]}</span><span><i style="border-color:var(--z1);border-top-style:dotted"></i>Cheap zone edge</span><span><i style="border-color:var(--z5);border-top-style:dotted"></i>Dear zone edge</span>${dk === "pe" && !r.own ? '<span><i style="border-color:var(--muted);border-top-style:dashed"></i>Apr 2021: NSE moved to consolidated P/E</span>' : ""}</div>`;
+    el.querySelector(".x").onclick = () => open("");
+    el.querySelectorAll("#dk button").forEach(b => b.onclick = () => { dk = b.dataset.v; drawDetail(r); });
+    el.querySelectorAll("#dr button").forEach(b => b.onclick = () => { drange = b.dataset.v; drawDetail(r); });
+    $("vc").innerHTML = chart(H[r.id], dk, r);
+    hover($("vc"), H[r.id], dk);
+  }
+  async function members(r) {
+    const el = $("mem"), m = r.syms ? { syms: r.syms } : IDX[r.id];
+    if (!m || !m.syms) { el.hidden = true; return; }
+    const more = r.mine ? `<a href="../market/#indices">Edit on Market page ›</a>` : r.grp === "Industry" ? `<a href="../strength/?k=${encodeURIComponent(r.name)}">RS Score &amp; breakouts ›</a>` : r.own ? `<a href="../strength/">Sector strength ›</a>` : `<a href="../market/?i=${m.id}">Breakout stage &amp; chart ›</a>`;
+    el.hidden = false; el.innerHTML = '<div class="empty">Loading stocks…</div>';
+    const ix = await MM.index().catch(() => null);
+    const by = ix ? ix.by : {};
+    const list = m.syms.map(s => by[s] || { s, n: s }).sort((a, b) => (b.m || 0) - (a.m || 0));
+    el.innerHTML = `<h2 class="ph"><span>Stocks in ${esc(r.name)} <small>${list.length}</small></span>${more}</h2>
+      <div class="tscroll"><table><thead><tr><th>Company</th><th>Price</th><th>Day</th><th>P/E</th><th>Market cap</th><th>1 year</th></tr></thead><tbody>
+      ${list.map(x => `<tr><td>${MM.co(x.s, x.n || x.s, x.lg, x.i || "")}</td><td>${x.p != null ? inr(x.p) : "–"}</td><td class="${cls(x.c)}">${pct(x.c)}</td><td>${x.pe > 0 ? fx(x.pe, 1) : x.pe != null ? "Loss" : "–"}</td><td>${x.m ? crs(x.m) : "–"}</td><td class="${cls(x.r1y)}">${pct(x.r1y)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+    if (ix) MM.liveShown();
+  }
+  function chart(h, k, r) {
+    let i0 = 0;
+    if (drange !== "all") { const cut = new Date(h.d[h.d.length - 1]); cut.setFullYear(cut.getFullYear() - parseInt(drange)); const c = cut.toISOString().slice(0, 10); i0 = Math.max(0, h.d.findIndex(d => d >= c)); }
+    const d = h.d.slice(i0), v = h[k].slice(i0);
+    const ok = v.filter(x => x != null); if (ok.length < 2) return '<div class="empty">Not enough history.</div>';
+    const cut = S.win === "m21" ? D.method : S.win === "all" ? "" : (() => { const c = new Date(h.d[h.d.length - 1]); c.setFullYear(c.getFullYear() - parseInt(S.win)); return c.toISOString().slice(0, 10); })();
+    const ref = h[k].filter((x, i) => x != null && h.d[i] >= cut).sort((a, b) => a - b);
+    const qf = f => ref.length ? ref[Math.min(ref.length - 1, Math.floor(f * ref.length))] : null;
+    const med = st(r, k)?.[0] ?? qf(.5);
+    const cheap = k === "dy" ? qf(.85) : qf(.15), dear = k === "dy" ? qf(.15) : qf(.85);
+    const W = innerWidth < 640 ? 480 : 900, Ht = innerWidth < 640 ? 320 : 300, P = { l: 6, r: 44, t: 12, b: 24 };
+    let lo = Math.min(...ok, cheap ?? Infinity, dear ?? Infinity), hi = Math.max(...ok, cheap ?? -Infinity, dear ?? -Infinity);
+    const pad = (hi - lo) * .08; lo -= pad; hi += pad;
+    const X = i => P.l + i * (W - P.l - P.r) / (d.length - 1), Y = x => P.t + (hi - x) * (Ht - P.t - P.b) / (hi - lo);
+    let path = ""; v.forEach((x, i) => { if (x != null) path += (path && v[i - 1] != null ? "L" : "M") + X(i).toFixed(1) + " " + Y(x).toFixed(1); });
+    const lab0 = {}; [[dear, "h"], [med, "m"], [cheap, "l"]].filter(x => x[0] != null).map(([y, n]) => [Y(y), n]).sort((a, b) => a[0] - b[0])
+      .reduce((prev, [y, n]) => { const yy = Math.max(y, prev + 13); lab0[n] = yy; return yy; }, -99);
+    const hl = (y, col, dash, n) => y == null ? "" : `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(${col})" stroke-width="1.5" stroke-dasharray="${dash}"/><text x="${W - P.r + 5}" y="${lab0[n] + 4}" font-size="11" font-weight="700" fill="var(${col})">${y.toFixed(1)}</text>`;
+    const band = cheap != null && dear != null ? `<rect x="${P.l}" width="${W - P.l - P.r}" y="${Y(Math.max(cheap, dear))}" height="${Math.abs(Y(cheap) - Y(dear))}" fill="var(--soft)"/>` : "";
+    const years = []; let yy0 = "";
+    d.forEach((x, i) => { const y = x.slice(0, 4); if (y !== yy0) { yy0 = y; years.push(i); } });
+    const step = Math.ceil(years.length / (W < 600 ? 5 : 9));
+    const lab = years.filter((_, j) => j % step === 0 && j > 0).map(i => `<text x="${X(i)}" y="${Ht - 6}" font-size="11" fill="var(--muted)" text-anchor="middle">${d[i].slice(0, 4)}</text>`).join("");
+    const mi = d.findIndex(x => x >= D.method);
+    const meth = k === "pe" && mi > 0 && !r.own ? `<line x1="${X(mi)}" x2="${X(mi)}" y1="${P.t}" y2="${Ht - P.b}" stroke="var(--muted)" stroke-dasharray="4 4"/>` : "";
+    const last = v.length - 1;
+    return `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${LBL[k]} history">${band}${meth}
+      ${hl(cheap, "--z1", "2 4", "l")}${hl(dear, "--z5", "2 4", "h")}${hl(med, "--amber", "6 4", "m")}
+      <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>
+      ${v[last] != null ? `<circle cx="${X(last)}" cy="${Y(v[last])}" r="4" fill="var(--ink)"/>` : ""}${lab}
+      <line id="hx" y1="${P.t}" y2="${Ht - P.b}" stroke="var(--muted)" visibility="hidden"/></svg>`
+      + `<script type="application/json" class="geo">${JSON.stringify({ i0, n: d.length, l: P.l, r: P.r, W })}<\/script>`;
+  }
+  function hover(box, h, k) {
+    const svg = box.querySelector("svg"), g = box.querySelector(".geo"); if (!svg || !g) return;
+    const G = JSON.parse(g.textContent), tip = $("tip"), hx = svg.querySelector("#hx");
+    svg.onmousemove = e => {
+      const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * G.W;
+      const i = Math.round((x - G.l) / (G.W - G.l - G.r) * (G.n - 1));
+      if (i < 0 || i >= G.n) return;
+      const j = G.i0 + i, xx = G.l + i * (G.W - G.l - G.r) / (G.n - 1);
+      hx.setAttribute("x1", xx); hx.setAttribute("x2", xx); hx.setAttribute("visibility", "visible");
+      tip.hidden = false; tip.textContent = `Week of ${fmtDate(h.d[j])}: ${LBL[k]} ${fx(h[k][j])}`;
+      tip.style.left = Math.min(innerWidth - 220, e.clientX + 12) + "px"; tip.style.top = (e.clientY - 34) + "px";
+    };
+    svg.onmouseleave = () => { tip.hidden = true; hx.setAttribute("visibility", "hidden"); };
+  }
+
+  // ---------- controls + URL state
+  function url() {
+    const p = new URLSearchParams();
+    if (S.win !== "m21") p.set("w", S.win); if (S.sort !== "vs") p.set("s", S.sort); if (S.open) p.set("i", S.open);
+    history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));
+  }
+  $("win").querySelectorAll("button").forEach(b => {
+    b.classList.toggle("on", b.dataset.v === S.win);
+    b.onclick = () => { S.win = b.dataset.v; $("win").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); table(); url(); if (S.open && H[S.open]) drawDetail(rows.find(r => r.id === S.open)); };
+  });
+  $("grp").querySelectorAll("button").forEach(b => b.onclick = () => { S.grp = b.dataset.g; $("grp").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); table(); });
+  $("q").oninput = e => { S.q = e.target.value; table(); };
+  $("pick").onchange = e => open(e.target.value);
+  $("all").onclick = () => open("");
+  table();
+  if (S.open && rows.some(r => r.id === S.open)) open(S.open);
+  mineRows().then(a => { if (!a.length) return; rows.push(...a); rows.sort((x, y) => x.name.localeCompare(y.name)); picker(); if (!S.open) table(); else if (S.open.startsWith("my-")) open(S.open); }).catch(() => {});
+})();
+</script>
+</body>
+</html>
