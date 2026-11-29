@@ -78,12 +78,15 @@ td .co{max-width:260px}
     MM.getJSON("qtrend.json").catch(() => ({}))]);
   const GC = { "Strong growth": "#0a6638", "Good growth": "#16a05a", "Growing": "#3b6fd4", "Flat": "#8a94a6", "Falling": "#d9602d", "Loss": "#c0392b" };
   const trMetric = () => localStorage.getItem("mm-er-tm") === "s" ? 1 : 2;   // 2 = net profit (default), 1 = sales
+  const QL = iso => { const y = +iso.slice(0, 4), m = +iso.slice(5, 7), q = { 6: 1, 9: 2, 12: 3, 3: 4 }[m], fy = m > 3 ? y + 1 : y; return `${["", "Jun", "Sep", "Dec", "Mar"][q]} ${y} quarter (Q${q} FY${String(fy).slice(2)})`; };
+  const slotQ = (q0, i, n) => { let y = +q0.slice(0, 4), m = +q0.slice(5, 7); for (let k = 0; k < n - 1 - i; k++) { m -= 3; if (m < 1) { m += 12; y--; } } return `${y}-${String(m).padStart(2, "0")}-${m === 3 || m === 12 ? 31 : 30}`; };
   const trend = r => {
     const t = QT[r.s]; if (!t) return '<span class="muted">–</span>';
     const a = t[trMetric()], v = a.filter(x => x != null); if (v.length < 2) return '<span class="muted">–</span>';
     const mx = Math.max(...v.map(Math.abs)) || 1, gcol = GC[MM.rtName(r.rt)] || "var(--mint-d)", n = a.length;
     return `<svg class="trs" viewBox="0 0 128 34" preserveAspectRatio="none">${a.map((x, i) => { if (x == null) return ""; const h = Math.max(2, Math.abs(x) / mx * 32), last = i === n - 1;
-      return `<rect x="${i * 16 + 1}" y="${34 - h}" width="13" height="${h}" rx="2" fill="${last ? gcol : x < 0 ? "#e7a39b" : "#a5cdb7"}"><title>${x.toLocaleString("en-IN")} Cr${last && r.rt ? " · " + MM.rtName(r.rt) : ""}</title></rect>`; }).join("")}</svg>`;
+      const what = trMetric() === 1 ? "Sales" : "Net profit", yo = i >= 4 && a[i - 4] != null && a[i - 4] > 0 ? ` · ${(x / a[i - 4] - 1) * 100 >= 0 ? "+" : ""}${Math.round((x / a[i - 4] - 1) * 100)}% vs same quarter last year` : "";
+      return `<rect x="${i * 16 + 1}" y="${34 - h}" width="13" height="${h}" rx="2" fill="${last ? gcol : x < 0 ? "#e7a39b" : "#a5cdb7"}"><title>${QL(slotQ(t[0], i, n))}\n${what}: ${x < 0 ? "loss of ₹" : "₹"}${Math.abs(x).toLocaleString("en-IN")} Cr${yo}${last && r.rt ? "\nOur grade: " + MM.rtName(r.rt) : ""}</title></rect>`; }).join("")}</svg>`;
   };
   // our Telegram results cards (updated every 5 min): numbers for a result the same day, before the NSE download at night
   const cards = {};
@@ -120,7 +123,7 @@ td .co{max-width:260px}
     const top = sea.rows.filter(r => r.sy != null && r.py != null && r.sy > 0 && r.py > 0 && (r.m || 0) >= 500).sort((a, b) => Math.min(b.sy, b.py) - Math.min(a.sy, a.py)).slice(0, 12);
     if (!top.length) { el.innerHTML = ""; return; }
     MM.strip(el, "Top growth · " + (sea.label || "this season"), "Sales and profit both up · Mcap 500 Cr+", top.map(r => ({ pct: "+" + Math.round(Math.min(r.sy, r.py)) + "%", name: r.n || r.s, sub: "NSE: " + r.s,
-      lines: [["Sales", pct(r.sy)], ["Net profit", pct(r.py)]], ft: r.m ? crs(r.m) : "", href: stockUrl(r.s) })));
+      lines: [["Sales", pct(r.sy)], ["Net profit", pct(r.py)]], ft: r.m ? crs(r.m) : "", href: stockUrl(r.s), ptip: "The smaller of sales growth and profit growth vs the same quarter last year", tip: `${r.n || r.s}: sales ${pct(r.sy)} and net profit ${pct(r.py)} vs the same quarter last year. Market cap ${crs(r.m)}. Click to open the company page.` })));
   }
   function stats(sea) {
     topStrip(sea);
@@ -173,6 +176,25 @@ td .co{max-width:260px}
   document.getElementById("cvm").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; localStorage.setItem("mm-er-tm", b.dataset.m); tmApply(); draw(); };
   const cvApply0 = cvApply; cvApply = () => { cvApply0(); tmApply(); };
   cvApply();
+  const TT = (sel, t) => document.querySelectorAll(sel).forEach(x => x.title = t);
+  const th = document.querySelectorAll("#tb")[0].closest("table").tHead.rows[0].cells;
+  [["Company name, NSE symbol and market cap. Click a row's company to open its page."],
+   ["The last 8 quarters of net profit (or sales, use the Profit / Sales switch), oldest on the left and newest on the right. The newest bar is coloured by our growth grade. A red bar means a loss. Hover any bar for the quarter and the exact figure."],
+   ["The day the company announced this result."],
+   ["Our grade for this result. It is based only on growth (sales and profit vs the same quarter last year and vs last quarter), never on the share price."],
+   ["Sales (revenue) of the quarter in ₹ Cr, with growth vs the same quarter last year underneath."],
+   ["Net profit of the quarter in ₹ Cr, with growth vs the same quarter last year underneath."],
+   ["Operating profit margin: operating profit as a % of sales."],
+   ["How the share price moved on the day of the result."],
+   ["How the share price has moved since the result day."],
+   ["Latest price and today's move."],
+   ["Share this result."]].forEach((t, i) => { const c = th[i]; if (c) c.title = t[0]; });
+  TT("#cvt", "Charts shows the 8-quarter trend chart. Normal shows the plain table with the grade column.");
+  TT('#cvt [data-v="c"]', "Show the 8-quarter trend chart for every company."); TT('#cvt [data-v="n"]', "Plain table, with the grade column and no charts.");
+  TT("#cvm", "What the chart shows: net profit or sales of each quarter.");
+  TT('#cvm [data-m="p"]', "Chart the net profit of each of the last 8 quarters."); TT('#cvm [data-m="s"]', "Chart the sales (revenue) of each of the last 8 quarters.");
+  TT("#rt", "Show only results with this grade."); TT("#cnt", "How many companies match the filters above.");
+  TT("#f", "Type a company name or symbol."); TT("#more", "Load more results.");
   function drawUp() {
     const uf = document.getElementById("uf").value.trim().toUpperCase(), uw = +document.getElementById("uwhen").value;
     const ucap = document.getElementById("ucap").value, usec = document.getElementById("usec").value;

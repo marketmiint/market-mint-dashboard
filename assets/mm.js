@@ -373,7 +373,7 @@
   // shared top-cards strip: MM.strip(el, title, asof, [{rk, pct, down, name, sub, bars, lines:[[label,value]], ft, href|click}])
   function strip(el, title, asof, items) {
     el.innerHTML = `<section class="panel strip"><h2 class="ph"><span>${esc(title)}</span><span class="muted" style="font-size:13px;font-weight:500">${esc(asof || "")}</span></h2><div class="cards">${items.map((r, i) =>
-      `<${r.href ? "a href=\"" + r.href + "\"" : "div"} class="gc${r.down ? " dn" : ""}" data-i="${i}" ${r.href ? 'style="text-decoration:none;color:inherit"' : ""}><span class="rk">#${i + 1}</span><span class="gp">${esc(r.pct)}</span><b>${esc(r.name)}</b><small>${esc(r.sub || "")}</small>${r.bars || ""}${(r.lines || []).map(l => `<div class="ln"><span>${esc(l[0])}</span><b style="display:inline;margin:0">${esc(l[1])}</b></div>`).join("")}${r.ft ? `<span class="ft">${esc(r.ft)}</span>` : ""}</${r.href ? "a" : "div"}>`).join("")}</div></section>`;
+      `<${r.href ? "a href=\"" + r.href + "\"" : "div"} class="gc${r.down ? " dn" : ""}" data-i="${i}" title="${esc(r.tip || "Click to open")}" ${r.href ? 'style="text-decoration:none;color:inherit"' : ""}><span class="rk">#${i + 1}</span><span class="gp" title="${esc(r.ptip || "")}">${esc(r.pct)}</span><b>${esc(r.name)}</b><small>${esc(r.sub || "")}</small>${r.bars || ""}${(r.lines || []).map(l => `<div class="ln"><span>${esc(l[0])}</span><b style="display:inline;margin:0">${esc(l[1])}</b></div>`).join("")}${r.ft ? `<span class="ft">${esc(r.ft)}</span>` : ""}</${r.href ? "a" : "div"}>`).join("")}</div></section>`;
     el.querySelectorAll(".gc[data-i]").forEach(c => { const r = items[+c.dataset.i]; if (r.click) c.onclick = () => r.click(); });
   }
   // drag-to-resize table columns; widths are remembered per table (double-click a handle to reset)
@@ -404,7 +404,7 @@
     apply();
   }
   // every wide table on the site gets resizable columns automatically
-  { let tmr = null; const sweep = () => { document.querySelectorAll(".tscroll table, table.rt").forEach((t, i) => {
+  { let tmr = null; const sweep = () => { document.querySelectorAll("select[aria-label]:not([title]),input[aria-label]:not([title]),button[aria-label]:not([title])").forEach(x => x.title = x.getAttribute("aria-label")); document.querySelectorAll(".tscroll table, table.rt").forEach((t, i) => {
       if (!t.tHead || !t.tHead.rows[0] || t.tHead.rows[0].cells.length < 4 || t.tHead.querySelector(".rz") || t.classList.contains("ino")) return;
       resizable(t, location.pathname.replace(/\/$/, "").split("/").pop() + ":" + (t.id || i)); }); };
     new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(sweep, 200); }).observe(document.documentElement, { childList: true, subtree: true }); }

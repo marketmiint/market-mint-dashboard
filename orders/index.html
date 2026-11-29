@@ -187,10 +187,10 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   $("asof").textContent = "Updated " + (D.made || "").slice(0, 10);
 
   const qlab = iso => { const y = +iso.slice(0, 4), m = +iso.slice(5, 7); const q = { 6: 1, 9: 2, 12: 3, 3: 4 }[m]; const fy = m > 3 ? y + 1 : y; return q ? `Q${q}FY${String(fy).slice(2)}` : iso; };
-  const bars = (pts, w = 78, h = 28, n = 10) => {
-    const a = pts.slice(-n).map(p => p[1]); if (!a.length) return "";
+  const bars = (pts, w = 78, h = 28, n = 10, rr) => {
+    const pp = pts.slice(-n), a = pp.map(p => p[1]); if (!a.length) return "";
     const hi = Math.max(...a), bw = w / a.length;
-    return `<svg class="bars" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` + a.map((v, i) => { const bh = Math.max(2, v / hi * (h - 1)); return `<rect class="${i === a.length - 1 ? "l" : ""}" x="${(i * bw + 1).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}"/>`; }).join("") + "</svg>";
+    return `<svg class="bars" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` + a.map((v, i) => { const bh = Math.max(2, v / hi * (h - 1)); return `<rect class="${i === a.length - 1 ? "l" : ""}" x="${(i * bw + 1).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}"><title>${qlab(pp[i][0])} (as of ${fmtDate(pp[i][0])})\nOrder book: ${rr ? val(rr, v) : crs(v)}</title></rect>`; }).join("") + "</svg>";
   };
   const val = (r, v = r.v) => r.u === "MW" ? (v >= 1000 ? (v / 1000).toFixed(1) + "K MW" : Math.round(v) + " MW") : crs(v);
   const stale = q => (Date.now() - new Date(q + "T12:00:00")) / 86400000 > 200;
@@ -210,12 +210,17 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
       ? `<th data-k="h" style="text-align:right"><span class="s ${S.sort === "h" ? "on" : ""}" data-k="h">Order book${ar("h")}</span> · <span class="s ${S.sort === "g" ? "on" : ""}" data-k="g">Growth ${{ g3: "3M", g6: "6M", g1: "1Y" }[S.w]}${ar("g")}</span></th>`
       : `<th class="s ${S.sort === k ? "on" : ""}" data-k="${k}" style="${left ? "text-align:left" : ""}">${t}${ar(k)}</th>`;
     $("tbl").tHead.innerHTML = "<tr>" + th("n", "Company", 1) + COLS.filter(c => show(c[0])).map(c => th(c[0], c[0] === "g" ? "Growth (" + { g3: "3M", g6: "6M", g1: "1Y" }[S.w] + ")" : c[1])).join("") + "</tr>";
+    const HT = { n: "Company name and NSE symbol.", h: "Order book (pending orders still to be delivered) at each of the last 10 reported quarters, oldest on the left, newest on the right, with the latest value and growth beside it. Hover a bar for the quarter and the figure. Click the title to sort by order book or growth.",
+      g: "How much the order book grew over the chosen window (3M / 6M / 1Y).", ob: "Latest reported order book in ₹ Cr (or MW for capacity-reporting companies).", rev: "Latest yearly revenue, used to judge the size of the order book.",
+      br: "Order book divided by revenue: roughly how many years of sales are already booked.", mc: "Market capitalisation in ₹ Cr.", nw: "Value and number of new orders the company announced after the date of its latest order-book figure. These are not yet in the order book number.",
+      mo: "Market cap divided by order book. Lower means the market values the company at less than its booked work.", q: "Date the order-book figure is as of. Orange means it is more than 200 days old.", fd: "Date we picked up the filing this figure comes from." };
+    $("tbl").tHead.querySelectorAll("th,.s").forEach(t => { const k = t.dataset.k; if (HT[k]) t.title = HT[k]; });
     $("tbl").tHead.querySelectorAll(".s").forEach(t => t.onclick = () => { const k = t.dataset.k; S.dir = S.sort === k ? -S.dir : (k === "n" ? 1 : -1); S.sort = k; S.pg = 0; draw(); });
   }
   function cards(a) {
     const top = R.filter(r => r.u !== "MW" && r.v >= S.mob && (r.mc || 0) >= S.mmc && r[S.w] != null).sort((x, y) => y[S.w] - x[S.w]).slice(0, 12);
     $("ctt").textContent = "Top order-book gainers · last " + WL[S.w];
-    $("cards").innerHTML = top.length ? top.map((r, i) => `<div class="gc" data-s="${esc(r.s)}"><span class="rk">#${i + 1}</span><span class="gp">+${r[S.w]}%</span><b>${esc(r.n)}</b><small>NSE: ${esc(r.s)}</small>${bars(r.ob, 160, 34, 8)}<span class="ob">${val(r)}</span></div>`).join("") : '<span class="muted">No company fits these filters.</span>';
+    $("cards").innerHTML = top.length ? top.map((r, i) => `<div class="gc" data-s="${esc(r.s)}"><span class="rk">#${i + 1}</span><span class="gp">+${r[S.w]}%</span><b>${esc(r.n)}</b><small>NSE: ${esc(r.s)}</small>${bars(r.ob, 160, 34, 8, r)}<span class="ob">${val(r)}</span></div>`).join("") : '<span class="muted">No company fits these filters.</span>';
     $("cards").querySelectorAll(".gc").forEach(c => c.onclick = () => open(c.dataset.s));
   }
   function draw() {
@@ -234,7 +239,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
         mo: `<td>${r.u !== "MW" && r.mc ? (r.mc / r.v).toFixed(1) + "x" : "–"}</td>`,
         q: `<td class="${stale(r.q) ? "stale" : ""}">${fmtDate(r.q)}</td>`,
         fd: `<td>${fmtDate(r.fd)}</td>`,
-        h: `<td><div class="hs">${bars(r.ob)}<span class="t"><b>${val(r)}</b>${r.chk ? '<span class="chk" title="Looks unusually large. Verify with the source.">check</span>' : ""}<br>${gtxt(r[S.w])}</span></div></td>`};
+        h: `<td><div class="hs">${bars(r.ob, 78, 28, 10, r)}<span class="t"><b>${val(r)}</b>${r.chk ? '<span class="chk" title="Looks unusually large. Verify with the source.">check</span>' : ""}<br>${gtxt(r[S.w])}</span></div></td>`};
       const td = COLS.filter(c => show(c[0])).map(c => cell[c[0]]);
       return `<tr data-s="${esc(r.s)}"><td>${MM.co(r.s, r.n, 0, "NSE: " + esc(r.s), false)}</td>${td.join("")}</tr>`;
     }).join("") || `<tr><td colspan="9" class="muted pad">No company fits these filters.</td></tr>`;
@@ -424,6 +429,11 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   const cvSync = () => $("cvt").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.v === "c") === CV()));
   $("cvt").onclick = e => { const b = e.target.closest("button"); if (!b) return; localStorage.setItem("mm-ob-cv", b.dataset.v); cvSync(); draw(); };
   cvSync();
+  const TT = (sel, t) => document.querySelectorAll(sel).forEach(x => x.title = t);
+  TT("#cvt", "Charts shows the order-book bar chart in each row. Normal shows the plain numbers table."); TT('#cvt [data-v="c"]', "Bar chart of the order book in each row."); TT('#cvt [data-v="n"]', "Plain table without charts.");
+  TT("#win", "Time window used to measure order-book growth."); TT('#win [data-v="g3"]', "Growth over the last 3 months."); TT('#win [data-v="g6"]', "Growth over the last 6 months."); TT('#win [data-v="g1"]', "Growth over the last 1 year.");
+  TT("#rst", "Clear all filters and go back to the defaults."); TT("#csv", "Download the table as a CSV file."); TT("#colb", "Choose which columns to show."); TT("#fltb", "Filter by sector, growth, source and more.");
+  TT("#q", "Type a company name or symbol.");
   $("colb").onclick = e => { e.stopPropagation(); $("cmenu").hidden = !$("cmenu").hidden; $("fpan").hidden = true; };
   document.addEventListener("click", e => { if (!e.target.closest(".cm")) { $("cmenu").hidden = true; $("fpan").hidden = true; $("ovcm").hidden = true; } });
   loadOrders(false).then(() => { (ORD || []).forEach(o => { const r = R.find(x => x.s === o.s); if (r && o.d > r.q && o.v) { const z = NW[o.s] = NW[o.s] || [0, 0]; z[0] += o.v; z[1]++; } }); draw(); });
