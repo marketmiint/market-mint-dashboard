@@ -109,9 +109,13 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 .cpan input{width:100%;box-sizing:border-box;height:40px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:14px;outline:none}
 .cpan .cl{max-height:320px;overflow:auto}.cpan .co{padding:8px 14px;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.cpan .co:hover,.cpan .co.hi{background:var(--soft)}.cpan .co.on{color:var(--mint-d);font-weight:600}.cpan .co span:last-child{color:var(--muted);white-space:nowrap}.cpan .no{padding:12px 14px;color:var(--muted);font-size:13px}
 #ovt th{white-space:nowrap;overflow:visible;text-overflow:clip}
-#ovt td.pc{text-align:right;font-variant-numeric:tabular-nums;padding-right:18px}#ovt td.pc b{font-size:14.5px}
-#ovt .z3{color:#1faa64}#ovt .z2{color:#d98a22}#ovt .z1,#ovt .z0{color:var(--muted);font-weight:600}
-.tgz{display:inline-block;min-width:66px;text-align:center;box-sizing:border-box}
+#ovt td.pc{text-align:right;font-variant-numeric:tabular-nums;padding-right:20px}
+.pcw{display:inline-flex;flex-direction:column;align-items:flex-end;gap:6px}.pcw b{font-size:15px;font-weight:700;letter-spacing:-.01em;color:inherit}
+.pcw .bar{display:block;width:70px;height:4px;border-radius:4px;background:rgba(150,160,175,.22);overflow:hidden}.pcw .bar u{display:block;height:100%;border-radius:4px;background:currentColor}
+.pcw.z3{color:#1faa64}.pcw.z2{color:#d98a22}.pcw.z1{color:var(--muted)}
+.szp{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:4px 12px 4px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}.szp i{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
+.szp.s3{background:rgba(31,170,100,.15);color:#1faa64}.szp.s2{background:rgba(224,140,40,.15);color:#d98a22}.szp.s1{background:rgba(150,160,175,.15);color:var(--muted)}
+.tg{border:0!important;background:rgba(150,160,175,.15)!important;border-radius:999px!important;padding:3px 10px!important;font-weight:600;color:var(--ink)!important;opacity:.85}
 #ovt tbody tr{cursor:pointer}#ovt tbody tr:hover td{background:var(--soft)}
 .odt{padding:12px 18px;display:grid;grid-template-columns:130px 1fr;gap:8px 14px;font-size:14px;border-bottom:1px solid var(--line)}
 .odt .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
@@ -384,8 +388,8 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   const isExp = o => /international|export|overseas/i.test(o.wh || "") || /\bexport\b/i.test(o.w || "");
   const isBig = o => (o.sz || 0) >= 20 || (o.pm || 0) >= 5;
   const sizeTag = o => o.sz == null ? ["Size n/a", "tg0"] : o.sz >= 20 ? ["Big order", "tg3"] : o.sz >= 5 ? ["Medium order", "tg2"] : ["Small order", "tg1"];
-  const pctTxt = o => o.sz == null ? '<span class="muted">–</span>' : `<b class="z${sizeTag(o)[1].slice(2)}">${o.sz.toFixed(1)}%</b>`;
-  const sizeHtml = o => { const z = sizeTag(o); return `<span class="tg tgz ${z[1]}">${z[0] === "Size n/a" ? "n/a" : z[0].replace(" order", "")}</span>`; };
+  const pctTxt = o => o.sz == null ? '<span class="muted">–</span>' : `<div class="pcw z${sizeTag(o)[1].slice(2)}"><b>${o.sz < 10 ? o.sz.toFixed(1) : Math.round(o.sz).toLocaleString("en-IN")}%</b><i class="bar"><u style="width:${Math.max(4, Math.min(100, o.sz))}%"></u></i></div>`;
+  const sizeHtml = o => { const z = sizeTag(o); return z[1] === "tg0" ? '<span class="muted">–</span>' : `<span class="szp s${z[1].slice(2)}"><i></i>${z[0].replace(" order", "")}</span>`; };
   const extraTags = o => `<span class="tgs">${isGovt(o) ? '<span class="tg">Govt / PSU</span>' : ""}${isExp(o) ? '<span class="tg">Export</span>' : ""}</span>`;
   const tagsOf = o => { const z = sizeTag(o); return `<span class="tgs"><span class="tg ${z[1]}">${z[0]}</span>${isGovt(o) ? '<span class="tg">Govt / PSU</span>' : ""}${isExp(o) ? '<span class="tg">Export</span>' : ""}</span>`; };
   const CHIPS = [["gov", "Govt / PSU", isGovt], ["exp", "Export", isExp], ["wk", "Last 7 days", o => o.d >= new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)], ["up", "Rose next day", o => (o.d1 || 0) > 0]];
@@ -472,7 +476,9 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   }
   async function drawOv() {
     const tf = $("ovtf").value; await loadOrders(tf !== "0");
-    const revOf = {}; (ORD || []).concat(OLD || []).forEach(o => { if (o.pr && !revOf[o.s]) revOf[o.s] = o.v / o.pr * 100; });
+    const revL = {}; (ORD || []).concat(OLD || []).forEach(o => { if (o.pr) (revL[o.s] = revL[o.s] || []).push({ t: new Date(o.d).getTime(), r: o.v / o.pr * 100 }); });
+    // revenue "at the time": the order's own figure, else a figure from within ~13 months of it; never today's revenue for an old order
+    const revFor = o => { if (o.pr) return o.v / o.pr * 100; const a = revL[o.s]; if (!a) return null; const t = new Date(o.d).getTime(); let b = null; a.forEach(x => { if (Math.abs(x.t - t) <= 400 * 86400000 && (!b || Math.abs(x.t - t) < Math.abs(b.t - t))) b = x; }); return b ? b.r : null; };
     let all = (ORD || []).concat(tf !== "0" ? (OLD || []) : []); const fyN = /^fy(\d{4})$/.exec(tf), end = fyN ? `${fyN[1]}-03-31` : "9999";
     if (!OV.f) {
       OV.f = 1;
@@ -483,7 +489,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     }
     const cut = fyN ? `${+fyN[1] - 1}-04-01` : tf === "365" ? new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10) : tf === "0" ? "2026-04-01" : "0000";
     const co2 = $("ovco").value, cu = $("ovcu").value, sz = +$("ovsz").value || 0, mc = +$("ovmc").value || 0;
-    OV.maxSz = 0; let rs = all.filter(o => o.d >= cut && o.d <= end && o.v && (o.m || 0) >= mc && (!co2 || o.s === co2) && (!cu || o.cl === cu)).map(o => { const mo = monthsOf(o.tl, o.d), ann = mo && mo > 12 ? o.v / (mo / 12) : o.v, rev = revOf[o.s] || null; return { ...o, mo, ann, rev, sz: rev ? ann / rev * 100 : null, ty: typeOf(o.w) }; }).filter(o => { if (o.sz != null && o.sz > OV.maxSz) OV.maxSz = o.sz; return true; }).filter(o => (o.sz || 0) >= sz).filter(o => [...OV.chips].every(k => CHIPS.find(c => c[0] === k)[2](o)));
+    OV.maxSz = 0; let rs = all.filter(o => o.d >= cut && o.d <= end && o.v && (o.m || 0) >= mc && (!co2 || o.s === co2) && (!cu || o.cl === cu)).map(o => { const mo = monthsOf(o.tl, o.d), ann = mo && mo > 12 ? o.v / (mo / 12) : o.v, rev = revFor(o); return { ...o, mo, ann, rev, sz: rev ? ann / rev * 100 : null, ty: typeOf(o.w) }; }).filter(o => { if (o.sz != null && o.sz > OV.maxSz) OV.maxSz = o.sz; return true; }).filter(o => (o.sz || 0) >= sz).filter(o => [...OV.chips].every(k => CHIPS.find(c => c[0] === k)[2](o)));
     const key = { d: o => o.d, n: o => o.n.toLowerCase(), v: o => o.v, ann: o => o.ann, sz: o => o.sz, rev: o => o.rev, m: o => o.m, d1: o => o.d1, ty: o => o.ty, mo: o => o.mo }[OV.sort];
     rs.sort((a, b) => { const x = key(a), y = key(b); if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * OV.dir; });
     OV.rows = rs;
