@@ -75,8 +75,8 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 .ino{width:100%;border-collapse:collapse;font-size:13.5px}.ino th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.ino td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .ino th,.ino td{text-align:left}.ino td.n,.ino th.n{text-align:right;font-variant-numeric:tabular-nums}.ino td.c,.ino th.c{text-align:center}.ino .w{max-width:none;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:normal}.ino td{white-space:normal}.ino td:nth-child(2){min-width:170px}.ino td:nth-child(3){min-width:240px}.ino td:nth-child(1),.ino td.n,.ino td.c,.ino td:nth-child(5){white-space:nowrap}.ino tbody tr{cursor:pointer}.ino tbody tr:hover td{background:var(--card)}.cot .nm{font-weight:600}.cot .nm a.go{margin-left:8px;font-size:12px;font-weight:500;color:var(--muted)}.cot .nm a.go:hover{color:var(--ink)}
 .rp{display:inline-block;min-width:54px;text-align:center;border-radius:999px;padding:2px 8px;font-weight:700;font-size:12.5px}
-.rp.h{background:#dff3e6;color:#0b6b3a}.rp.m{background:#e8f1ea;color:#2b6b45}.rp.l{background:transparent;color:var(--muted)}
-[data-theme=dark] .rp.h,.dark .rp.h{background:#1e5b3b;color:#d8ffe9}
+.rp.h{background:rgba(31,170,100,.18);color:#1faa64}.rp.m{background:rgba(224,140,40,.16);color:#d98a22}.rp.l{background:transparent;color:var(--muted)}
+
 .stale{color:#b45f06}
 .how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
 .how div{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
@@ -100,8 +100,8 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 .px{padding:10px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.px small{display:block;color:var(--muted);font-size:11.5px}.px b{font-size:15px}
 .mbars{padding:10px 18px 2px}.mbars h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.mbars svg{width:100%;height:70px;display:block}
 @media (max-width:640px){.px{grid-template-columns:1fr 1fr}}
-.tgs{display:flex;gap:5px;flex-wrap:wrap}.tg{font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted);white-space:nowrap}
-.tg.tg3{background:#dff3e6;border-color:#dff3e6;color:#0b6b3a}.tg.tg2{background:#fff3e0;border-color:#fff3e0;color:#b45f06}.tg.tg1,.tg.tg0{background:transparent}
+.tgs{display:flex;gap:5px;flex-wrap:nowrap}.tg{font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted);white-space:nowrap}
+.tg.tg3{background:rgba(31,170,100,.16);border-color:rgba(31,170,100,.35);color:#1faa64}.tg.tg2{background:rgba(224,140,40,.16);border-color:rgba(224,140,40,.35);color:#d98a22}.tg.tg1,.tg.tg0{background:transparent}.tg.tg3,.tg.tg2{font-weight:700}
 [data-theme=dark] .tg.tg3,.dark .tg.tg3{background:#1e5b3b;border-color:#1e5b3b;color:#d8ffe9}[data-theme=dark] .tg.tg2,.dark .tg.tg2{background:#3a2a10;border-color:#3a2a10;color:#f3b765}
 .chips{gap:6px!important;padding:8px 16px!important}.chips button{padding:2px 10px!important;font-size:12.5px!important}
 #ovt tbody tr{cursor:pointer}#ovt tbody tr:hover td{background:var(--soft)}
@@ -159,7 +159,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
         <div class="grp"><span class="lb">Customer</span><select id="ovcu" style="min-width:200px"></select></div>
         <div class="grp"><span class="lb">Min order size %</span><input type="number" id="ovsz" value="" placeholder="0" min="0" step="1"></div>
         <div class="grp"><span class="lb">Min market cap</span><input type="number" id="ovmc" value="500" min="0" step="100"><span class="muted">₹ Cr</span></div>
-        <div class="grp"><span class="lb">Period</span><select id="ovtf"><option value="0">This financial year</option><option value="365">Last 1 year</option><option value="all">All years (since 2013)</option></select></div>
+        <div class="grp"><span class="lb">Period</span><select id="ovtf"><option value="0">This financial year (FY27)</option><option value="fy2026">FY26 (Apr 2025 – Mar 2026)</option><option value="fy2025">FY25 (Apr 2024 – Mar 2025)</option><option value="fy2024">FY24 (Apr 2023 – Mar 2024)</option><option value="fy2023">FY23 (Apr 2022 – Mar 2023)</option><option value="fy2022">FY22 (Apr 2021 – Mar 2022)</option><option value="fy2021">FY21 (Apr 2020 – Mar 2021)</option><option value="fy2020">FY20 (Apr 2019 – Mar 2020)</option><option value="fy2019">FY19 (Apr 2018 – Mar 2019)</option><option value="fy2018">FY18 (Apr 2017 – Mar 2018)</option><option value="fy2017">FY17 (Apr 2016 – Mar 2017)</option><option value="fy2016">FY16 (Apr 2015 – Mar 2016)</option><option value="fy2015">FY15 (Apr 2014 – Mar 2015)</option><option value="fy2014">FY14 (Apr 2013 – Mar 2014)</option><option value="365">Last 1 year</option><option value="all">All years (since 2013)</option></select></div>
         <span class="sp"></span><span class="cm"><button class="btn s" id="ovcb" type="button">☰ Columns</button><div class="cmenu" id="ovcm" hidden></div></span><button class="btn s" id="ovcsv" type="button">↓ CSV</button><button class="btn s" id="ovrf" type="button">⟳ Refresh</button>
       </div>
       <div id="ovsum"></div>
@@ -368,14 +368,16 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   $("rfs").onclick = () => location.reload();
 
   // ---- Order view: every order as one flat list (the video's second tab)
-  const OVC = ["Company", "Customer", "Order type", "Tags", "Date", "Contract value", "Duration", "Annual value", "Order size %", "Company revenue", "Market cap", "Next day", "PDF"];
-  const OVH = new Set(JSON.parse(localStorage.getItem("mm-ob-ovh2") || "[]"));
+  const OVC = ["Company", "Order value", "% of revenue", "Size", "Customer", "Order type", "Date", "Duration", "Annual value", "Company revenue", "Market cap", "Next day", "Tags", "PDF"];
+  const OVH = new Set(JSON.parse(localStorage.getItem("mm-ob-ovh3") || "[]"));
   const OV = { pg: 0, ps: 100, sort: "d", dir: -1, f: 0 };
   const GOVT = /railway|nhai|national highway|government|govt|ministry|defen[cs]e|navy|army|air force|department|dept|municipal|nigam|authority|ntpc|coal india|power grid|bsnl|mtnl|metro|ongc|bpcl|iocl|hpcl|npcil|bhel|\bsail\b|gail|nhpc|discom|jal |water supply|state board|\bpsu\b|public sector/i;
   const isGovt = o => GOVT.test(o.cl || "");
   const isExp = o => /international|export|overseas/i.test(o.wh || "") || /\bexport\b/i.test(o.w || "");
   const isBig = o => (o.sz || 0) >= 20 || (o.pm || 0) >= 5;
   const sizeTag = o => o.sz == null ? ["Size n/a", "tg0"] : o.sz >= 20 ? ["Big order", "tg3"] : o.sz >= 5 ? ["Medium order", "tg2"] : ["Small order", "tg1"];
+  const sizeHtml = o => { const z = sizeTag(o); return `<span class="tg ${z[1]}">${z[0].replace(" order", "")}</span>`; };
+  const extraTags = o => `<span class="tgs">${isGovt(o) ? '<span class="tg">Govt / PSU</span>' : ""}${isExp(o) ? '<span class="tg">Export</span>' : ""}</span>`;
   const tagsOf = o => { const z = sizeTag(o); return `<span class="tgs"><span class="tg ${z[1]}">${z[0]}</span>${isGovt(o) ? '<span class="tg">Govt / PSU</span>' : ""}${isExp(o) ? '<span class="tg">Export</span>' : ""}</span>`; };
   const CHIPS = [["gov", "Govt / PSU", isGovt], ["exp", "Export", isExp], ["wk", "Last 7 days", o => o.d >= new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)], ["up", "Rose next day", o => (o.d1 || 0) > 0]];
   OV.chips = new Set();
@@ -419,16 +421,16 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   async function drawOv() {
     const tf = $("ovtf").value; await loadOrders(tf !== "0");
     const revOf = {}; (ORD || []).concat(OLD || []).forEach(o => { if (o.pr && !revOf[o.s]) revOf[o.s] = o.v / o.pr * 100; });
-    let all = (ORD || []).concat(tf !== "0" ? (OLD || []) : []);
+    let all = (ORD || []).concat(tf !== "0" ? (OLD || []) : []); const fyN = /^fy(\d{4})$/.exec(tf), end = fyN ? `${fyN[1]}-03-31` : "9999";
     if (!OV.f) {
       OV.f = 1;
       $("ovco").innerHTML = '<option value="">All companies</option>' + [...new Map(all.map(o => [o.s, o.n])).entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([s2, n]) => `<option value="${esc(s2)}">${esc(n)}</option>`).join("");
       const cc = {}; all.forEach(o => { if (o.cl) cc[o.cl] = (cc[o.cl] || 0) + 1; });
       $("ovcu").innerHTML = '<option value="">All customers</option>' + Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 300).map(([c2, n]) => `<option value="${esc(c2)}">${esc(c2.slice(0, 60))} (${n})</option>`).join("");
     }
-    const cut = tf === "365" ? new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10) : tf === "0" ? "2026-04-01" : "0000";
+    const cut = fyN ? `${+fyN[1] - 1}-04-01` : tf === "365" ? new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10) : tf === "0" ? "2026-04-01" : "0000";
     const co2 = $("ovco").value, cu = $("ovcu").value, sz = +$("ovsz").value || 0, mc = +$("ovmc").value || 0;
-    let rs = all.filter(o => o.d >= cut && o.v && (o.m || 0) >= mc && (!co2 || o.s === co2) && (!cu || o.cl === cu)).map(o => { const mo = monthsOf(o.tl, o.d), ann = mo && mo > 12 ? o.v / (mo / 12) : o.v, rev = revOf[o.s] || null; return { ...o, mo, ann, rev, sz: rev ? ann / rev * 100 : null, ty: typeOf(o.w) }; }).filter(o => (o.sz || 0) >= sz).filter(o => [...OV.chips].every(k => CHIPS.find(c => c[0] === k)[2](o)));
+    let rs = all.filter(o => o.d >= cut && o.d <= end && o.v && (o.m || 0) >= mc && (!co2 || o.s === co2) && (!cu || o.cl === cu)).map(o => { const mo = monthsOf(o.tl, o.d), ann = mo && mo > 12 ? o.v / (mo / 12) : o.v, rev = revOf[o.s] || null; return { ...o, mo, ann, rev, sz: rev ? ann / rev * 100 : null, ty: typeOf(o.w) }; }).filter(o => (o.sz || 0) >= sz).filter(o => [...OV.chips].every(k => CHIPS.find(c => c[0] === k)[2](o)));
     const key = { d: o => o.d, n: o => o.n.toLowerCase(), v: o => o.v, ann: o => o.ann, sz: o => o.sz, rev: o => o.rev, m: o => o.m, d1: o => o.d1, ty: o => o.ty, mo: o => o.mo }[OV.sort];
     rs.sort((a, b) => { const x = key(a), y = key(b); if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * OV.dir; });
     OV.rows = rs;
@@ -447,8 +449,8 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const pages = Math.max(1, Math.ceil(rs.length / OV.ps)); OV.pg = Math.min(OV.pg, pages - 1);
     const th = (k, t, l) => `<th class="s ${OV.sort === k ? "on" : ""}" data-k="${k}" style="${l ? "text-align:left" : ""}">${t}${OV.sort === k ? (OV.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
     const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
-    $("ovt").innerHTML = `<thead><tr>${th("n", "Company", 1)}<th style="text-align:left">Customer</th>${th("ty", "Order type", 1)}<th style="text-align:left">Tags</th>${th("d", "Date")}${th("v", "Contract value")}${th("mo", "Duration")}${th("ann", "Annual value")}${th("sz", "Order size %")}${th("rev", "Company revenue")}${th("m", "Market cap")}${th("d1", "Next day")}<th>PDF</th></tr></thead><tbody>` +
-      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td style="text-align:left">${esc(o.cl || "Not mentioned")}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td><td style="text-align:left">${o.ty}</td><td style="text-align:left">${tagsOf(o)}</td><td>${fmtDate(o.d)}</td><td class="up"><b>${crs(o.v)}</b></td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${rp(o.sz)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="13" class="muted pad">No orders fit these filters.</td></tr>') + "</tbody>";
+    $("ovt").innerHTML = `<thead><tr>${th("n", "Company", 1)}${th("v", "Order value")}${th("sz", "% of revenue")}${th("sz", "Size", 1)}<th style="text-align:left">Customer</th>${th("ty", "Order type", 1)}${th("d", "Date")}${th("mo", "Duration")}${th("ann", "Annual value")}${th("rev", "Company revenue")}${th("m", "Market cap")}${th("d1", "Next day")}<th style="text-align:left">Tags</th><th>PDF</th></tr></thead><tbody>` +
+      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td class="up"><b style="font-size:15px">${crs(o.v)}</b></td><td>${rp(o.sz)}</td><td style="text-align:left">${sizeHtml(o)}</td><td style="text-align:left">${esc(o.cl || "Not mentioned")}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td style="text-align:left">${extraTags(o)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="14" class="muted pad">No orders fit these filters.</td></tr>') + "</tbody>";
     $("ovt").querySelectorAll("tr").forEach(tr => [...tr.children].forEach((c, i) => { if (OVH.has(i)) c.style.display = "none"; }));
     $("ovt").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => openOrder(OV.rows[+tr.dataset.i], OV.rows, +tr.dataset.i));
     $("ovt").querySelectorAll("th.s").forEach(t => t.onclick = () => { const k = t.dataset.k; OV.dir = OV.sort === k ? -OV.dir : (k === "n" || k === "ty" ? 1 : -1); OV.sort = k; drawOv(); });
@@ -460,7 +462,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   $("ovps").onchange = () => { OV.ps = +$("ovps").value; OV.pg = 0; drawOv(); };
   $("ovpp").onclick = () => { OV.pg--; drawOv(); }; $("ovpn").onclick = () => { OV.pg++; drawOv(); };
   $("ovcm").innerHTML = OVC.map((c, i) => `<label><input type="checkbox" data-i="${i}" ${OVH.has(i) ? "" : "checked"}> ${c}</label>`).join("");
-  $("ovcm").onchange = e => { const i = +e.target.dataset.i; e.target.checked ? OVH.delete(i) : OVH.add(i); localStorage.setItem("mm-ob-ovh2", JSON.stringify([...OVH])); drawOv(); };
+  $("ovcm").onchange = e => { const i = +e.target.dataset.i; e.target.checked ? OVH.delete(i) : OVH.add(i); localStorage.setItem("mm-ob-ovh3", JSON.stringify([...OVH])); drawOv(); };
   $("ovcb").onclick = e => { e.stopPropagation(); $("ovcm").hidden = !$("ovcm").hidden; };
   $("ovcsv").onclick = () => dl("orders.csv", ["Symbol", "Company", "Customer", "Date", "Value (Cr)", "Annual value (Cr)", "Order size %", "Next day %", "Filing"], OV.rows.map(o => [o.s, o.n, o.cl, o.d, o.v, Math.round(o.ann * 10) / 10, o.sz == null ? "" : o.sz.toFixed(1), o.d1, o.src]));
   $("ovrf").onclick = () => { ORD = OLD = null; OV.f = 0; drawOv(); };
