@@ -172,7 +172,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   const { esc, fmtDate, pct, crs, cls } = MM;
   const $ = id => document.getElementById(id);
   const P = new URLSearchParams(location.search);
-  const S = { w: P.get("w") || "g1", mob: +(P.get("mob") ?? 500), mmc: +(P.get("mmc") ?? 500), q: "", sec: "", onlyg: false, mg: null, mbr: null, src: "", nochk: false, nostale: false, sort: "fd", dir: -1, pg: 0, ps: 100,
+  const S = { w: P.get("w") || "g1", mob: +(P.get("mob") ?? 0), mmc: +(P.get("mmc") ?? 0), q: "", sec: "", onlyg: false, mg: null, mbr: null, src: "", nochk: false, nostale: false, sort: "fd", dir: -1, pg: 0, ps: 100,
     cols: Object.assign({ g: 1, ob: 1, rev: 1, br: 1, mc: 1, nw: 1, mo: 1, q: 1, fd: 1, h: 1 }, JSON.parse(localStorage.getItem("mm-ob-cols") || "{}")), cmp: (P.get("c") || "").split(",").filter(Boolean) };
   const CV = () => localStorage.getItem("mm-ob-cv") !== "n";   // chart view (default) or normal
   const show = k => S.cols[k] && (CV() ? !(k === "ob" || k === "g") : k !== "h");
