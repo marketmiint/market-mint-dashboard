@@ -3,7 +3,7 @@
 <title>Results screener: sort every quarterly result | Market Mint</title><meta name="description" content="Sort and filter every NSE company&#x27;s latest quarterly results by grade, sales and profit growth, and share-price move.">
 <link rel="icon" href="../logo.png"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/nav.css?v=969fde7e"><link rel="stylesheet" href="../assets/mm.css?v=21270e29">
+<link rel="stylesheet" href="../assets/nav.css"><link rel="stylesheet" href="../assets/mm.css">
 <style>
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .tbl td:first-child,.tbl th:first-child{text-align:left}
@@ -27,7 +27,7 @@
 .tile.L{grid-column:span 2;grid-row:span 2;font-size:13px}.tile.L b{font-size:14px}
 .tile.M{grid-column:span 2}
 .tile:hover{outline:2px solid var(--ink)}
-.legend2{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:-4px 0 12px}
+.legend2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12px;color:var(--muted);margin:-4px 0 12px}
 .legend2 i{display:block;width:160px;height:8px;border-radius:4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:720px){.two{grid-template-columns:1fr}}
@@ -56,7 +56,7 @@ dialog::backdrop{background:rgba(5,15,11,.6)}
 #iT td{white-space:nowrap}
 </style></head>
 <body data-root="../">
-<script src="../assets/mm.js?v=512ffc8e"></script>
+<script src="../assets/mm.js"></script>
 <main class="wrap"><div id="vInst" hidden>
 <style>
 #vInst .ihead{margin:4px 0 14px}
@@ -332,7 +332,7 @@ function idraw() {
   const strk = n => n ? `${n} quarter${n === 1 ? "" : "s"}` : `<span class="muted">–</span>`;
   $("#iT").innerHTML = `<thead><tr><th>Company</th><th>Foreign investors (FII)</th><th>Indian funds (DII)</th><th>Change in 3 months</th><th>Change in 1 year</th><th>${strkName}</th><th>Last 5 years</th></tr></thead><tbody>` +
     rs.slice(0, ist.shown).map(r => `<tr data-s="${esc(r.sym)}">
-      <td class="co"><a href="${MM.stockUrl(r.sym)}">${esc(r.name)}</a><div class="sub">${esc(r.sym)} · ${esc(r.sector)} · ${capOf(r.mcap)}</div></td>
+      <td class="co">${MM.co(r.sym, r.name, 1, esc(r.sym) + " · " + esc(r.sector) + " · " + capOf(r.mcap))}</td>
       <td data-l="Foreign (FII)"><b>${r.fii.toFixed(2)}%</b><div class="sub">${small(r.fch)}</div></td>
       <td data-l="Indian (DII)"><b>${r.dii.toFixed(2)}%</b><div class="sub">${small(r.dch)}</div></td>
       <td data-l="Change, 3 months">${pill(r.last)}</td>
@@ -387,7 +387,7 @@ function draw() {
   const rs = rowsNow(); MM.updated && MM.updated(DATA.seasons[$("#season").value].asof);
   const pcell = v => `<td class="${cls(v)}">${pc(v)}</td>`;
   $("#t").innerHTML = "<tr>" + COLS.map(([k, t]) => `<th data-k="${k}" class="${st.sort === k ? "on" : ""}">${t}${st.sort === k ? (st.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>" +
-    rs.slice(0, st.shown).map(r => `<tr data-s="${esc(r.sym)}"><td>${page(r.sym) ? `<a href="${page(r.sym)}">${esc(r.name)}</a>` : esc(r.name)}<small>${esc(r.sym)}</small></td>
+    rs.slice(0, st.shown).map(r => `<tr data-s="${esc(r.sym)}"><td>${MM.co(r.sym, r.name, 1, esc(r.sym), !!page(r.sym))}</td>
       <td>${fmtDay(r.day)}</td><td>${r.rating ? GR[r.rating][0] + " " + r.rating : "–"}</td>
       ${pcell(r.sales_yoy)}${pcell(r.op_yoy)}${pcell(r.pat_yoy)}${pcell(r.sales_qoq)}${pcell(r.pat_qoq)}${pcell(r.day1)}${pcell(r.move)}${pcell(r.sales_3y)}${pcell(r.pat_3y)}${pcell(r.sales_5y)}<td>${crs(r.mcap)}</td></tr>`).join("") +
     (rs.length ? "" : `<tr><td colspan="14" class="empty">No companies match.</td></tr>`);
