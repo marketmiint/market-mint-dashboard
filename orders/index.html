@@ -241,7 +241,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
         fd: `<td>${fmtDate(r.fd)}</td>`,
         h: `<td><div class="hsp">${bars(r.ob, 78, 28, 10, r)}<span class="t"><b>${val(r)}</b>${r.chk ? '<span class="chk" title="Looks unusually large. Verify with the source.">check</span>' : ""}<br>${gtxt(r[S.w])}</span></div></td>`};
       const td = COLS.filter(c => show(c[0])).map(c => cell[c[0]]);
-      return `<tr data-s="${esc(r.s)}"><td>${MM.co(r.s, r.n, 0, "NSE: " + esc(r.s), false)}</td>${td.join("")}</tr>`;
+      return `<tr data-s="${esc(r.s)}"><td>${MM.co(r.s, r.n, 1, "NSE: " + esc(r.s), false)}</td>${td.join("")}</tr>`;
     }).join("") || `<tr><td colspan="9" class="muted pad">No company fits these filters.</td></tr>`;
     $("tbl").tBodies[0].querySelectorAll("tr[data-s]").forEach(t => t.onclick = () => open(t.dataset.s));
     $("pi").textContent = a.length ? `${S.pg * S.ps + 1}–${Math.min(a.length, S.pg * S.ps + S.ps)} of ${a.length}` : "0";
