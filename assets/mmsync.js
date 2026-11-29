@@ -137,7 +137,8 @@
   // ---- 6. the small account button (top right of the chart)
   let btn = null, menu = null, status = "";
   function setStatus(t) { status = t; if (menu && !menu.hidden) drawMenu(); if (btn) btn.title = user ? (t || "Signed in · your charts are saved to your account") : "Sign in with Google to save your charts in every browser"; }
-  const css = `.mms-b{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+  const css = `.mms-hb{white-space:nowrap;display:inline-flex;align-items:center;height:40px;padding:0 14px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;color:#111827;font:inherit;font-size:14px;cursor:pointer;order:4}.mms-hb:hover{border-color:#0f8f55}
+.mms-b{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .mms-av{width:22px;height:22px;border-radius:50%;background:#0f8f55;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;overflow:hidden}
 .mms-av img{width:100%;height:100%;object-fit:cover}
 .mms-m{position:fixed;z-index:4000;background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:12px 14px;width:260px;font-size:13px;line-height:1.4}
@@ -148,7 +149,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function draw() {
     if (!btn) return;
-    if (!user) { btn.innerHTML = `<span class="mms-b">${G_ICON}<span class="hide-sm">Sign in</span></span>`; }
+    if (!user) { btn.innerHTML = `<span class="mms-b">${G_ICON}<span class="hide-sm" style="white-space:nowrap">Sign in</span></span>`; }
     else { const n = (user.displayName || user.email || "?").trim();
       btn.innerHTML = `<span class="mms-av">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(n[0].toUpperCase())}</span>`; }
     setStatus(status);
@@ -159,9 +160,13 @@
       : `<b>Save your charts everywhere</b><small>Sign in with Google and your watchlists, alerts, drawings and chart settings are saved to your account, so they show up in Safari, Chrome and on your phone. Free. We only see your name and email.</small><button data-x="in">${G_ICON} Sign in with Google</button>`;
   }
   function mount() {
-    const rt = document.querySelector(".ctop .rt"); if (!rt || btn) return;
+    if (btn) return;
+    const rt = document.querySelector(".ctop .rt"), hd = document.querySelector(".mmh .in");
+    if (!rt && !hd) { if ((mount.n = (mount.n || 0) + 1) < 40) setTimeout(mount, 150); return; }
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-    btn = document.createElement("button"); btn.className = "bt"; btn.id = "acct"; btn.setAttribute("aria-label", "Your account"); rt.insertBefore(btn, rt.firstChild);
+    btn = document.createElement("button"); btn.id = "acct"; btn.setAttribute("aria-label", "Your account");
+    if (rt) { btn.className = "bt"; rt.insertBefore(btn, rt.firstChild); }
+    else { btn.className = "mms-hb"; const j = hd.querySelector(".join"); (j ? j.parentNode : hd).insertBefore(btn, j || null); }
     menu = document.createElement("div"); menu.className = "mms-m"; menu.hidden = true; document.body.appendChild(menu);
     btn.onclick = e => { e.stopPropagation();
       if (!user && !menu.hidden) { menu.hidden = true; return; }

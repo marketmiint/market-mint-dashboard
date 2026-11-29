@@ -211,7 +211,6 @@
   const svg = (p, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   // [path, label, short label, icon, description]
   const TABS = [
-    ["", "Home", "Home", I.home, "Search any stock, today's market"],
     ["earnings/", "Earnings", "Earnings", I.earn, "Every quarterly result, graded"],
     ["orders/", "Order wins", "Orders", I.order, "Live order wins and their size"],
     ["breakouts/", "Breakouts", "Breakouts", I.bo, "Stocks forming and breaking out"],
@@ -239,11 +238,18 @@
     h.className = "mmh";
     h.innerHTML = `<div class="in"><div class="row1">
         <a class="brand" href="${ROOT}"><img src="${ROOT}logo.png" alt=""><span>MARKET MINT</span></a>
+        <div class="tools"><button type="button" class="tbtn" aria-haspopup="true" aria-expanded="false">${svg(I.more ? '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' : "", 18)}<span>Products</span><i>▾</i></button>
+          <div class="tmenu" hidden>${[["Pages",[0,1,2,5,6]],["Tools",[3,4,7]]].map(g => `<div class="tcol"><div class="tgh">${g[0]}</div>${g[1].map(i => TABS[i]).filter(Boolean).map(t => `<a href="${ROOT}${t[0]}" class="${t[0] === here ? "on" : ""}"><span class="ti">${svg(t[3], 18)}</span><span class="tt">${t[1]}</span></a>`).join("")}</div>`).join("")}</div></div>
+        <nav class="tabs" aria-label="Sections">${TABS.map(t => `<a href="${ROOT}${t[0]}" class="${t[0] === here ? "on" : ""}">${svg(t[3])}${t[1]}</a>`).join("")}</nav>
         <label class="hs">${svg(I.srch, 16)}<input type="search" placeholder="Search any NSE stock" autocomplete="off" aria-label="Search stocks"></label>
         <span class="mmlive" hidden></span>
-        <a class="join" href="${TG}" target="_blank" rel="noopener">Join Telegram</a></div>
-      <nav class="tabs" aria-label="Sections">${TABS.map(t => `<a href="${ROOT}${t[0]}" class="${t[0] === here ? "on" : ""}">${svg(t[3])}${t[1]}</a>`).join("")}</nav></div>`;
+        <a class="join" href="${TG}" target="_blank" rel="noopener">Join Telegram</a></div></div>`;
     document.body.prepend(h);
+    const tb = h.querySelector(".tbtn"), tm = h.querySelector(".tmenu");
+    tb.onclick = e => { e.stopPropagation(); tm.hidden = !tm.hidden; tb.setAttribute("aria-expanded", String(!tm.hidden)); };
+    document.addEventListener("click", e => { if (!e.target.closest(".tools")) { tm.hidden = true; tb.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") tm.hidden = true; });
+    if (!window.MMSync && !document.querySelector('script[src$="mmsync.js"]')) { const sc = document.createElement("script"); sc.src = ROOT + "assets/mmsync.js"; document.head.appendChild(sc); }
     attachSearch(h.querySelector(".hs input"));
     // phone bottom bar: 4 main sections + More
     const main = TABS.slice(0, 4), rest = TABS.slice(4);

@@ -6,7 +6,7 @@
 :root[data-theme="dark"] .mmh,:root[data-theme="dark"] .mmb,:root[data-theme="dark"] .mmsheet{--h-bg:#111418;--h-ink:#e8ebef;--h-muted:#9aa3ae;--h-line:#23282f;--h-soft:#1a1f25;--h-acc:#3fd39a;--h-acc-soft:#14281f}
 .mmh{position:sticky;top:0;z-index:1000;background:var(--h-bg);color:var(--h-ink);border-bottom:1px solid var(--h-line);box-sizing:border-box}
 .mmh *,.mmb *,.mmsheet *{box-sizing:border-box}
-.mmh .in{max-width:1180px;margin:0 auto;padding:0 16px}
+.mmh .in{max-width:none;margin:0;padding:0 24px}
 .mmh .row1{display:flex;align-items:center;gap:14px;height:62px}
 .mmh .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--h-ink);font-weight:800;letter-spacing:.1em;font-size:14px;white-space:nowrap}
 .mmh .brand img{width:32px;height:32px;border-radius:9px;border:1px solid var(--h-line);padding:2px;background:#fff}
@@ -62,11 +62,11 @@
 .mmlogo.sm{width:28px;height:28px;border-radius:8px;font-size:11px}
 .mmlogo.lgx{width:56px;height:56px;border-radius:14px;font-size:19px}
 /* Earnings views bar on the Full table and Heatmap pages (they don't load mm.css) */
-.mmviews{max-width:1180px;margin:0 auto;padding:14px 16px 0;font-family:Inter,system-ui,sans-serif}
+.mmviews{max-width:none;margin:0;padding:14px 24px 0;font-family:Inter,system-ui,sans-serif}
 .mmviews .seg2{display:inline-flex;background:var(--soft,#f1f4f8);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
 .mmviews .seg2 a{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted,#64748b);text-decoration:none;white-space:nowrap}
 .mmviews .seg2 a.on{background:var(--card,#fff);color:var(--ink,#0f172a);box-shadow:0 1px 3px rgba(15,23,42,.1)}
-footer.mmf{max-width:1180px;margin:24px auto 0;padding:18px 16px 90px;color:var(--muted,#64748b);font-size:12.5px;line-height:1.6;border-top:1px solid var(--line,#e2e8f0);font-family:Inter,system-ui,sans-serif}
+footer.mmf{max-width:none;margin:24px 0 0;padding:18px 24px 90px;color:var(--muted,#64748b);font-size:12.5px;line-height:1.6;border-top:1px solid var(--line,#e2e8f0);font-family:Inter,system-ui,sans-serif}
 footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 
 /* live price tag in the header (mm.js badge) */
@@ -82,3 +82,45 @@ footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 :root:not([data-theme="light"]) .mmh .join{color:#06120e}
 }
 :root[data-theme="dark"] .mmh .join{color:#06120e}
+
+/* one "Tools" menu in the top bar holds every section (icons + names); content uses the full width */
+.mmside{display:none!important}
+.mmh .tools{position:relative}
+.mmh .tbtn{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--h-line);border-radius:11px;background:var(--h-soft);color:var(--h-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.mmh .tbtn:hover,.mmh .tbtn[aria-expanded=true]{border-color:var(--h-acc);color:var(--h-acc)}
+.mmh .tbtn i{font-style:normal;font-size:11px;opacity:.7}
+.mmh .tmenu{position:absolute;left:0;top:48px;width:340px;max-width:calc(100vw - 24px);background:var(--h-bg);border:1px solid var(--h-line);border-radius:14px;box-shadow:0 14px 40px rgba(15,23,42,.18);padding:8px;z-index:1100}
+.mmh .tmenu[hidden]{display:none}
+.mmh .tmenu a{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--h-ink)}
+.mmh .tmenu a:hover{background:var(--h-soft)}
+.mmh .tmenu a.on{background:var(--h-acc-soft)}
+.mmh .tmenu .ti{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--h-soft);color:var(--h-acc);flex:0 0 auto}
+.mmh .tmenu a.on .ti{background:var(--h-acc);color:#fff}
+.mmh .tmenu .tt b{display:block;font-size:14px}
+.mmh .tmenu .tt small{display:block;color:var(--h-muted);font-size:12px;line-height:1.3;font-weight:500}
+.mmh .tabs{display:none!important}
+@media (min-width:761px){.mmh .hs{flex:0 1 340px;max-width:340px;margin:0 0 0 auto}.mmh .mmlive{margin-left:0}}
+@media (max-width:760px){.mmh .tools{order:1}.mmh .tbtn span,.mmh .tbtn i{display:none}.mmh .tbtn{padding:0 11px}.mmh .join{order:2}}
+
+/* StockScans-style: search pill beside a Products button, two-column menu */
+.mmh .brand{order:0}.mmh .hs{order:1}.mmh .tools{order:2}.mmh .mmlive{order:3;margin-left:auto}.mmh .join{order:4}
+@media (min-width:761px){.mmh .hs{flex:0 1 300px;max-width:300px;margin:0 0 0 20px;border-radius:999px}.mmh .tbtn{border-color:transparent;background:transparent}.mmh .tbtn:hover,.mmh .tbtn[aria-expanded=true]{background:var(--h-soft)}.mmh .tools{margin-left:8px}.mmh .join{margin-left:auto}.mmh .mmlive{margin-left:12px}}
+.mmh .tmenu{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;width:480px;padding:12px;left:50%;transform:translateX(-35%)}
+.mmh .tmenu[hidden]{display:none}
+.mmh .tgh{font-size:11px;font-weight:600;color:var(--h-muted);padding:4px 10px 6px}
+.mmh .tmenu a{padding:8px 10px;gap:10px}
+.mmh .tmenu .ti{width:auto;height:auto;background:none;border-radius:0;color:var(--h-muted)}
+.mmh .tmenu a.on .ti{background:none;color:var(--h-acc)}
+.mmh .tmenu a:hover .ti{color:var(--h-acc)}
+.mmh .tmenu .tt{font-size:14px;font-weight:500}
+@media (max-width:760px){.mmh .tmenu{grid-template-columns:1fr;width:260px;left:0;transform:none}.mmh .tbtn span,.mmh .tbtn i{display:none}}
+.mmh .join{order:5}
+/* final layout: all sections as inline tabs in the top bar (desktop); phone keeps the menu button */
+@media (min-width:761px){
+.mmh .tools{display:none!important}
+.mmh .tabs{display:flex!important;gap:2px;order:2;margin-left:10px}
+.mmh .tabs a{padding:8px 11px;border-radius:9px;font-size:14px;font-weight:600;white-space:nowrap}
+.mmh .tabs a.on{background:#e7f6ee;color:#0f8f55}
+.mmh .tabs a svg{display:none}
+.mmh .hs{flex:0 1 240px;max-width:240px;margin-left:16px}
+}

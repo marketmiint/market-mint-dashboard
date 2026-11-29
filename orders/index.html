@@ -4,519 +4,433 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Order wins | Market Mint</title>
-<meta name="description" content="Every order win announced on NSE this financial year: order size against revenue and market cap, how the share reacted, who is giving the orders, and which themes are busiest.">
+<title>Order tracker | Market Mint</title>
+<meta name="description" content="Which listed companies' order books are growing fastest? Total order book each quarter, read from company investor presentations, with the source filing.">
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/nav.css">
 <link rel="stylesheet" href="../assets/mm.css">
 <style>
-.lay{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:0;align-items:start}
-@media (max-width:960px){.lay{grid-template-columns:minmax(0,1fr)!important}#side{border-left:0!important;border-top:1px solid var(--line)}}
-.vtabs{margin:0 0 14px;overflow-x:auto}
-.hdr{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
-.hdr a.how{font-size:13px;color:var(--mint-d);font-weight:700;text-decoration:none;cursor:pointer;margin-bottom:16px}
-
-/* month chart */
-.mchart{padding:10px 14px 6px}
-.mchart svg{display:block;width:100%;height:auto;overflow:visible}
-.mchart .b{fill:var(--mint-d);opacity:.85;cursor:pointer}
-.mchart .b.dim{opacity:.25}.mchart .hit{fill:transparent;cursor:pointer}
-.mchart g:hover .b{opacity:1}
-.mchart text{font:12px Inter,system-ui,sans-serif;fill:var(--muted)}
-.mchart text.v{fill:var(--ink);font-weight:600}
-.mchart .grid{stroke:var(--line);stroke-width:1}
-.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12.5px;box-shadow:0 4px 14px rgba(15,23,42,.12);white-space:nowrap;display:none;z-index:50}
-.tip b{display:block;font-size:13px}
-
-/* order rows */
-.grp{padding:9px 18px;background:var(--soft);font-size:12.5px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
-.grp.m{background:var(--acc-soft);color:var(--mint-d);font-size:13.5px}
-.ord{display:flex;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);align-items:flex-start;cursor:pointer}
-.ord:hover{background:var(--soft)}
-.ord .mid{flex:1;min-width:0}
-.ord .nm{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
-.ord .nm a{font-weight:700;text-decoration:none;font-size:15px}.ord .nm a:hover{color:var(--mint-d)}
-.ord .amt{font-weight:800;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ord .cl{font-weight:600;font-size:14px;margin-top:2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ord .wk{color:var(--muted);font-size:13.5px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ord.open .wk{display:block}
-.ord .meta{display:flex;gap:6px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px;align-items:center}
-.ord .fy{font-size:12.5px;margin-top:5px}
-.ord .rx{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;margin-top:4px}
-.ord .rx span{white-space:nowrap}.ord .rx .shw{margin-left:auto}.ord .rx b{font-variant-numeric:tabular-nums}
-.ord .more2{display:none;margin-top:10px;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
-.ord.open .more2{display:block}
-.ord .open-h{font-size:12px;color:var(--mint-d);font-weight:700;margin-top:6px}
-.ord.open .open-h{display:none}
-.more2 dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
-.more2 dt{color:var(--muted)}.more2 dd{margin:0}.more2 a{color:var(--mint-d);font-weight:700;text-decoration:none}
-.more2 img{max-width:100%;width:420px;border-radius:12px;border:1px solid var(--line);margin-top:10px;display:block}
-.big{background:#e6f0fd;color:#1f5fbf}.huge{background:#0f8f55;color:#fff}
-.ty{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--soft);color:var(--muted);white-space:nowrap}
-.ty.g{background:#fdf3e1;color:#9a6408}.ty.x{background:#efe8fb;color:#6b3fbf}.ty.p{background:#e6f0fd;color:#1f5fbf}
-
-/* side bars */
-.secb{padding:8px 18px 14px}
-.secb a{display:block;padding:8px 0;text-decoration:none;cursor:pointer}
-.secb .t{display:flex;justify-content:space-between;font-size:14px;gap:8px}.secb .t b{font-variant-numeric:tabular-nums}
-.secb .t>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.secb i{display:block;height:6px;border-radius:4px;background:var(--soft);margin-top:5px;overflow:hidden}.secb i em{display:block;height:100%;background:var(--mint-d)}
-.secb a.on .t span{color:var(--mint-d);font-weight:700}
-#side .ph{border-top:1px solid var(--line)}#side .ph:first-child{border-top:0}
-#side .ph a{cursor:pointer}
-
-/* tables */
-th.s{cursor:pointer;user-select:none}th.s:hover{color:var(--ink)}th.on{color:var(--mint-d)}
-td.l,th.l{text-align:left}
-td .co{max-width:260px}
-td.cust{max-width:300px;white-space:normal;text-align:left;font-size:13px}
-
-/* themes */
-.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:16px}
-.th{border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;background:var(--card)}
-.th:hover{border-color:var(--mint-d)}
-.th h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
-.th h3 small{color:var(--muted);font-weight:500;font-size:12.5px}
-.th .big2{font-size:21px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-.th small{color:var(--muted);font-size:12.5px}
-.th svg{display:block;width:100%;height:36px;margin:8px 0 6px}
-.th svg rect{fill:var(--mint-d);opacity:.8}
-.th .who{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
-
-.how{font-size:13.5px;line-height:1.6}
-.how ul{margin:0;padding-left:20px}.how li{margin:4px 0}
-.tools{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
-.btn.sm{padding:6px 10px;font-size:12.5px}
-.warnline{font-size:12.5px;color:var(--muted);padding:10px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.ttl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.warn{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 14px}
+.warn b{color:#b45f06}
+.tool{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center;padding:12px 16px}
+.tool .grp{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tool .lb{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.tool input,.tool select{height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:14px}
+.tool input[type=number]{width:96px}
+.tool .sp{flex:1}
+.tool input[type=search]{width:190px}
+/* top gainers */
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:12px;padding:14px 16px;overflow-x:auto}
+.gc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);cursor:pointer;min-width:190px}
+.gc:hover{border-color:var(--mint-d)}
+.gc .rk{font-size:11px;color:var(--muted);font-weight:700}
+.gc .gp{float:right;font-weight:800;color:var(--up);font-size:16px}
+.gc b{display:block;font-size:14px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc small{color:var(--muted);font-size:11.5px}
+.gc svg{display:block;width:100%;height:34px;margin:8px 0 4px}
+.gc .ob{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.bars rect{fill:var(--mint-d);opacity:.85}
+.bars rect.l{opacity:1}
+/* table */
+.sub{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.sub .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color:var(--ink)}
+#tbl tbody tr{cursor:pointer}#tbl tbody tr:hover td{background:var(--soft)}
+#tbl td:first-child,#tbl th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+#tbl th:first-child{z-index:2}
+#tbl tbody tr:hover td:first-child{background:var(--soft)}
+#tbl td small{display:block;color:var(--muted);font-size:11.5px}
+.hs{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.hs svg{width:78px;height:28px}
+.hs .t{text-align:right;line-height:1.2;font-size:12px;font-variant-numeric:tabular-nums}
+.chk{display:inline-block;font-size:11px;font-weight:700;color:#b45f06;background:#fff3e0;border-radius:6px;padding:1px 6px;margin-left:6px}
+[data-theme=dark] .chk,.dark .chk{background:#3a2a10;color:#f3b765}
+.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 16px;font-size:13px;color:var(--muted)}
+.pg button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.pg button:disabled{opacity:.4;cursor:default}
+.cm{position:relative}
+.cmenu{position:absolute;right:0;top:36px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:8px 12px;min-width:180px}
+.fpan{min-width:260px}.fpan label{justify-content:space-between;align-items:center}.fpan select,.fpan input[type=number]{height:30px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 8px;font:inherit;font-size:13px;width:140px}.fpan button{margin-top:6px}#fltn{background:var(--mint-d);color:#fff;border-radius:999px;padding:0 6px;margin-left:6px;font-size:11px}
+.cmenu label{display:flex;gap:8px;padding:4px 0;font-size:13.5px;color:var(--ink);cursor:pointer}
+/* popup */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:14px}
+.md{background:var(--card);border-radius:16px;width:min(760px,100%);max-height:92vh;overflow:auto;border:1px solid var(--line)}
+.md .hd{display:flex;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.md .hd h3{margin:0;font-size:18px}.md .hd small{color:var(--muted)}
+.md .x{border:0;background:none;font-size:24px;cursor:pointer;color:var(--muted);line-height:1}
+.mk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.mk>div{padding:11px 16px;border-right:1px solid var(--line)}.mk>div:last-child{border-right:0}
+.mk small{display:block;color:var(--muted);font-size:11.5px}.mk b{font-size:16px}
+@media (max-width:640px){.mk{grid-template-columns:1fr 1fr}.mk>div{border-bottom:1px solid var(--line)}}
+.mc{padding:10px 12px 4px}.mc svg{width:100%;height:auto;display:block}
+.mc .bb{cursor:pointer}.mc .bb:hover{opacity:.75}
+.src{margin:8px 18px 14px;padding:10px 12px;border-left:3px solid var(--mint-d);background:var(--soft);border-radius:0 8px 8px 0;font-size:13px;color:var(--ink)}
+.src small{display:block;color:var(--muted);margin-top:4px}
+.md .ft{display:flex;gap:10px;flex-wrap:wrap;padding:0 18px 16px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:6px 9px;border-radius:8px;z-index:70;white-space:nowrap}
+/* compare */
+.pick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px}
+.tagx{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px;font-weight:600}
+.tagx i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tagx button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:15px}
+.cmpc{padding:6px 10px}.cmpc svg{width:100%;height:auto;display:block}
+.cot tr.gr td{background:var(--card);cursor:pointer;font-weight:600}.cot tr.gr:hover td{background:var(--soft)}
+.cot .car{display:inline-block;width:14px;color:var(--muted);transition:transform .15s}.cot tr.gr.open .car{transform:rotate(90deg)}
+.cot tr.io td{background:var(--soft);padding:0!important}.cot .ind{padding:6px 18px 14px}.cot .ind h4{margin:8px 0 6px;font-size:15px}
+.ino{width:100%;border-collapse:collapse;font-size:13.5px}.ino th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.ino td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ino td.n,.ino th.n{text-align:right;font-variant-numeric:tabular-nums}.ino .w{max-width:300px;color:var(--muted);font-size:12.5px}
+.rp{display:inline-block;min-width:54px;text-align:center;border-radius:999px;padding:2px 8px;font-weight:700;font-size:12.5px}
+.rp.h{background:#dff3e6;color:#0b6b3a}.rp.m{background:#e8f1ea;color:#2b6b45}.rp.l{background:transparent;color:var(--muted)}
+[data-theme=dark] .rp.h,.dark .rp.h{background:#1e5b3b;color:#d8ffe9}
+.stale{color:#b45f06}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px}
+.how div{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+.how b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+@media (max-width:760px){.how{grid-template-columns:1fr}.tool input[type=search]{width:100%}}
 </style>
 </head>
 <body data-root="../">
 <script src="../assets/mm.js"></script>
 <main class="wrap">
-  <div class="hdr">
-    <div>
-      <h1 class="pt">Order wins</h1>
-      <p class="lead">Every order win announced on NSE, this financial year first, and older years back to 2013 from the year picker: how big it is for the company, how the share reacted, who gave it and which themes are busiest.</p>
-    </div>
-    <a class="how" id="howlink">How we count ›</a>
+  <div class="ttl"><h1 class="pt">Order tracker</h1></div>
+  <div class="warn"><span><b>Important:</b> AI-extracted, may contain errors. Verify against the source PDF.</span></div>
+
+  <div class="vtabs" style="margin-bottom:12px"><span class="seg2" id="views"><button data-v="ob" class="on">Order book view</button><button data-v="ov">Order view</button><button data-v="co">Company view</button><button data-v="cmp">Compare</button></span></div>
+
+  <div id="vob">
+  <section class="panel"><div class="tool">
+    <div class="grp"><span class="lb">Growth window</span><span class="seg" id="win"><button data-v="g3">3M</button><button data-v="g6">6M</button><button data-v="g1" class="on">1Y</button></span></div>
+    <div class="grp"><span class="lb">Min order book</span><input type="number" id="mob" value="500" min="0" step="100"><span class="muted">₹ Cr</span></div>
+    <div class="grp"><span class="lb">Min market cap</span><input type="number" id="mmc" value="500" min="0" step="100"><span class="muted">₹ Cr</span></div>
+    <span class="sp"></span>
+    <button class="btn s" id="rst" type="button">Reset</button><button class="btn s" id="csv" type="button">↓ CSV</button><button class="btn s" id="rfs" type="button" title="Load the newest numbers">⟳ Refresh</button>
+  </div></section>
+
+  <section class="panel">
+    <h2 class="ph"><span id="ctt">Top order-book gainers · last 1 year</span><span class="asof muted" id="asof" style="font-size:13px;font-weight:500"></span></h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="panel">
+    <div class="sub"><span id="cnt">Loading…</span>
+      <span class="r"><span class="cm"><button class="btn s" id="colb" type="button">☰ Columns</button><div class="cmenu" id="cmenu" hidden></div></span>
+        <span class="cm"><button class="btn s" id="fltb" type="button">⚲ Filters<b id="fltn"></b></button><div class="cmenu fpan" id="fpan" hidden>
+          <label>Sector <select id="sec" aria-label="Sector"></select></label>
+          <label>Min growth % <input type="number" id="fmg" placeholder="any" step="10"></label>
+          <label>Min book ÷ revenue <input type="number" id="fbr" placeholder="any" step="0.5"></label>
+          <label>Source <select id="fsrc"><option value="">Any</option><option value="IP">Investor presentation</option><option value="CC">Concall</option><option value="PR">Press release</option></select></label>
+          <label><input type="checkbox" id="onlyg"> Growing only</label>
+          <label><input type="checkbox" id="fnc"> Hide “check” rows</label>
+          <label><input type="checkbox" id="fns"> Hide old data (over 200 days)</label>
+          <button class="btn s" id="fclr" type="button">Clear filters</button></div></span>
+        <input type="search" id="q" placeholder="Search company" style="height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:13px;width:170px"></span></div>
+    <div class="tscroll"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="pg"><span>Rows per page</span><select id="ps"><option>25</option><option>50</option><option selected>100</option></select><span id="pi"></span><button id="pp">‹</button><button id="pn">›</button></div>
+  </section>
   </div>
-  <div class="stats" id="stats"><div class="s skel">Loading…</div></div>
 
-  <div class="vtabs"><span class="seg2" id="views">
-    <button data-v="list" class="on">All orders</button><button data-v="cos">Companies</button><button data-v="cust">Customers</button><button data-v="themes">Themes</button><button data-v="quiet">Big orders, quiet stocks</button>
-  </span></div>
+  <div id="vov" hidden>
+    <div class="warn"><span><b>Important:</b> AI-extracted, may contain errors. Verify against the source PDF.</span></div>
+    <section class="panel">
+      <div class="tool">
+        <div class="grp"><span class="lb">Company</span><select id="ovco" style="min-width:200px"></select></div>
+        <div class="grp"><span class="lb">Customer</span><select id="ovcu" style="min-width:200px"></select></div>
+        <div class="grp"><span class="lb">Min order size %</span><input type="number" id="ovsz" value="" placeholder="0" min="0" step="1"></div>
+        <div class="grp"><span class="lb">Min market cap</span><input type="number" id="ovmc" value="500" min="0" step="100"><span class="muted">₹ Cr</span></div>
+        <div class="grp"><span class="lb">Period</span><select id="ovtf"><option value="0">This financial year</option><option value="365">Last 1 year</option><option value="all">All years (since 2013)</option></select></div>
+        <span class="sp"></span><span class="cm"><button class="btn s" id="ovcb" type="button">☰ Columns</button><div class="cmenu" id="ovcm" hidden></div></span><button class="btn s" id="ovcsv" type="button">↓ CSV</button><button class="btn s" id="ovrf" type="button">⟳ Refresh</button>
+      </div>
+      <div class="tscroll"><table id="ovt"></table></div>
+      <div class="pg"><span>Rows per page</span><select id="ovps"><option>25</option><option>50</option><option selected>100</option></select><span id="ovpi"></span><button id="ovpp">‹</button><button id="ovpn">›</button></div>
+    </section>
+  </div>
 
-  <section class="panel">
-    <h2><span>Order value by month</span><small id="mlab"></small></h2>
-    <div class="mchart" id="mchart"></div>
-  </section>
+  <div id="vco" hidden>
+    <div class="warn"><span><b>Important:</b> AI-extracted, may contain errors. Verify against the source PDF.</span></div>
+    <section class="panel">
+      <h2 class="ph"><span>Orders as a percentage of yearly revenue</span></h2>
+      <div class="tool">
+        <div class="grp"><span class="lb">Company</span><select id="cosel" style="min-width:210px"></select></div>
+        <div class="grp"><span class="lb">Timeframe</span><select id="ctf"><option value="30">1 month</option><option value="90">3 months</option><option value="180" selected>6 months</option><option value="365">1 year</option><option value="0">This financial year</option></select></div>
+        <div class="grp"><span class="lb">Min revenue %</span><input type="number" id="cmr" value="0" min="0" step="1"></div>
+        <div class="grp"><span class="lb" id="mclab">Market cap: Over ₹500 cr</span><input type="range" id="cmc" min="0" max="6" value="2" step="1" style="width:180px"><span class="muted" style="font-size:11px;white-space:nowrap">0 · 100 · 500 · 2k · 10k · 1L · Max</span></div>
+        <span class="sp"></span><button class="btn s" id="crf" type="button">⟳ Refresh</button>
+      </div>
+      <div class="tscroll"><table id="cot"></table></div>
+      <div class="pg"><span>Rows per page</span><select id="cps"><option>25</option><option selected>50</option><option>100</option></select><span id="cpi"></span><button id="cpp">‹</button><button id="cpn">›</button></div>
+    </section>
+  </div>
 
-  <section class="panel">
-    <div class="fbar">
-      <input type="search" id="f" placeholder="Search a company, customer or work">
-      <span class="seg2" id="per"><button data-p="7">7 days</button><button data-p="30">30 days</button><button data-p="90">3 months</button><button data-p="0" class="on">This year</button></span>
-      <select id="fysel" aria-label="Financial year"></select>
-    </div>
-    <div class="fbar" style="padding-top:10px">
-      <select id="cap" aria-label="Company size"><option value="">All sizes</option><option>Large</option><option>Mid</option><option>Small</option><option>Micro</option></select>
-      <select id="secsel" aria-label="Sector"><option value="">All sectors</option></select>
-      <select id="thsel" aria-label="Theme"><option value="">All themes</option></select>
-      <select id="ty" aria-label="Customer type"><option value="">All customers</option><option value="g">Government / PSU</option><option value="p">Private</option><option value="x">Export</option></select>
-      <select id="val" aria-label="Order value"><option value="0">Any value</option><option value="10">₹10 Cr+</option><option value="100">₹100 Cr+</option><option value="500">₹500 Cr+</option><option value="1000">₹1,000 Cr+</option></select>
-      <select id="min" aria-label="Order size vs revenue"><option value="0">Any size</option><option value="2">2%+ of revenue</option><option value="5">5%+ of revenue</option><option value="10">10%+ of revenue</option><option value="25">25%+ of revenue</option></select>
-      <select id="sort" aria-label="Sort"><option value="t">Newest first</option><option value="v">Biggest ₹</option><option value="pr">Biggest vs revenue</option><option value="d1">Best next-day move</option><option value="sn">Best move since</option></select>
-    </div>
-    <div class="fbar" style="padding-top:10px">
-      <span class="muted" id="cnt" style="font-size:13px"></span>
-      <span class="tools">
-        <span class="seg2" id="look"><button data-k="cards" class="on">Cards</button><button data-k="table">Table</button></span>
-        <button class="btn sm" id="csv" title="Download what you see as a spreadsheet file">Download CSV</button>
-        <button class="btn sm" id="share" title="Copy a link to this exact view">Copy link</button>
-      </span>
-    </div>
-    <div class="lay">
-      <div id="main" style="min-width:0"></div>
-      <aside id="side" style="border-left:1px solid var(--line);min-width:0"></aside>
-    </div>
-  </section>
+  <div id="vcmp" hidden>
+    <section class="panel">
+      <h2 class="ph"><span>Compare order books</span></h2>
+      <div class="pick"><input type="search" id="cq" list="cl" placeholder="Add a company (up to 5)" style="height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;width:240px"><datalist id="cl"></datalist><span id="ctags" style="display:flex;gap:8px;flex-wrap:wrap"></span></div>
+      <div class="cmpc" id="cchart"></div>
+      <div class="tscroll"><table id="ctbl"></table></div>
+    </section>
+  </div>
 
-  <section class="panel" id="howp">
-    <h2><span>How we count</span></h2>
-    <div class="pad how">
-      <ul>
-        <li><b>What is listed:</b> new order wins (letters of award, purchase orders, contracts) announced on NSE by companies with a market cap of ₹1,000 Cr or more today. SME companies are left out. Older years come from the companies' own NSE letters and press releases; firms that have since delisted are not included.</li>
-        <li><b>Older years:</b> "% of yearly revenue" and share moves are shown only for recent orders, because today's revenue and prices say little about an order from years ago.</li>
-        <li><b>What is left out:</b> letters with no ₹ value, orders under ₹1 Cr, amendments and cancellations, and filings about loans, guarantees, share allotments and similar.</li>
-        <li><b>Order value</b> comes from the company's letter. Where the letter gives a range, we use the lower end. Foreign-currency orders are changed to ₹ at that day's rate.</li>
-        <li><b>% of revenue</b> = order value ÷ the company's sales over the last 4 quarters. <b>% of m-cap</b> = order value ÷ market cap.</li>
-        <li><b>BIG</b> = 3% to 10% of yearly revenue. <b>HUGE</b> = 10% or more.</li>
-        <li><b>Next day</b> = the share's move on the first session after the filing (the same day if filed before 3:30 PM). <b>Since</b> = move from the close before that session to the latest close. <b>vs Nifty 500</b> = that move minus the Nifty 500's move over the same days.</li>
-        <li><b>"Nth order in FY.."</b> counts only the orders on this page, so it can be lower than the company's own count.</li>
-        <li><b>Customer type</b> and <b>theme</b> are worked out from the customer's name and the work described, so a few may be wrong.</li>
-        <li>Data comes from NSE and BSE filings and NSE closing prices. This page is for information and learning only. It is not investment advice.</li>
-      </ul>
-    </div>
-  </section>
 </main>
-<div class="tip" id="tip"></div>
+<div class="tip" id="tip" hidden></div>
+<div id="modal"></div>
+
 <script>
 (async () => {
-  const { esc, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, logo, co, ROOT } = MM;
+  const { esc, fmtDate, pct, crs, cls } = MM;
   const $ = id => document.getElementById(id);
-  let data;
-  try { data = await MM.getJSON("orders.json"); } catch (e) { $("stats").innerHTML = '<div class="s">Could not load the orders. Please refresh.</div>'; return; }
-  let all = data.orders;
-  // financial year of a date: Apr 2025 - Mar 2026 = FY26
-  const fyOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return "FY" + String((m >= 4 ? y + 1 : y) % 100).padStart(2, "0"); };
-  const FY0 = fyOf(data.fy0 || new Date().toISOString().slice(0, 10));      // this financial year
-  const fyName = f => `${f} (Apr ${2000 + +f.slice(2) - 1} – Mar ${2000 + +f.slice(2)})`;
-  const pxDay = data.prices_day;
+  const P = new URLSearchParams(location.search);
+  const S = { w: P.get("w") || "g1", mob: +(P.get("mob") ?? 500), mmc: +(P.get("mmc") ?? 500), q: "", sec: "", onlyg: false, mg: null, mbr: null, src: "", nochk: false, nostale: false, sort: "fd", dir: -1, pg: 0, ps: 100,
+    cols: Object.assign({ g: 1, ob: 1, rev: 1, br: 1, mc: 1, nw: 1, mo: 1, q: 1, fd: 1, h: 1 }, JSON.parse(localStorage.getItem("mm-ob-cols") || "{}")), cmp: (P.get("c") || "").split(",").filter(Boolean) };
+  const WL = { g3: "3 months", g6: "6 months", g1: "1 year" };
+  const COLS = [["g", "Growth"], ["ob", "Order book"], ["rev", "Revenue"], ["br", "Book ÷ Revenue"], ["mc", "Market cap"], ["nw", "Orders since report"], ["mo", "M-Cap ÷ Order book"], ["q", "As of date"], ["fd", "Last updated"], ["h", "Order book history"]];
+  let D;
+  try { D = await (await fetch(MM.DATA + "ob/index.json", { cache: "no-cache" })).json(); }
+  catch (e) { $("cnt").textContent = "Order book data is not ready yet. Check back soon."; return; }
+  const R = D.rows;
+  const SEC = [...new Set(R.map(r => r.i).filter(Boolean))].sort();
+  $("sec").innerHTML = '<option value="">All sectors</option>' + SEC.map(s => `<option>${esc(s)}</option>`).join("");
+  $("asof").textContent = "Updated " + (D.made || "").slice(0, 10);
 
-  // ---------- worked out once per order
-  const GOV = /ministry|government|govt|\bgoi\b|railway|locomotive|\brail\b|metro|nhai|national highways|highway|authority|nigam|\bboard\b|department|municipal|corporation of greater|council|police|indian (navy|army|air ?force|oil)|navy|army|air force|drdo|defence|isro|newspace|ntpc|power ?grid|\bseci\b|solar energy corporation|coal ?india|coalfields|\bongc\b|oil and natural gas|\bgail\b|\bbhel\b|bharat heavy|bharat electronics|\bbel\b|hindustan aeronautics|\bhal\b|indian oil|\biocl\b|bpcl|bharat petroleum|hpcl|hindustan petroleum|nhpc|sjvn|\brec\b|\bpfc\b|state electricity|vidyut|\bvij\b|urja|transmission corporation|distribution company|discom|msedcl|mahagenco|\bnmdc\b|steel authority|\bsail\b|airports authority|cochin shipyard|mazagon|garden reach|nuclear|npcil|wapcos|\brites\b|ircon|rvnl|rail vikas|\biit\b|aiims|national informatics|\bnic\b|state of|district|public works|\bjal\b|zila|panchayat|brahmos|ordnance|munitions|bharat dynamics|\bbdl\b|kalpasar|water resources|irrigation|electricity board|energy development|\bdmrc\b|\bmmrc|chittaranjan|chitiaranjan|integral coach|rdso|meteorolog|municipality|\bpsu\b|recruitment|\bstate\b[^,]{0,40}(corporation|development|limited)|development corporation|infrastructure development|\bpsu\b|nigam|\bmahanagar|\bcorporation of india\b|indian institute|ultra mega|rumsl|\bpgcil\b/i;
-  const EXP = /international|overseas|export|\busa\b|\bu\.s\.|\buae\b|dubai|saudi|qatar|oman|kuwait|middle east|europe|\buk\b|germany|africa|nigeria|kenya|bangladesh|nepal|sri lanka|australia|canada|america|foreign|\bllc\b|\bgmbh\b|\bpte\b/i;
-  const tyOf = o => {
-    const c = o.cl || "";
-    if (o.wh === "International" || EXP.test(c) || /\bexport/i.test(o.w || "")) return "x";
-    if (!c || /not disclosed|confidential|^domestic client/i.test(c)) return "";
-    return GOV.test(c) ? "g" : "p";
+  const qlab = iso => { const y = +iso.slice(0, 4), m = +iso.slice(5, 7); const q = { 6: 1, 9: 2, 12: 3, 3: 4 }[m]; const fy = m > 3 ? y + 1 : y; return q ? `Q${q}FY${String(fy).slice(2)}` : iso; };
+  const bars = (pts, w = 78, h = 28, n = 10) => {
+    const a = pts.slice(-n).map(p => p[1]); if (!a.length) return "";
+    const hi = Math.max(...a), bw = w / a.length;
+    return `<svg class="bars" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` + a.map((v, i) => { const bh = Math.max(2, v / hi * (h - 1)); return `<rect class="${i === a.length - 1 ? "l" : ""}" x="${(i * bw + 1).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}"/>`; }).join("") + "</svg>";
   };
-  const TYN = { g: "Govt / PSU", p: "Private", x: "Export", "": "Not given" };
-  const THEMES = [
-    ["Defence", /defen[cs]e|navy|army|air ?force|missile|drdo|ammunition|munition|radar|weapon|brahmos|warship|corvette|frigate|submarine|ordnance|aerospace|aircraft|helicopter|electro-optic|hindustan aeronautics|military/i],
-    ["Railways", /railway|locomotive|\brail\b|wagon|coach|kavach|signalling|rolling stock|vande|\brdso\b|bogie|traction|chittaranjan|chitiaranjan|integral coach/i],
-    ["Metro & urban", /metro|smart city|municipal|urban|building|housing|hospital|airport|depot|campus|real estate/i],
-    ["Roads & bridges", /highway|\broads?\b|nhai|bridge|tunnel|expressway|flyover|morth|\blane\b/i],
-    ["Solar & renewables", /solar|\bwind\b|renewable|\bre\b|green hydrogen|electrolyser|\bbess\b|battery|\bpv\b|seci|hybrid power|pumped storage|rtc power/i],
-    ["Power T&D", /transmission|substation|sub-station|\bkv\b|transformer|cable|conductor|distribution|smart meter|\bmeters?\b|switchgear|discom|power ?grid|electrification|\bhvdc|tower/i],
-    ["Power generation", /thermal|power plant|\bbtg\b|boiler|turbine|ntpc|nhpc|nuclear|hydro|generation|power purchase|power supply/i],
-    ["Water & irrigation", /water|irrigation|sewage|sewerage|\bstp\b|canal|\bdam\b|\bjal\b|desalination|kalpasar|effluent/i],
-    ["Ships & ports", /\bships?\b|vessel|\bports?\b|dredg|marine|offshore|harbour|\btugs?\b|ferry/i],
-    ["Oil, gas & mining", /\boil\b|\bgas\b|ongc|refinery|petro|\bcoal|mining|\bmines?\b|mineral|drilling|\bgail\b|\blng\b|\bcgd\b/i],
-    ["IT & digital", /software|communication|\bit\b|digital|cloud|data cent|cyber|platform|telecom|network|\b5g\b|\bict\b|e-governance|surveillance|cctv|technology services/i],
-    ["Metals & materials", /steel|alumin|copper|zinc|cement|metal|ingot|billet|\bpipes?\b|chemical|fertili/i],
-    // sector fallback when the letter gives no work description
-    ["Construction & EPC", /construction|\bepc\b|civil|infra|engineering|real estate|realty|developer/i],
-    ["Machinery & equipment", /capital goods|equipment|machinery|electrical|industrial|auto|components|electronics/i],
-  ];
-  const THN = [...THEMES.map(t => t[0]), "Other"];
-  const themeOf = o => { const t = `${o.w || ""} ${o.cl || ""} ${o.sec || ""}`; for (const [n, rx] of THEMES) if (rx.test(t)) return n; return "Other"; };
-  const CUST = [   // one name for the many spellings / units of the same customer
-    ["Indian Railways", /railway|chittaranjan|chitiaranjan|locomotive works|integral coach|rdso|rail coach|\brcf\b|\bdlw\b|banaras loco/i],
-    ["Ministry of Defence & forces", /ministry of defen[cs]e|indian navy|indian army|indian air ?force|\bmod\b|defence research|drdo|ordnance/i],
-    ["NHAI / MoRTH (roads)", /national highways|nhai|ministry of road|morth|nhidcl/i],
-    ["NTPC group", /\bntpc\b/i], ["Power Grid", /power ?grid|\bpgcil\b/i], ["SECI", /\bseci\b|solar energy corporation/i],
-    ["Coal India group", /coal india|coalfields|\bccl\b|\bmcl\b|\bncl\b|\bsecl\b|\bwcl\b|\bbccl\b/i],
-    ["ONGC", /\bongc\b|oil and natural gas/i], ["BHEL", /\bbhel\b|bharat heavy/i], ["Bharat Electronics", /bharat electronics|\bbel\b/i],
-    ["Hindustan Aeronautics", /hindustan aeronautics|\bhal\b/i], ["Indian Oil", /indian oil|\biocl\b/i], ["NewSpace India / ISRO", /newspace|\bisro\b/i],
-    ["Adani group", /\badani\b/i], ["Reliance group", /\breliance\b/i], ["Tata group", /\btata\b/i], ["L&T", /larsen|\bl&t\b/i],
-    ["Maharashtra power (MSEDCL, Mahagenco)", /msedcl|maharashtra state electricity|mahagenco|mahatransco/i],
-    ["Gujarat power (GUVNL, GETCO, DISCOMs)", /gujarat urja|guvnl|getco|gujarat energy transmission|paschim gujarat|madhya gujarat|uttar gujarat|dakshin gujarat/i],
-    ["Rajasthan power (RVPN, DISCOMs)", /rajasthan rajya vidyut|rvpn|jaipur vidyut|ajmer vidyut|jodhpur vidyut/i],
-    ["Metro rail companies", /metro rail|\bdmrc\b|\bmmrc|mumbai metro|gurugram metro|bangalore metro|chennai metro/i],
-  ];
-  const custOf = o => { const c = o.cl || ""; if (!c || /not disclosed|confidential|^domestic client|^international client|leading|renowned|reputed|^(a|an|one of)\s/i.test(c)) return ""; for (const [n, rx] of CUST) if (rx.test(c)) return n; return c.replace(/\s+(together|include|includes|including|and others)\b.*$/i, "").replace(/\s+\w$/, "").replace(/,?\s+(private limited|pvt\.? ltd\.?|limited|ltd\.?)$/i, "").replace(/^the\s+/i, ""); };
+  const val = (r, v = r.v) => r.u === "MW" ? (v >= 1000 ? (v / 1000).toFixed(1) + "K MW" : Math.round(v) + " MW") : crs(v);
+  const stale = q => (Date.now() - new Date(q + "T12:00:00")) / 86400000 > 200;
+  const gtxt = v => v == null ? '<span class="muted">–</span>' : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v}%</span>`;
 
-  // running count per company within each financial year (oldest first)
-  function prep() {
-    const byT = all.slice().sort((a, b) => (a.t || a.d).localeCompare(b.t || b.d));
-    const run = {};
-    byT.forEach(o => {
-      o.ty = tyOf(o); o.th = themeOf(o); o.cu = custOf(o); o.mo = o.d.slice(0, 7); o.fy = fyOf(o.d);
-      const k = o.s + "|" + o.fy, r = run[k] = run[k] || { n: 0, v: 0, p: 0, pOk: true };
-      r.n++; r.v += o.v || 0; if (o.pr != null) r.p += o.pr; else r.pOk = false;
-      o.fyn = r.n; o.fyv = r.v; o.fyp = r.pOk ? r.p : null;
-    });
-    all.forEach((o, i) => o.i = i);
+  const NW = {};   // orders announced after each company's last order-book date: sym -> [₹ Cr, count]
+  function rows() {
+    const q = S.q.toLowerCase();
+    let a = R.filter(r => (r.u === "MW" || r.v >= S.mob) && (r.mc || 0) >= S.mmc && (!S.sec || r.i === S.sec) && (!S.onlyg || (r[S.w] || 0) > 0) && (S.mg == null || (r[S.w] != null && r[S.w] >= S.mg)) && (S.mbr == null || (r.br != null && r.br >= S.mbr)) && (!S.src || r.k === S.src) && !(S.nochk && r.chk) && !(S.nostale && stale(r.q)) && (!q || r.n.toLowerCase().includes(q) || r.s.toLowerCase().includes(q)));
+    const k = { g: r => r[S.w], ob: r => r.v, rev: r => r.rev, br: r => r.br, mc: r => r.mc, q: r => r.q, fd: r => r.fd, h: r => r.v, nw: r => NW[r.s] ? NW[r.s][0] : null, mo: r => r.u === "MW" || !r.mc ? null : r.mc / r.v, n: r => r.n.toLowerCase() }[S.sort];
+    a.sort((x, y) => { const p = k(x), q2 = k(y); if (p == null) return 1; if (q2 == null) return -1; return (p < q2 ? -1 : p > q2 ? 1 : 0) * S.dir; });
+    return a;
   }
-  prep();
-  // older years live in a second file, loaded only when someone picks an older year
-  let oldP = null;
-  const loadOld = () => oldP = oldP || MM.getJSON("orders_old.json").then(x => { all = all.concat(x.orders || []); prep(); }).catch(() => {});
-  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-
-  // ---------- state (kept in the link so a view can be shared)
-  const q0 = new URLSearchParams(location.search);
-  const st = { v: q0.get("v") || "list", p: q0.has("p") ? +q0.get("p") : 0, fy: q0.get("fy") || "", sec: q0.get("sec") || "", th: q0.get("th") || "", mo: q0.get("mo") || "",
-    look: q0.get("look") || "cards", shown: 40, csort: "v", usort: "v" };
-  const FIELDS = [["f", "q"], ["cap", "cap"], ["ty", "ty"], ["val", "val"], ["min", "min"], ["sort", "sort"]];
-  FIELDS.forEach(([id, k]) => { if (q0.has(k)) $(id).value = q0.get(k); });
-  $("secsel").innerHTML += [...new Set(all.map(o => o.sec || "Other"))].sort().map(s => `<option>${esc(s)}</option>`).join("");
-  $("thsel").innerHTML += THN.map(s => `<option>${esc(s)}</option>`).join("");
-  $("secsel").value = st.sec; $("thsel").value = st.th;
-
-  function saveURL() {
-    const u = new URLSearchParams();
-    if (st.v !== "list") u.set("v", st.v);
-    if (st.p) u.set("p", st.p);
-    if (st.fy) u.set("fy", st.fy);
-    if (st.mo) u.set("mo", st.mo);
-    if (st.sec) u.set("sec", st.sec);
-    if (st.th) u.set("th", st.th);
-    if (st.look !== "cards") u.set("look", st.look);
-    FIELDS.forEach(([id, k]) => { const v = $(id).value.trim(); if (v && v !== "0" && !(k === "sort" && v === "t")) u.set(k, v); });
-    history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : ""));
+  function head() {
+    const th = (k, t, left) => `<th class="${k === "h" ? "" : "s"} ${S.sort === k ? "on" : ""}" data-k="${k}" style="${left ? "text-align:left" : ""}">${t}${S.sort === k ? (S.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
+    $("tbl").tHead.innerHTML = "<tr>" + th("n", "Company", 1) + COLS.filter(c => S.cols[c[0]]).map(c => th(c[0], c[0] === "g" ? "Growth (" + { g3: "3M", g6: "6M", g1: "1Y" }[S.w] + ")" : c[1])).join("") + "</tr>";
+    $("tbl").tHead.querySelectorAll("th.s").forEach(t => t.onclick = () => { const k = t.dataset.k; S.dir = S.sort === k ? -S.dir : (k === "n" ? 1 : -1); S.sort = k; S.pg = 0; draw(); });
   }
-
-  const now = Date.now();
-  const days = o => (now - new Date(o.t || o.d + "T12:00:00+05:30")) / 864e5;
-  const isQuiet = o => o.pr >= 10 && o.d1 != null && o.d1 < 1;   // big order (10%+ of revenue), share moved <1% next day
-  function filtered({ noMonth = false, noSec = false } = {}) {
-    const f = $("f").value.trim().toUpperCase(), cap = $("cap").value, mn = +$("min").value, val = +$("val").value, ty = $("ty").value;
-    const fy = st.fy || FY0;
-    return all.filter(o => (st.fy === "all" || o.fy === fy) && (!st.p || days(o) <= st.p) && (noMonth || !st.mo || o.mo === st.mo)
-      && (!f || o.s.includes(f) || [o.n, o.cl, o.w, o.cu].some(x => (x || "").toUpperCase().includes(f)))
-      && (!cap || capOf(o.m) === cap) && (!mn || (o.pr || 0) >= mn) && (!val || (o.v || 0) >= val) && (!ty || o.ty === ty)
-      && (noSec || !st.sec || (o.sec || "Other") === st.sec) && (!st.th || o.th === st.th) && (st.v !== "quiet" || isQuiet(o)));
+  function cards(a) {
+    const top = R.filter(r => r.u !== "MW" && r.v >= S.mob && (r.mc || 0) >= S.mmc && r[S.w] != null).sort((x, y) => y[S.w] - x[S.w]).slice(0, 12);
+    $("ctt").textContent = "Top order-book gainers · last " + WL[S.w];
+    $("cards").innerHTML = top.length ? top.map((r, i) => `<div class="gc" data-s="${esc(r.s)}"><span class="rk">#${i + 1}</span><span class="gp">+${r[S.w]}%</span><b>${esc(r.n)}</b><small>NSE: ${esc(r.s)}</small>${bars(r.ob, 160, 34, 8)}<span class="ob">${val(r)}</span></div>`).join("") : '<span class="muted">No company fits these filters.</span>';
+    $("cards").querySelectorAll(".gc").forEach(c => c.onclick = () => open(c.dataset.s));
   }
-  const MON = m => new Date(m + "-15T12:00:00+05:30").toLocaleDateString("en-IN", { month: "short" });
-  const MONY = m => new Date(m + "-15T12:00:00+05:30").toLocaleDateString("en-IN", { month: "long", year: "numeric" });
-  const perLbl = () => st.mo ? MONY(st.mo) : st.p ? ({ 7: "last 7 days", 30: "last 30 days", 90: "last 3 months" }[st.p])
-    : st.fy === "all" ? "all years" : !st.fy || st.fy === FY0 ? `this year (${FY0})` : fyName(st.fy);
-  const mv = v => v == null ? '<span class="muted">–</span>' : `<b class="${cls(v)}">${v > 0 ? "▲" : v < 0 ? "▼" : ""} ${Math.abs(v).toFixed(1)}%</b>`;
-  const pts = v => v == null ? "" : `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)} pts vs Nifty 500`;
-  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-
-  // ---------- top numbers
-  function stats(rs) {
-    const tot = rs.reduce((a, o) => a + (o.v || 0), 0);
-    const big = rs.reduce((a, o) => !a || (o.v || 0) > a.v ? o : a, null);
-    const r1 = rs.filter(o => o.d1 != null), up = r1.filter(o => o.d1 > 0).length, a1 = avg(r1.map(o => o.d1));
-    $("stats").innerHTML = `
-      <div class="s"><small>Order wins</small><b>${rs.length.toLocaleString("en-IN")}</b><span>${new Set(rs.map(o => o.s)).size} companies · ${perLbl()}</span></div>
-      <div class="s"><small>Total value</small><b>${crs(tot)}</b><span>${perLbl()}</span></div>
-      <div class="s"><small>Biggest order</small><b>${big ? crs(big.v) : "–"}</b><span>${big ? esc(big.n) : ""}</span></div>
-      <div class="s"><small>Share move the next day</small><b class="${cls(a1)}">${a1 == null ? "–" : pct(a1)}</b><span>${r1.length ? `average · rose ${Math.round(up / r1.length * 100)}% of the time` : ""}</span></div>`;
-  }
-
-  // ---------- month chart: one series, order value per month of the chosen year (per year for "All years")
-  function monthChart() {
-    const rs = filtered({ noMonth: true });
-    const byYr = st.fy === "all", key = o => byYr ? o.fy : o.mo;
-    let ms = [];
-    if (byYr) ms = [...new Set(rs.map(o => o.fy))].sort();
-    else { const f = st.fy || FY0, y0 = 2000 + +f.slice(2) - 1;
-      for (let d = new Date(Date.UTC(y0, 3, 15)); d <= new Date() && d < new Date(Date.UTC(y0 + 1, 3, 1)); d.setUTCMonth(d.getUTCMonth() + 1)) ms.push(d.toISOString().slice(0, 7)); }
-    const agg = ms.map(m => { const x = rs.filter(o => key(o) === m); return { m, n: x.length, v: x.reduce((a, o) => a + (o.v || 0), 0), top: x.slice().sort((a, b) => b.v - a.v)[0] }; });
-    const W = Math.max(360, Math.min(1100, $("mchart").clientWidth || 760)), H = 190, L = 6, B = 24, T = 22, mx = Math.max(1, ...agg.map(a => a.v));
-    const bw = (W - L * 2) / agg.length, barw = Math.min(56, bw - 12);
-    const y = v => H - B - (v / mx) * (H - B - T);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Order value by month"><line class="grid" x1="0" x2="${W}" y1="${H - B}" y2="${H - B}"/>`;
-    agg.forEach((a, i) => {
-      const x = L + i * bw + (bw - barw) / 2, yy = y(a.v), h = Math.max(0, H - B - yy), r = Math.min(4, h / 2);
-      const dim = st.mo && st.mo !== a.m ? " dim" : "";
-      s += `<g data-m="${a.m}"><rect class="hit" x="${L + i * bw}" y="0" width="${bw}" height="${H}"/>`;
-      if (h > 0) s += `<path class="b${dim}" d="M${x},${H - B} V${yy + r} Q${x},${yy} ${x + r},${yy} H${x + barw - r} Q${x + barw},${yy} ${x + barw},${yy + r} V${H - B} Z"/>`;
-      s += `<text class="v" x="${x + barw / 2}" y="${yy - 6}" text-anchor="middle">${a.v ? crs(a.v).replace("₹", "").replace(" Cr", "") : ""}</text>`;
-      s += `<text x="${x + barw / 2}" y="${H - 6}" text-anchor="middle">${byYr ? a.m : MON(a.m)}</text></g>`;
-    });
-    $("mchart").innerHTML = s + "</svg>";
-    $("mlab").innerHTML = (st.v === "quiet" ? "Big orders, quiet stocks only · " : "") + (byYr ? "₹ Cr per financial year · tap a year to open it" : st.mo ? `${MONY(st.mo)} only · <a id="mclr" style="cursor:pointer">show all months</a>` : "₹ Cr · tap a month to see only that month");
-    const tip = $("tip");
-    $("mchart").querySelectorAll("g[data-m]").forEach(g => {
-      const a = agg.find(x => x.m === g.dataset.m);
-      g.onmousemove = e => { tip.style.display = "block"; tip.innerHTML = `<b>${byYr ? fyName(a.m) : MONY(a.m)}</b>${a.n} orders · ${crs(a.v)}${a.top ? `<br><span class="muted">Biggest: ${esc(a.top.n)} ${crs(a.top.v)}</span>` : ""}`;
-        tip.style.left = Math.min(e.pageX + 14, innerWidth - tip.offsetWidth - 10) + "px"; tip.style.top = (e.pageY - 12) + "px"; };
-      g.onmouseleave = () => tip.style.display = "none";
-      g.onclick = () => { tip.style.display = "none"; if (byYr) { st.fy = a.m === FY0 ? "" : a.m; $("fysel").value = st.fy; st.shown = 40; draw(); return; } st.mo = st.mo === a.m ? "" : a.m; if (st.mo) { st.p = 0; setPer(); } st.shown = 40; draw(); };
-    });
-    const c = $("mclr"); if (c) c.onclick = () => { st.mo = ""; draw(); };
-  }
-
-  // ---------- share: our Telegram post if we posted it, else the company page
-  const shareO = o => MM.shareBtn(o.url || new URL(stockUrl(o.s), location.href).href,
-    `${o.n} wins ${crs(o.v)} order${o.cl ? " from " + o.cl : ""}${o.pr != null ? " (" + o.pr + "% of yearly revenue)" : ""} | Market Mint`);
-  // ---------- one order card
-  const card = o => {
-    const tag = o.pr >= 10 ? `<span class="pill huge">HUGE</span>` : o.pr >= 3 ? `<span class="pill big">BIG</span>` : "";
-    const val = o.hi ? `${crs(o.v)} – ${crs(o.hi).replace("₹", "")}` : crs(o.v);
-    const fresh = o.d1 == null && days(o) < 5;
-    return `<div class="ord" data-i="${o.i}">${logo(o.s, o.n, o.lg)}<div class="mid">
-      <div class="nm"><a href="${stockUrl(o.s)}">${esc(o.n)}</a><span class="amt">${val}</span></div>
-      <div class="cl">${o.cl ? esc(o.cl) : '<span class="muted" style="font-weight:500">Customer not named in the letter</span>'}${o.ty ? `<span class="ty ${o.ty}">${TYN[o.ty]}</span>` : ""}</div>
-      ${o.w ? `<div class="wk">${esc(o.w)}</div>` : ""}
-      <div class="meta">${tag}<span>${fmtShort(o.d)}</span>${o.pr != null ? `<span><b style="color:var(--ink)">${o.pr}%</b> of yearly revenue</span>` : ""}
-        ${o.pm != null ? `<span>${o.pm}% of m-cap</span>` : ""}<span>${esc(o.th)}</span>${o.tl ? `<span>Delivery: ${esc(o.tl)}</span>` : ""}</div>
-      ${o.fyn > 1 ? `<div class="fy"><b>${ord(o.fyn)} order in ${o.fy}</b> · ${crs(o.fyv)} so far${o.fyp != null ? ` (${o.fyp.toFixed(o.fyp >= 100 ? 0 : 1)}% of revenue)` : ""}</div>` : `<div class="fy muted">1st order in ${o.fy}</div>`}
-      <div class="rx">${fresh ? '<span class="muted">Share reaction shows after the next close</span>' : `<span>Next day ${mv(o.d1)}</span><span>Since ${mv(o.sn)}</span>${o.vs != null ? `<span class="muted">${pts(o.vs)}</span>` : ""}`}<span class="shw">${shareO(o)}</span></div>
-      <div class="open-h">Details ›</div>
-      <div class="more2"><dl>
-        <dt>Announced</dt><dd>${fmtDate(o.d)}${o.t && o.t.length > 15 ? ", " + o.t.slice(11, 16) : ""}</dd>
-        ${o.od ? `<dt>Order date</dt><dd>${fmtDate(o.od)} (as given in the letter)</dd>` : ""}
-        <dt>Sector</dt><dd>${esc(o.sec || "Other")}</dd><dt>Company size</dt><dd>${capOf(o.m) || "–"} cap · ${crs(o.m)} market cap</dd>
-        ${o.tl ? `<dt>Delivery</dt><dd>${esc(o.tl)}</dd>` : ""}
-        <dt>Links</dt><dd>${[o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener">Company's letter</a>` : "", `<a href="${stockUrl(o.s)}">Company page</a>`].filter(Boolean).join(" · ")}</dd>
-      </dl></div>
-    </div></div>`;
-  };
-  const ist = t => new Date(t + 5.5 * 36e5).toISOString().slice(0, 10);
-  const dayLbl = d => d === ist(Date.now()) ? "Today" : d === ist(Date.now() - 864e5) ? "Yesterday" : fmtDate(d);
-
-  function listView(rs) {
-    const k = $("sort").value;
-    const srt = k === "t" ? rs : rs.slice().sort((a, b) => (b[k] ?? -1e9) - (a[k] ?? -1e9));
-    const show = srt.slice(0, st.shown);
-    let h = "";
-    if (st.look === "table") {
-      h = `<div class="tscroll"><table><thead><tr><th class="l">Date</th><th class="l">Company</th><th class="l">Customer</th><th>Value</th><th>% revenue</th><th>% m-cap</th><th>Next day</th><th>Since</th><th class="l">Theme</th><th><span style="position:absolute;left:-9999px">Share</span></th></tr></thead><tbody>` +
-        show.map(o => `<tr><td class="l">${fmtShort(o.d)}</td><td class="l">${co(o.s, o.n, o.lg, capOf(o.m) + " cap")}</td><td class="cust">${esc(o.cl || "–")}${o.ty ? ` <span class="ty ${o.ty}">${TYN[o.ty]}</span>` : ""}</td>
-          <td><b>${crs(o.v)}</b></td><td>${o.pr != null ? o.pr + "%" : "–"}</td><td>${o.pm != null ? o.pm + "%" : "–"}</td><td>${mv(o.d1)}</td><td>${mv(o.sn)}</td><td class="l">${esc(o.th)}</td><td>${shareO(o)}</td></tr>`).join("") + "</tbody></table></div>";
-    } else if (k === "t") {
-      let lastM = "", lastD = "";
-      const mt = {}; rs.forEach(o => { mt[o.mo] = mt[o.mo] || { n: 0, v: 0 }; mt[o.mo].n++; mt[o.mo].v += o.v || 0; });
-      show.forEach(o => {
-        if (o.mo !== lastM) { lastM = o.mo; lastD = ""; h += `<div class="grp m"><span>${MONY(o.mo)}</span><span>${mt[o.mo].n} orders · ${crs(mt[o.mo].v)}</span></div>`; }
-        if (o.d !== lastD) { lastD = o.d; h += `<div class="grp"><span>${dayLbl(o.d)}</span></div>`; }
-        h += card(o);
-      });
-    } else h = show.map(card).join("");
-    const left = srt.length - st.shown;
-    $("main").innerHTML = (h || '<div class="empty">No order wins match these filters.</div>') + (left > 0 ? `<button class="more" id="more">Show more (${left} left)</button>` : "");
-    const m = $("more"); if (m) m.onclick = () => { st.shown += 60; draw(); };
-    $("main").querySelectorAll(".ord").forEach(el => el.onclick = e => { if (e.target.closest("a,button")) return; el.classList.toggle("open"); });
-    return srt;
-  }
-
-  function sortTable(rows, cols, key, onSort) {
-    const head = cols.map(c => `<th class="${c.l ? "l " : ""}${c.k ? "s" : ""}${c.k === key ? " on" : ""}" data-k="${c.k || ""}">${c.h}${c.k === key ? " ↓" : ""}</th>`).join("");
-    const body = rows.slice().sort((a, b) => (b[key] ?? -1e9) - (a[key] ?? -1e9)).map(r => `<tr>${cols.map(c => `<td class="${c.l ? "l" : ""}">${c.f(r)}</td>`).join("")}</tr>`).join("");
-    $("main").innerHTML = `<div class="tscroll"><table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${cols.length}" class="l muted">Nothing matches these filters.</td></tr>`}</tbody></table></div><div class="note">Tap a column title to sort by it.</div>`;
-    $("main").querySelectorAll("th.s").forEach(th => th.onclick = () => onSort(th.dataset.k));
-  }
-
-  function companiesView(rs) {
-    const g = {};
-    rs.forEach(o => { const x = g[o.s] = g[o.s] || { o, n: 0, v: 0, pr: 0, prOk: true, big: 0, last: "", first: null }; x.n++; x.v += o.v || 0; if (o.pr != null) x.pr += o.pr; else x.prOk = false; x.big = Math.max(x.big, o.v || 0); if (o.d > x.last) x.last = o.d; if (!x.first || (o.t || o.d) < (x.first.t || x.first.d)) x.first = o; });
-    const rows = Object.values(g).map(x => ({ ...x, prv: x.prOk ? x.pr : null, sn: x.first.sn, vs: x.first.vs, lastT: +new Date(x.last) }));
-    sortTable(rows, [
-      { h: "Company", l: 1, f: r => co(r.o.s, r.o.n, r.o.lg, `${capOf(r.o.m)} cap · ${esc(r.o.sec || "Other")}`) },
-      { h: "Orders", k: "n", f: r => r.n }, { h: "Total value", k: "v", f: r => `<b>${crs(r.v)}</b>` },
-      { h: "% of yearly revenue", k: "prv", f: r => r.prv != null ? r.prv.toFixed(r.prv >= 100 ? 0 : 1) + "%" : "–" },
-      { h: "Biggest order", k: "big", f: r => crs(r.big) }, { h: "Latest", k: "lastT", f: r => fmtShort(r.last) },
-      { h: "Share move since 1st order", k: "sn", f: r => mv(r.sn) + (r.vs != null ? `<small>${pts(r.vs)}</small>` : "") },
-    ], st.csort, k => { st.csort = k; draw(); });
-    return rs;
-  }
-
-  function customersView(rs) {
-    const g = {};
-    rs.filter(o => o.cu).forEach(o => { const x = g[o.cu] = g[o.cu] || { c: o.cu, ty: o.ty, n: 0, v: 0, cos: {} }; x.n++; x.v += o.v || 0; x.cos[o.s] = (x.cos[o.s] || 0) + (o.v || 0); });
-    const rows = Object.values(g).map(x => ({ ...x, nc: Object.keys(x.cos).length }));
-    const nm = {}; all.forEach(o => nm[o.s] = o.n);
-    sortTable(rows, [
-      { h: "Customer", l: 1, f: r => `<span style="white-space:normal"><b>${esc(r.c)}</b> ${r.ty ? `<span class="ty ${r.ty}">${TYN[r.ty]}</span>` : ""}</span>` },
-      { h: "Orders", k: "n", f: r => r.n }, { h: "Total value", k: "v", f: r => `<b>${crs(r.v)}</b>` }, { h: "Companies", k: "nc", f: r => r.nc },
-      { h: "Who won them", l: 1, f: r => `<span style="white-space:normal;font-size:13px">${Object.entries(r.cos).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([s]) => `<a href="${stockUrl(s)}">${esc(nm[s] || s)}</a>`).join(", ")}${r.nc > 4 ? ` +${r.nc - 4} more` : ""}</span>` },
-    ], st.usort, k => { st.usort = k; draw(); });
-    const miss = rs.filter(o => !o.cu).length;
-    if (miss) $("main").insertAdjacentHTML("afterbegin", `<div class="warnline">${miss} of ${rs.length} orders don't name the customer, so they are not in this table.</div>`);
-    return rs;
-  }
-
-  function themesView(rs) {
-    const tk = o => st.fy === "all" ? o.fy : o.mo;
-    const ms = [...new Set(rs.map(tk))].sort();
-    const tl = THN.map(n => {
-      const x = rs.filter(o => o.th === n), r1 = x.filter(o => o.d1 != null);
-      const by = {}; x.forEach(o => by[o.s] = (by[o.s] || 0) + o.v);
-      return { n, x, v: x.reduce((a, o) => a + o.v, 0), a1: avg(r1.map(o => o.d1)), mv: ms.map(m => x.filter(o => tk(o) === m).reduce((a, o) => a + o.v, 0)), top: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s]) => all.find(o => o.s === s).n) };
-    }).filter(t => t.x.length).sort((a, b) => b.v - a.v);
-    $("main").innerHTML = `<div class="themes">${tl.map(t => {
-      const mx = Math.max(1, ...t.mv), bw = 200 / t.mv.length;
-      const bars = t.mv.map((v, i) => { const h = v / mx * 34; return `<rect x="${i * bw + 1}" y="${36 - h}" width="${bw - 3}" height="${h}" rx="2"><title>${st.fy === "all" ? ms[i] : MON(ms[i])}: ${crs(v)}</title></rect>`; }).join("");
-      return `<div class="th" data-t="${esc(t.n)}"><h3><span>${esc(t.n)}</span><small>${t.x.length} orders</small></h3><div class="big2">${crs(t.v)}</div>
-        <svg viewBox="0 0 200 36" preserveAspectRatio="none" aria-label="Order value by month">${bars}</svg>
-        <small>${MON(ms[0])} → ${MON(ms[ms.length - 1])} · next-day move ${t.a1 == null ? "–" : `<b class="${cls(t.a1)}">${pct(t.a1)}</b>`} on average</small>
-        <div class="who">Top: ${t.top.map(esc).join(", ")}</div></div>`;
-    }).join("") || '<div class="empty">Nothing matches these filters.</div>'}</div><div class="note">Tap a theme to see its orders. Themes are worked out from the work described and the customer, so a few orders may sit in the wrong theme.</div>`;
-    $("main").querySelectorAll(".th").forEach(el => el.onclick = () => { st.th = el.dataset.t; $("thsel").value = st.th; setView("list"); });
-    return rs;
-  }
-
-  function quietView(rs) {
-    const x = rs.filter(isQuiet).sort((a, b) => b.pr - a.pr);
-    $("main").innerHTML = `<div class="warnline">Orders worth <b>10% or more of the company's yearly revenue</b> where the share moved <b>less than 1%</b> the next day. A list to study, not a buy list. This is not investment advice.</div>
-      <div class="tscroll"><table><thead><tr><th class="l">Company</th><th class="l">Customer</th><th>Order</th><th>% revenue</th><th>Next day</th><th>Since</th><th>vs Nifty 500</th></tr></thead><tbody>${x.map(o => `<tr>
-      <td class="l">${co(o.s, o.n, o.lg, fmtShort(o.d) + " · " + capOf(o.m) + " cap")}</td><td class="cust">${esc(o.cl || "–")}</td><td><b>${crs(o.v)}</b></td><td>${o.pr}%</td><td>${mv(o.d1)}</td><td>${mv(o.sn)}</td>
-      <td>${o.vs == null ? "–" : `<span class="${cls(o.vs)}">${o.vs >= 0 ? "+" : "−"}${Math.abs(o.vs).toFixed(1)} pts</span>`}</td></tr>`).join("") || '<tr><td colspan="7" class="l muted">None in this period.</td></tr>'}</tbody></table></div>`;
-    return x;
-  }
-
-  // ---------- side panels (All orders view only)
-  function side(rs) {
-    const lay = document.querySelector(".lay");
-    if (st.v !== "list") { $("side").hidden = true; lay.style.gridTemplateColumns = "minmax(0,1fr)"; return; }
-    $("side").hidden = false; lay.style.gridTemplateColumns = "";
-    const base = filtered({ noSec: true });
-    const sec = {}; base.forEach(o => { const k = o.sec || "Other"; sec[k] = sec[k] || { n: 0, v: 0 }; sec[k].n++; sec[k].v += o.v || 0; });
-    const ss = Object.entries(sec).sort((a, b) => b[1].v - a[1].v).slice(0, 10), mx = ss.length ? ss[0][1].v : 1;
-    const tyc = { g: 0, p: 0, x: 0, "": 0 }; rs.forEach(o => tyc[o.ty] += o.v || 0); const tt = Object.values(tyc).reduce((a, b) => a + b, 0) || 1;
-    const cu = {}; rs.filter(o => o.cu).forEach(o => { cu[o.cu] = cu[o.cu] || { n: 0, v: 0 }; cu[o.cu].n++; cu[o.cu].v += o.v; });
-    const cos = {}; rs.forEach(o => { cos[o.s] = cos[o.s] || { o, n: 0, v: 0 }; cos[o.s].n++; cos[o.s].v += o.v || 0; });
-    $("side").innerHTML = `
-      <h2 class="ph"><span>Who gave the orders</span><small>share of ₹ value</small></h2>
-      <div class="secb">${["g", "p", "x", ""].filter(k => tyc[k]).map(k => `<a data-ty="${k}" class="${k && $("ty").value === k ? "on" : ""}"><span class="t"><span>${TYN[k]}</span><b>${Math.round(tyc[k] / tt * 100)}%</b></span><i><em style="width:${tyc[k] / tt * 100}%"></em></i></a>`).join("")}</div>
-      <h2 class="ph"><span>By sector</span><small>${st.sec ? "tap again to clear" : ""}</small></h2>
-      <div class="secb">${ss.map(([k, v]) => `<a data-s="${esc(k)}" class="${st.sec === k ? "on" : ""}"><span class="t"><span>${esc(k)} <small class="muted">${v.n}</small></span><b>${crs(v.v)}</b></span><i><em style="width:${v.v / mx * 100}%"></em></i></a>`).join("") || '<div class="empty">–</div>'}</div>
-      <h2 class="ph"><span>Top customers</span><a data-go="cust">See all ›</a></h2>
-      <div class="rowlist">${Object.entries(cu).sort((a, b) => b[1].v - a[1].v).slice(0, 6).map(([k, v]) => `<div class="r0"><span class="co"><span class="t"><b>${esc(k)}</b><small>${v.n} order${v.n > 1 ? "s" : ""}</small></span></span><span class="rt"><b>${crs(v.v)}</b></span></div>`).join("") || '<div class="empty">–</div>'}</div>
-      <h2 class="ph"><span>Most orders</span><a data-go="cos">See all ›</a></h2>
-      <div class="rowlist">${Object.values(cos).sort((a, b) => b.n - a.n || b.v - a.v).slice(0, 6).map(x => `<a href="${stockUrl(x.o.s)}">${co(x.o.s, x.o.n, x.o.lg, `${x.n} orders`, false)}<span class="rt"><b>${crs(x.v)}</b></span></a>`).join("")}</div>`;
-    $("side").querySelectorAll("a[data-s]").forEach(a => a.onclick = () => { st.sec = st.sec === a.dataset.s ? "" : a.dataset.s; $("secsel").value = st.sec; st.shown = 40; draw(); });
-    $("side").querySelectorAll("a[data-ty]").forEach(a => a.onclick = () => { if (!a.dataset.ty) return; $("ty").value = $("ty").value === a.dataset.ty ? "" : a.dataset.ty; st.shown = 40; draw(); });
-    $("side").querySelectorAll("a[data-go]").forEach(a => a.onclick = () => setView(a.dataset.go));
-  }
-
-  let current = [];
   function draw() {
-    const rs = filtered();
-    stats(rs); monthChart();
-    $("look").style.display = $("sort").style.display = st.v === "list" ? "" : "none";
-    current = st.v === "cos" ? companiesView(rs) : st.v === "cust" ? customersView(rs) : st.v === "themes" ? themesView(rs) : st.v === "quiet" ? quietView(rs) : listView(rs);
-    $("cnt").textContent = `${(st.v === "quiet" ? current : rs).length} orders · ${perLbl()}${pxDay ? ` · share moves to ${fmtShort(pxDay)} close` : ""}`;
-    side(rs); saveURL();
+    const a = rows(); head(); cards(a);
+    const pages = Math.max(1, Math.ceil(a.length / S.ps)); S.pg = Math.min(S.pg, pages - 1);
+    const sl = a.slice(S.pg * S.ps, S.pg * S.ps + S.ps);
+    $("cnt").textContent = `${a.length} companies · ${S.sort === "fd" ? "sorted by latest update, click “Growth” to rank by momentum" : ""}`;
+    $("tbl").tBodies[0].innerHTML = sl.map(r => {
+      const td = [];
+      if (S.cols.g) td.push(`<td>${gtxt(r[S.w])}</td>`);
+      if (S.cols.ob) td.push(`<td><b class="${r.u === "MW" ? "" : ""}">${val(r)}</b>${r.chk ? '<span class="chk" title="Looks unusually large. Verify with the source.">check</span>' : ""}</td>`);
+      if (S.cols.rev) td.push(`<td>${r.rev ? crs(r.rev) : "–"}<small>${r.fy ? esc(r.fy) + (r.nat ? ", " + r.nat : "") : ""}</small></td>`);
+      if (S.cols.br) td.push(`<td>${r.br != null ? r.br.toFixed(2) + "x" : "–"}</td>`);
+      if (S.cols.mc) td.push(`<td>${r.mc ? crs(r.mc) : "–"}</td>`);
+      if (S.cols.nw) td.push(`<td>${NW[r.s] ? `<b>${crs(NW[r.s][0])}</b><small>${NW[r.s][1]} order${NW[r.s][1] > 1 ? "s" : ""}</small>` : '<span class="muted">–</span>'}</td>`);
+      if (S.cols.mo) td.push(`<td>${r.u !== "MW" && r.mc ? (r.mc / r.v).toFixed(1) + "x" : "–"}</td>`);
+      if (S.cols.q) td.push(`<td class="${stale(r.q) ? "stale" : ""}">${fmtDate(r.q)}</td>`);
+      if (S.cols.fd) td.push(`<td>${fmtDate(r.fd)}</td>`);
+      if (S.cols.h) td.push(`<td><div class="hs">${bars(r.ob)}<span class="t"><b>${val(r)}</b><br>${gtxt(r[S.w])}</span></div></td>`);
+      return `<tr data-s="${esc(r.s)}"><td>${MM.co(r.s, r.n, 0, "NSE: " + esc(r.s), false)}</td>${td.join("")}</tr>`;
+    }).join("") || `<tr><td colspan="9" class="muted pad">No company fits these filters.</td></tr>`;
+    $("tbl").tBodies[0].querySelectorAll("tr[data-s]").forEach(t => t.onclick = () => open(t.dataset.s));
+    $("pi").textContent = a.length ? `${S.pg * S.ps + 1}–${Math.min(a.length, S.pg * S.ps + S.ps)} of ${a.length}` : "0";
+    $("pp").disabled = S.pg === 0; $("pn").disabled = S.pg >= pages - 1;
   }
-  function setPer() { document.querySelectorAll("#per button").forEach(x => x.classList.toggle("on", +x.dataset.p === st.p && !st.fy)); }
-  function setView(v) { st.v = v; st.shown = 40; document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); draw(); }
 
-  // ---------- controls
-  $("views").onclick = e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); };
-  $("per").onclick = e => { const b = e.target.closest("button"); if (!b) return; st.p = +b.dataset.p; st.mo = ""; st.fy = ""; $("fysel").value = ""; st.shown = 40; setPer(); draw(); };
-  $("look").onclick = e => { const b = e.target.closest("button"); if (!b) return; st.look = b.dataset.k; document.querySelectorAll("#look button").forEach(x => x.classList.toggle("on", x === b)); draw(); };
-  $("secsel").onchange = () => { st.sec = $("secsel").value; st.shown = 40; draw(); };
-  $("thsel").onchange = () => { st.th = $("thsel").value; st.shown = 40; draw(); };
-  FIELDS.forEach(([id]) => $(id).addEventListener("input", () => { st.shown = 40; draw(); }));
-  $("howlink").onclick = () => $("howp").scrollIntoView({ behavior: "smooth" });
-  $("share").onclick = async () => { try { await navigator.clipboard.writeText(location.href); $("share").textContent = "Link copied"; } catch (e) { prompt("Copy this link:", location.href); } setTimeout(() => $("share").textContent = "Copy link", 1800); };
-  $("csv").onclick = () => {
-    const rs = st.v === "quiet" ? current : filtered();
-    const q = v => v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
-    const head = ["Date", "Symbol", "Company", "Customer", "Customer type", "Work", "Value (Rs Cr)", "% of yearly revenue", "% of market cap", "Sector", "Theme", "Delivery", "Next-day move %", "Move since %", "vs Nifty 500 (pts)", "Letter"];
-    const lines = [head.join(",")].concat(rs.map(o => [o.d, o.s, o.n, o.cl, TYN[o.ty], o.w, o.v, o.pr, o.pm, o.sec, o.th, o.tl, o.d1, o.sn, o.vs, o.src].map(q).join(",")));
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }));
-    a.download = `market-mint-orders-${ist(Date.now())}.csv`; a.click();
-  };
+  // ---- popup with the history chart
+  const tip = $("tip");
+  const qo = q => { const e = new Date(q + "T12:00:00"), b = new Date(e); b.setMonth(b.getMonth() - 3); const a = (ORD || []).concat(OLD || []).filter(o => o.s === curSym && o.d > b.toISOString().slice(0, 10) && o.d <= q); const t = a.reduce((x, o) => x + o.v, 0); return a.length ? `<br>Orders announced: ${crs(t)} (${a.length})` : ""; };
+  let curSym = "";
+  async function open(sym) {
+    const r = R.find(x => x.s === sym); if (!r) return; curSym = sym; await loadOrders(true);
+    $("modal").innerHTML = `<div class="ov"><div class="md"><div class="hd"><div><h3>Order book history · ${esc(r.n)}</h3><small>values in ₹ Cr</small></div><button class="x" aria-label="Close">×</button></div><div class="pad muted">Loading…</div></div></div>`;
+    const close = () => { $("modal").innerHTML = ""; tip.hidden = true; document.removeEventListener("keydown", esc2); };
+    const esc2 = e => e.key === "Escape" && close();
+    document.addEventListener("keydown", esc2);
+    $("modal").querySelector(".ov").onclick = e => { if (e.target.classList.contains("ov")) close(); };
+    $("modal").querySelector(".x").onclick = close;
+    let d; try { d = await (await fetch(MM.DATA + "ob/" + encodeURIComponent(sym) + ".json", { cache: "no-cache" })).json(); } catch (e) { d = { pts: r.ob.map(p => ({ q: p[0], v: p[1] })) }; }
+    const pts = d.pts, W = 700, H = 250, L = 8, B = 30, T = 24, hi = Math.max(...pts.map(p => p.v)), bw = (W - L * 2) / pts.length;
+    const svg = `<svg viewBox="0 0 ${W} ${H}">` + pts.map((p, i) => { const bh = p.v / hi * (H - B - T); return `<g class="bb" data-i="${i}"><rect x="${(L + i * bw + 3).toFixed(1)}" y="${(H - B - bh).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="var(--mint-d)" opacity="${i === pts.length - 1 ? 1 : .8}"/><text x="${(L + i * bw + bw / 2).toFixed(1)}" y="${(H - B - bh - 5).toFixed(1)}" font-size="${pts.length > 14 ? 9 : 11}" text-anchor="middle" fill="var(--muted)">${p.v >= 1000 ? Math.round(p.v).toLocaleString("en-IN") : Math.round(p.v)}</text><text x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 12}" font-size="${pts.length > 14 ? 8 : 10}" text-anchor="middle" fill="var(--muted)">${qlab(p.q)}</text></g>`; }).join("") + "</svg>";
+    const last = pts[pts.length - 1];
+    const cell = (t, v) => `<div><small>${t}</small><b>${v}</b></div>`;
+    $("modal").querySelector(".md").innerHTML = `<div class="hd"><div><h3>Order book history · ${esc(r.n)}</h3><small>NSE: ${esc(r.s)} · values in ₹ Cr</small></div><button class="x" aria-label="Close">×</button></div>
+      <div class="mk">${cell("Latest order book", val(r))}${cell("As of", fmtDate(r.q))}${cell("Data points", pts.length)}${cell("3M / 6M", gtxt(r.g3) + " / " + gtxt(r.g6))}${cell("1Y", gtxt(r.g1))}</div>
+      <div class="mc">${svg}</div>
+      <div class="src">“${esc(last.quote || "")}”<small>Filing of ${fmtDate(last.fd)}</small></div>
+      <div class="ft"><a class="btn s" href="${esc(last.u || "#")}" target="_blank" rel="noopener">Source PDF ↗</a><a class="btn s" href="${MM.stockUrl(r.s)}">Company page</a><button class="btn s" id="addc" type="button">Add to Compare</button></div>`;
+    $("modal").querySelector(".x").onclick = close;
+    $("addc").onclick = () => { if (!S.cmp.includes(r.s)) S.cmp.push(r.s); close(); setView("cmp"); };
+    $("modal").querySelectorAll(".bb").forEach(g => {
+      g.onmousemove = e => { const p = pts[g.dataset.i]; tip.hidden = false; tip.innerHTML = `${qlab(p.q)} · as of ${fmtDate(p.q)}<br><b>Order book: ${val(r, p.v)}</b>${qo(p.q)}${p.fd ? "<br>Filed " + fmtDate(p.fd) : ""}`; tip.style.left = Math.min(innerWidth - 220, e.clientX + 12) + "px"; tip.style.top = (e.clientY + 14) + "px"; };
+      g.onmouseleave = () => tip.hidden = true;
+      g.onclick = () => { const p = pts[g.dataset.i]; if (p.u) window.open(p.u, "_blank", "noopener"); };
+    });
+  }
 
-  // year picker: this year, then every older year we have, then all years
-  const yrs = []; for (let y = 2000 + +FY0.slice(2) - 1; y >= 2013; y--) yrs.push("FY" + String(y % 100).padStart(2, "0"));
-  $("fysel").innerHTML = `<option value="">This year (${FY0})</option>` + (data.old ? yrs.map(f => `<option value="${f}">${fyName(f)}</option>`).join("") + `<option value="all">All years</option>` : "");
-  $("fysel").value = st.fy;
-  $("fysel").onchange = async () => {
-    st.fy = $("fysel").value; st.mo = ""; st.shown = 40;
-    setPer();
-    if (st.fy) { st.p = 0; setPer(); $("cnt").textContent = "Loading older orders…"; await loadOld(); }
-    $("secsel").innerHTML = '<option value="">All sectors</option>' + [...new Set(all.map(o => o.sec || "Other"))].sort().map(s => `<option>${esc(s)}</option>`).join(""); $("secsel").value = st.sec;
-    draw();
+
+  // ---- Company view: orders grouped by company (like the video's third tab)
+  const MCS = [0, 100, 500, 2000, 10000, 100000, 1e12], MCL = ["0", "₹100 cr", "₹500 cr", "₹2,000 cr", "₹10,000 cr", "₹1 lakh cr", "Max"];
+  let ORD = null, OLD = null; const CO = { open: new Set(), pg: 0, ps: 50 };
+  const monthsOf = (tl, d) => {
+    tl = String(tl || ""); let m = /(\d+(?:\.\d+)?)\s*(year|yr|month|week|day)/i.exec(tl);
+    if (m) { const n = +m[1], u = m[2].toLowerCase(); return u.startsWith("y") ? n * 12 : u.startsWith("m") ? n : u.startsWith("w") ? n / 4.35 : n / 30.4; }
+    m = /(\d{1,2})[-\/ ]([A-Za-z]{3})[A-Za-z]*[-\/ ,]+(\d{2,4})/.exec(tl);
+    if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; const t = new Date(`${m[2]} ${m[1]}, ${y}`); const a = new Date(d + "T00:00:00"); const k = (t - a) / 2629800000; if (k > 0 && k < 180) return k; }
+    return null;
   };
-  if (st.fy) await loadOld();
-  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(monthChart, 200); });
-  setPer();
-  document.querySelectorAll("#look button").forEach(x => x.classList.toggle("on", x.dataset.k === st.look));
-  document.querySelectorAll("#views button").forEach(b => b.classList.toggle("on", b.dataset.v === st.v));
+  const typeOf = w => { w = String(w || ""); return /epc|construct|civil|erect|install|commission|turnkey|laying|building|road|rail|metro/i.test(w) ? "EPC / works" : /maintenance|o&m|operation|service|manpower|amc/i.test(w) ? "Services / O&M" : /software|digital|cloud|it\b|data cent|network|telecom/i.test(w) ? "IT / telecom" : /suppl|procure|manufactur|deliver|purchase|sale of|equipment|panel|module|cable|vehicle/i.test(w) ? "Supply" : "Not mentioned"; };
+  async function loadOrders(old) {
+    const g = n => fetch(MM.DATA + "scan/" + n, { cache: "no-cache" }).then(r => r.json()).then(x => x.orders || []);
+    if (!ORD) ORD = await g("orders.json").catch(() => []);
+    if (old && !OLD) OLD = await g("orders_old.json").catch(() => []);
+  }
+  async function drawCo() {
+    const days = +$("ctf").value; await loadOrders(days === 365);
+    const mcMin = MCS[+$("cmc").value]; $("mclab").textContent = "Market cap: Over " + (MCL[+$("cmc").value] === "0" ? "0" : MCL[+$("cmc").value]);
+    const minR = +$("cmr").value || 0, only = $("cosel").value;
+    const cut = days ? new Date(Date.now() - days * 86400000).toISOString().slice(0, 10) : "2026-04-01";
+    const all = (ORD || []).concat(days === 365 ? (OLD || []) : []).filter(o => o.d >= cut && o.v && (o.m || 0) >= mcMin && (!only || o.s === only));
+    const by = {};
+    all.forEach(o => { const mo = monthsOf(o.tl, o.d); const ann = mo && mo > 12 ? o.v / (mo / 12) : o.v; (by[o.s] = by[o.s] || { s: o.s, n: o.n, m: o.m, rev: null, os: [] }).os.push({ ...o, mo, ann }); const g2 = by[o.s]; if (o.pr) g2.rev = g2.rev || o.v / o.pr * 100; });
+    let cs = Object.values(by).map(c => { c.os.sort((a, b) => b.d.localeCompare(a.d)); c.tot = c.os.reduce((a, o) => a + o.v, 0); c.ann = c.os.reduce((a, o) => a + o.ann, 0); c.pct = c.rev ? c.ann / c.rev * 100 : null; return c; }).filter(c => (c.pct || 0) >= minR);
+    cs.sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1));
+    const pages = Math.max(1, Math.ceil(cs.length / CO.ps)); CO.pg = Math.min(CO.pg, pages - 1);
+    const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
+    const rows = cs.slice(CO.pg * CO.ps, CO.pg * CO.ps + CO.ps).map(c => {
+      const op = CO.open.has(c.s);
+      let h = `<tr class="gr ${op ? "open" : ""}" data-s="${esc(c.s)}"><td><span class="car">▸</span></td><td style="text-align:left"><a href="${MM.stockUrl(c.s)}" onclick="event.stopPropagation()">${esc(c.n)}</a></td><td>${rp(c.pct)}</td><td>${c.os.length} order${c.os.length > 1 ? "s" : ""}</td><td><b>${crs(c.tot)}</b></td><td>${c.rev ? crs(c.rev) : "–"}<small class="muted" style="display:block">latest full year</small></td><td>${c.m ? crs(c.m) : "–"}</td></tr>`;
+      if (op) h += `<tr class="io"><td colspan="7"><div class="ind"><h4>Individual orders</h4><div class="tscroll"><table class="ino"><thead><tr><th>Date</th><th>Customer</th><th>Order type</th><th class="n">Contract value</th><th>Duration</th><th class="n">Annual value</th><th class="n">Revenue %</th><th>Source</th></tr></thead><tbody>` +
+        c.os.map(o => `<tr><td>${fmtDate(o.d)}</td><td>${esc(o.cl || "Not mentioned")}</td><td>${typeOf(o.w)}<div class="w">${esc((o.w || "").slice(0, 110))}</div></td><td class="n up">${crs(o.v)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td class="n">${crs(o.ann)}</td><td class="n">${rp(c.rev ? o.ann / c.rev * 100 : null)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener">PDF ↗</a>` : ""} ${R.find(r => r.s === c.s) ? `<a href="#" class="his" data-s="${esc(c.s)}">His</a>` : ""}</td></tr>`).join("") + "</tbody></table></div></div></td></tr>";
+      return h;
+    }).join("");
+    $("cot").className = "cot";
+    $("cot").innerHTML = `<thead><tr><th></th><th style="text-align:left">Company name</th><th>Orders as % of revenue ↓</th><th>Order count</th><th>Total order value</th><th>Company revenue</th><th>Market cap</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="muted pad">No orders fit these filters.</td></tr>'}</tbody>`;
+    $("cot").querySelectorAll("tr.gr").forEach(t => t.onclick = () => { const k = t.dataset.s; CO.open.has(k) ? CO.open.delete(k) : CO.open.add(k); drawCo(); });
+    $("cot").querySelectorAll("a.his").forEach(a => a.onclick = e => { e.preventDefault(); open(a.dataset.s); });
+    $("cpi").textContent = cs.length ? `${CO.pg * CO.ps + 1}–${Math.min(cs.length, CO.pg * CO.ps + CO.ps)} of ${cs.length}` : "0";
+    $("cpp").disabled = CO.pg === 0; $("cpn").disabled = CO.pg >= pages - 1;
+    if (!$("cosel").dataset.f) { await loadOrders(false); const cl = [...new Map((ORD || []).map(o => [o.s, o.n])).entries()].sort((a, b) => a[1].localeCompare(b[1])); $("cosel").innerHTML = '<option value="">All companies</option>' + cl.map(([s, n]) => `<option value="${esc(s)}">${esc(n)}</option>`).join(""); $("cosel").dataset.f = 1; }
+  }
+  ["cosel", "ctf", "cmr", "cmc"].forEach(i => $(i).addEventListener(i === "cmr" || i === "cmc" ? "input" : "change", () => { CO.pg = 0; drawCo(); }));
+  $("cps").onchange = () => { CO.ps = +$("cps").value; CO.pg = 0; drawCo(); };
+  $("cpp").onclick = () => { CO.pg--; drawCo(); }; $("cpn").onclick = () => { CO.pg++; drawCo(); };
+  $("crf").onclick = () => { ORD = OLD = null; drawCo(); };
+  const dl = (name, head, rows) => { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([[head, ...rows].map(r => r.map(q).join(",")).join("\n")], { type: "text/csv" })); a.download = name; a.click(); };
+  $("csv").onclick = () => dl("order-book.csv", ["Symbol", "Company", "Sector", "Order book (Cr)", "Unit", "As of", "3M %", "6M %", "1Y %", "Revenue (Cr)", "Book/Revenue", "Market cap (Cr)", "Last updated", "Source"], rows().map(r => [r.s, r.n, r.i, r.v, r.u || "Cr", r.q, r.g3, r.g6, r.g1, r.rev, r.br, r.mc, r.fd, MM.DATA]));
+  $("rfs").onclick = () => location.reload();
+
+  // ---- Order view: every order as one flat list (the video's second tab)
+  const OVC = ["Company", "Customer", "Order type", "Date", "Contract value", "Duration", "Annual value", "Order size %", "Company revenue", "Market cap", "Next day", "PDF"];
+  const OVH = new Set(JSON.parse(localStorage.getItem("mm-ob-ovh") || "[]"));
+  const OV = { pg: 0, ps: 100, sort: "d", dir: -1, f: 0 };
+  async function drawOv() {
+    const tf = $("ovtf").value; await loadOrders(tf !== "0");
+    const revOf = {}; (ORD || []).concat(OLD || []).forEach(o => { if (o.pr && !revOf[o.s]) revOf[o.s] = o.v / o.pr * 100; });
+    let all = (ORD || []).concat(tf !== "0" ? (OLD || []) : []);
+    if (!OV.f) {
+      OV.f = 1;
+      $("ovco").innerHTML = '<option value="">All companies</option>' + [...new Map(all.map(o => [o.s, o.n])).entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([s2, n]) => `<option value="${esc(s2)}">${esc(n)}</option>`).join("");
+      const cc = {}; all.forEach(o => { if (o.cl) cc[o.cl] = (cc[o.cl] || 0) + 1; });
+      $("ovcu").innerHTML = '<option value="">All customers</option>' + Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 300).map(([c2, n]) => `<option value="${esc(c2)}">${esc(c2.slice(0, 60))} (${n})</option>`).join("");
+    }
+    const cut = tf === "365" ? new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10) : tf === "0" ? "2026-04-01" : "0000";
+    const co2 = $("ovco").value, cu = $("ovcu").value, sz = +$("ovsz").value || 0, mc = +$("ovmc").value || 0;
+    let rs = all.filter(o => o.d >= cut && o.v && (o.m || 0) >= mc && (!co2 || o.s === co2) && (!cu || o.cl === cu)).map(o => { const mo = monthsOf(o.tl, o.d), ann = mo && mo > 12 ? o.v / (mo / 12) : o.v, rev = revOf[o.s] || null; return { ...o, mo, ann, rev, sz: rev ? ann / rev * 100 : null, ty: typeOf(o.w) }; }).filter(o => (o.sz || 0) >= sz);
+    const key = { d: o => o.d, n: o => o.n.toLowerCase(), v: o => o.v, ann: o => o.ann, sz: o => o.sz, rev: o => o.rev, m: o => o.m, d1: o => o.d1, ty: o => o.ty, mo: o => o.mo }[OV.sort];
+    rs.sort((a, b) => { const x = key(a), y = key(b); if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * OV.dir; });
+    OV.rows = rs;
+    const pages = Math.max(1, Math.ceil(rs.length / OV.ps)); OV.pg = Math.min(OV.pg, pages - 1);
+    const th = (k, t, l) => `<th class="s ${OV.sort === k ? "on" : ""}" data-k="${k}" style="${l ? "text-align:left" : ""}">${t}${OV.sort === k ? (OV.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
+    const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
+    $("ovt").innerHTML = `<thead><tr>${th("n", "Company", 1)}<th style="text-align:left">Customer</th>${th("ty", "Order type", 1)}${th("d", "Date")}${th("v", "Contract value")}${th("mo", "Duration")}${th("ann", "Annual value")}${th("sz", "Order size %")}${th("rev", "Company revenue")}${th("m", "Market cap")}${th("d1", "Next day")}<th>PDF</th></tr></thead><tbody>` +
+      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map(o => `<tr><td style="text-align:left"><a href="${MM.stockUrl(o.s)}"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td style="text-align:left">${esc(o.cl || "Not mentioned")}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td class="up"><b>${crs(o.v)}</b></td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${rp(o.sz)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener">PDF ↗</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="12" class="muted pad">No orders fit these filters.</td></tr>') + "</tbody>";
+    $("ovt").querySelectorAll("tr").forEach(tr => [...tr.children].forEach((c, i) => { if (OVH.has(i)) c.style.display = "none"; }));
+    $("ovt").querySelectorAll("th.s").forEach(t => t.onclick = () => { const k = t.dataset.k; OV.dir = OV.sort === k ? -OV.dir : (k === "n" || k === "ty" ? 1 : -1); OV.sort = k; drawOv(); });
+    $("ovpi").textContent = rs.length ? `${OV.pg * OV.ps + 1}–${Math.min(rs.length, OV.pg * OV.ps + OV.ps)} of ${rs.length}` : "0";
+    $("ovpp").disabled = OV.pg === 0; $("ovpn").disabled = OV.pg >= pages - 1;
+  }
+  ["ovco", "ovcu", "ovtf"].forEach(i => $(i).addEventListener("change", () => { OV.pg = 0; if (i === "ovtf") OV.f = 0; drawOv(); }));
+  ["ovsz", "ovmc"].forEach(i => $(i).addEventListener("input", () => { OV.pg = 0; drawOv(); }));
+  $("ovps").onchange = () => { OV.ps = +$("ovps").value; OV.pg = 0; drawOv(); };
+  $("ovpp").onclick = () => { OV.pg--; drawOv(); }; $("ovpn").onclick = () => { OV.pg++; drawOv(); };
+  $("ovcm").innerHTML = OVC.map((c, i) => `<label><input type="checkbox" data-i="${i}" ${OVH.has(i) ? "" : "checked"}> ${c}</label>`).join("");
+  $("ovcm").onchange = e => { const i = +e.target.dataset.i; e.target.checked ? OVH.delete(i) : OVH.add(i); localStorage.setItem("mm-ob-ovh", JSON.stringify([...OVH])); drawOv(); };
+  $("ovcb").onclick = e => { e.stopPropagation(); $("ovcm").hidden = !$("ovcm").hidden; };
+  $("ovcsv").onclick = () => dl("orders.csv", ["Symbol", "Company", "Customer", "Date", "Value (Cr)", "Annual value (Cr)", "Order size %", "Next day %", "Filing"], OV.rows.map(o => [o.s, o.n, o.cl, o.d, o.v, Math.round(o.ann * 10) / 10, o.sz == null ? "" : o.sz.toFixed(1), o.d1, o.src]));
+  $("ovrf").onclick = () => { ORD = OLD = null; OV.f = 0; drawOv(); };
+
+  // ---- compare
+  const PAL = ["#0f8f55", "#2f6fdb", "#d9822b", "#8a4fd0", "#d0342c"];
+  $("cl").innerHTML = R.map(r => `<option value="${esc(r.n)} (${esc(r.s)})">`).join("");
+  $("cq").onchange = () => { const m = /\(([^)]+)\)\s*$/.exec($("cq").value); const s = m && m[1]; if (s && R.find(r => r.s === s) && !S.cmp.includes(s) && S.cmp.length < 5) S.cmp.push(s); $("cq").value = ""; drawCmp(); };
+  function drawCmp() {
+    S.cmp = S.cmp.filter(s => R.find(r => r.s === s)).slice(0, 5);
+    const rs = S.cmp.map(s => R.find(r => r.s === s));
+    $("ctags").innerHTML = rs.map((r, i) => `<span class="tagx"><i style="background:${PAL[i]}"></i>${esc(r.n)}<button data-s="${esc(r.s)}" aria-label="Remove">×</button></span>`).join("");
+    $("ctags").querySelectorAll("button").forEach(b => b.onclick = () => { S.cmp = S.cmp.filter(s => s !== b.dataset.s); drawCmp(); });
+    if (!rs.length) { $("cchart").innerHTML = '<p class="muted pad">Pick up to 5 companies.</p>'; $("ctbl").innerHTML = ""; return; }
+    const qs = [...new Set(rs.flatMap(r => r.ob.map(p => p[0])))].sort();
+    const common = qs.filter(q => rs.every(r => r.ob.some(p => p[0] === q)));
+    const base = common[0];
+    const W = 760, H = 300, L = 44, Rr = 14, T = 12, B = 26;
+    const series = rs.map(r => { const b = r.ob.find(p => p[0] === base); return r.ob.filter(p => p[0] >= (base || qs[0])).map(p => [p[0], base ? p[1] / b[1] * 100 : p[1]]); });
+    const all = series.flat().map(p => p[1]); const lo = Math.min(...all, 100), hi = Math.max(...all, 100);
+    const x = q => L + (qs.indexOf(q) / Math.max(1, qs.length - 1)) * (W - L - Rr), y = v => T + (1 - (v - lo) / ((hi - lo) || 1)) * (H - T - B);
+    let g = "";
+    for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4; g += `<line x1="${L}" x2="${W - Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"/><text x="${L - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--muted)">${Math.round(v)}</text>`; }
+    qs.forEach((q, i) => { if (i % Math.ceil(qs.length / 8) === 0) g += `<text x="${x(q).toFixed(1)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="var(--muted)">${qlab(q)}</text>`; });
+    series.forEach((s, i) => { g += `<path d="${s.map((p, j) => (j ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${PAL[i]}" stroke-width="2.2"/>`; });
+    $("cchart").innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg>` + (base ? `` : "");
+    $("ctbl").innerHTML = "<thead><tr><th style='text-align:left'>Company</th><th>Order book</th><th>3M</th><th>6M</th><th>1Y</th><th>Revenue</th><th>Book ÷ Revenue</th><th>Market cap</th></tr></thead><tbody>" +
+      rs.map((r, i) => `<tr><td style="text-align:left"><span class="tagx" style="border:0"><i style="background:${PAL[i]}"></i><a href="${MM.stockUrl(r.s)}">${esc(r.n)}</a></span></td><td><b>${crs(r.v)}</b></td><td>${gtxt(r.g3)}</td><td>${gtxt(r.g6)}</td><td>${gtxt(r.g1)}</td><td>${r.rev ? crs(r.rev) : "–"}</td><td>${r.br != null ? r.br.toFixed(2) + "x" : "–"}</td><td>${r.mc ? crs(r.mc) : "–"}</td></tr>`).join("") + "</tbody>";
+  }
+  function setView(v) {
+    $("vob").hidden = v !== "ob"; $("vcmp").hidden = v !== "cmp"; $("vco").hidden = v !== "co"; $("vov").hidden = v !== "ov";
+    if (v === "ov") drawOv();
+    if (v === "co") drawCo();
+    $("views").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    if (v === "cmp") drawCmp();
+  }
+  $("views").querySelectorAll("button").forEach(b => b.onclick = () => setView(b.dataset.v));
+
+  // ---- wiring
+  $("win").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.v === S.w); b.onclick = () => { S.w = b.dataset.v; $("win").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); S.sort = "g"; S.dir = -1; draw(); }; });
+  $("mob").value = S.mob; $("mmc").value = S.mmc;
+  $("mob").oninput = () => { S.mob = +$("mob").value || 0; S.pg = 0; draw(); };
+  $("mmc").oninput = () => { S.mmc = +$("mmc").value || 0; S.pg = 0; draw(); };
+  $("rst").onclick = () => { $("fclr").click(); S.mob = 500; S.mmc = 500; S.sec = ""; S.q = ""; S.onlyg = false; $("mob").value = 500; $("mmc").value = 500; $("sec").value = ""; $("q").value = ""; $("onlyg").checked = false; S.pg = 0; draw(); };
+  $("sec").onchange = () => { S.sec = $("sec").value; S.pg = 0; nflt(); draw(); };
+  const nflt = () => { const n = [S.sec, S.onlyg, S.mg != null, S.mbr != null, S.src, S.nochk, S.nostale].filter(Boolean).length; $("fltn").textContent = n || ""; };
+  $("onlyg").onchange = () => { S.onlyg = $("onlyg").checked; S.pg = 0; nflt(); draw(); };
+  $("fmg").oninput = () => { S.mg = $("fmg").value === "" ? null : +$("fmg").value; S.pg = 0; nflt(); draw(); };
+  $("fbr").oninput = () => { S.mbr = $("fbr").value === "" ? null : +$("fbr").value; S.pg = 0; nflt(); draw(); };
+  $("fsrc").onchange = () => { S.src = $("fsrc").value; S.pg = 0; nflt(); draw(); };
+  $("fnc").onchange = () => { S.nochk = $("fnc").checked; S.pg = 0; nflt(); draw(); };
+  $("fns").onchange = () => { S.nostale = $("fns").checked; S.pg = 0; nflt(); draw(); };
+  $("fltb").onclick = e => { e.stopPropagation(); $("fpan").hidden = !$("fpan").hidden; $("cmenu").hidden = true; };
+  $("fclr").onclick = () => { S.sec = ""; S.onlyg = S.nochk = S.nostale = false; S.mg = S.mbr = null; S.src = ""; ["sec", "fmg", "fbr", "fsrc"].forEach(i => $(i).value = ""); ["onlyg", "fnc", "fns"].forEach(i => $(i).checked = false); S.pg = 0; nflt(); draw(); };
+  $("q").oninput = () => { S.q = $("q").value; S.pg = 0; draw(); };
+  $("ps").onchange = () => { S.ps = +$("ps").value; S.pg = 0; draw(); };
+  $("pp").onclick = () => { S.pg--; draw(); }; $("pn").onclick = () => { S.pg++; draw(); };
+  $("cmenu").innerHTML = COLS.map(c => `<label><input type="checkbox" data-k="${c[0]}" ${S.cols[c[0]] ? "checked" : ""}> ${c[1]}</label>`).join("");
+  $("cmenu").onchange = e => { S.cols[e.target.dataset.k] = e.target.checked ? 1 : 0; localStorage.setItem("mm-ob-cols", JSON.stringify(S.cols)); draw(); };
+  $("colb").onclick = e => { e.stopPropagation(); $("cmenu").hidden = !$("cmenu").hidden; $("fpan").hidden = true; };
+  document.addEventListener("click", e => { if (!e.target.closest(".cm")) { $("cmenu").hidden = true; $("fpan").hidden = true; $("ovcm").hidden = true; } });
+  loadOrders(false).then(() => { (ORD || []).forEach(o => { const r = R.find(x => x.s === o.s); if (r && o.d > r.q && o.v) { const z = NW[o.s] = NW[o.s] || [0, 0]; z[0] += o.v; z[1]++; } }); draw(); });
   draw();
-  if (MM.updated && pxDay) MM.updated(pxDay);
+  if (P.get("v") === "co" || P.get("v") === "ov") setView(P.get("v")); else if (S.cmp.length || P.get("v") === "cmp") setView("cmp");
+  if (MM.updated) MM.updated(D.made);
 })();
 </script>
 </body>
