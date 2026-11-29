@@ -100,6 +100,10 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 .px{padding:10px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.px small{display:block;color:var(--muted);font-size:11.5px}.px b{font-size:15px}
 .mbars{padding:10px 18px 2px}.mbars h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.mbars svg{width:100%;height:70px;display:block}
 @media (max-width:640px){.px{grid-template-columns:1fr 1fr}}
+.tgs{display:flex;gap:5px;flex-wrap:wrap}.tg{font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted);white-space:nowrap}
+.tg.tg3{background:#dff3e6;border-color:#dff3e6;color:#0b6b3a}.tg.tg2{background:#fff3e0;border-color:#fff3e0;color:#b45f06}.tg.tg1,.tg.tg0{background:transparent}
+[data-theme=dark] .tg.tg3,.dark .tg.tg3{background:#1e5b3b;border-color:#1e5b3b;color:#d8ffe9}[data-theme=dark] .tg.tg2,.dark .tg.tg2{background:#3a2a10;border-color:#3a2a10;color:#f3b765}
+.chips{gap:6px!important;padding:8px 16px!important}.chips button{padding:2px 10px!important;font-size:12.5px!important}
 #ovt tbody tr{cursor:pointer}#ovt tbody tr:hover td{background:var(--soft)}
 .odt{padding:12px 18px;display:grid;grid-template-columns:130px 1fr;gap:8px 14px;font-size:14px;border-bottom:1px solid var(--line)}
 .odt .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
@@ -364,14 +368,16 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   $("rfs").onclick = () => location.reload();
 
   // ---- Order view: every order as one flat list (the video's second tab)
-  const OVC = ["Company", "Customer", "Order type", "Date", "Contract value", "Duration", "Annual value", "Order size %", "Company revenue", "Market cap", "Next day", "PDF"];
-  const OVH = new Set(JSON.parse(localStorage.getItem("mm-ob-ovh") || "[]"));
+  const OVC = ["Company", "Customer", "Order type", "Tags", "Date", "Contract value", "Duration", "Annual value", "Order size %", "Company revenue", "Market cap", "Next day", "PDF"];
+  const OVH = new Set(JSON.parse(localStorage.getItem("mm-ob-ovh2") || "[]"));
   const OV = { pg: 0, ps: 100, sort: "d", dir: -1, f: 0 };
   const GOVT = /railway|nhai|national highway|government|govt|ministry|defen[cs]e|navy|army|air force|department|dept|municipal|nigam|authority|ntpc|coal india|power grid|bsnl|mtnl|metro|ongc|bpcl|iocl|hpcl|npcil|bhel|\bsail\b|gail|nhpc|discom|jal |water supply|state board|\bpsu\b|public sector/i;
   const isGovt = o => GOVT.test(o.cl || "");
   const isExp = o => /international|export|overseas/i.test(o.wh || "") || /\bexport\b/i.test(o.w || "");
   const isBig = o => (o.sz || 0) >= 20 || (o.pm || 0) >= 5;
-  const CHIPS = [["big", "Big for the company (20%+ of revenue)", o => (o.sz || 0) >= 20], ["gov", "Govt / PSU customer", isGovt], ["exp", "Export / international", isExp], ["wk", "Last 7 days", o => o.d >= new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)], ["up", "Stock rose next day", o => (o.d1 || 0) > 0]];
+  const sizeTag = o => o.sz == null ? ["Size n/a", "tg0"] : o.sz >= 20 ? ["Big order", "tg3"] : o.sz >= 5 ? ["Medium order", "tg2"] : ["Small order", "tg1"];
+  const tagsOf = o => { const z = sizeTag(o); return `<span class="tgs"><span class="tg ${z[1]}">${z[0]}</span>${isGovt(o) ? '<span class="tg">Govt / PSU</span>' : ""}${isExp(o) ? '<span class="tg">Export</span>' : ""}</span>`; };
+  const CHIPS = [["gov", "Govt / PSU", isGovt], ["exp", "Export", isExp], ["wk", "Last 7 days", o => o.d >= new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)], ["up", "Rose next day", o => (o.d1 || 0) > 0]];
   OV.chips = new Set();
   const sentence = o => {
     if (o.sz == null) return o.pm != null ? `This order is worth ${o.pm.toFixed(1)}% of ${esc(o.n)}'s market cap.` : "";
@@ -382,9 +388,9 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   };
   // ---- order detail panel (click a row in Order view)
   function mbars(o) {
-    const a = (ORD || []).concat(OLD || []).filter(x => x.s === o.s); if (a.length < 2) return "";
+    const a = (ORD || []).concat(OLD || []).filter(x => x.s === o.s); if (new Set(a.map(x => x.d.slice(0, 7))).size < 3) return "";
     const m = {}; a.forEach(x => { const k = x.d.slice(0, 7); m[k] = (m[k] || 0) + x.v; });
-    const ks = Object.keys(m).sort().slice(-12), hi = Math.max(...ks.map(k => m[k])), w = 100 / ks.length, hk = o.d.slice(0, 7);
+    const ks = Object.keys(m).sort().slice(-12), hi = Math.max(...ks.map(k => m[k])), w = Math.min(100 / ks.length, 12), hk = o.d.slice(0, 7);
     return `<div class="mbars"><h4>${esc(o.n)} · order value by month</h4><svg viewBox="0 0 100 40" preserveAspectRatio="none">${ks.map((k, i) => `<rect x="${(i * w + .6).toFixed(2)}" y="${(38 - m[k] / hi * 34).toFixed(2)}" width="${(w - 1.2).toFixed(2)}" height="${(m[k] / hi * 34 + 1).toFixed(2)}" fill="var(--mint-d)" opacity="${k === hk ? 1 : .35}"><title>${k}: ${crs(m[k])}</title></rect>`).join("")}</svg></div>`;
   }
   function openOrder(o, list, idx) {
@@ -441,8 +447,8 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const pages = Math.max(1, Math.ceil(rs.length / OV.ps)); OV.pg = Math.min(OV.pg, pages - 1);
     const th = (k, t, l) => `<th class="s ${OV.sort === k ? "on" : ""}" data-k="${k}" style="${l ? "text-align:left" : ""}">${t}${OV.sort === k ? (OV.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
     const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
-    $("ovt").innerHTML = `<thead><tr>${th("n", "Company", 1)}<th style="text-align:left">Customer</th>${th("ty", "Order type", 1)}${th("d", "Date")}${th("v", "Contract value")}${th("mo", "Duration")}${th("ann", "Annual value")}${th("sz", "Order size %")}${th("rev", "Company revenue")}${th("m", "Market cap")}${th("d1", "Next day")}<th>PDF</th></tr></thead><tbody>` +
-      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a>${isBig(o) ? '<span class="bigb" title="20%+ of yearly revenue or 5%+ of market cap">Big order</span>' : ""}<small class="muted" style="display:block">NSE: ${esc(o.s)}${o.sec ? " · " + esc(o.sec) : ""}</small></td><td style="text-align:left">${esc(o.cl || "Not mentioned")}${isGovt(o) ? '<span class="ctag">Govt / PSU</span>' : ""}${isExp(o) ? '<span class="ctag">Export</span>' : ""}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td class="up"><b>${crs(o.v)}</b></td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${rp(o.sz)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="12" class="muted pad">No orders fit these filters.</td></tr>') + "</tbody>";
+    $("ovt").innerHTML = `<thead><tr>${th("n", "Company", 1)}<th style="text-align:left">Customer</th>${th("ty", "Order type", 1)}<th style="text-align:left">Tags</th>${th("d", "Date")}${th("v", "Contract value")}${th("mo", "Duration")}${th("ann", "Annual value")}${th("sz", "Order size %")}${th("rev", "Company revenue")}${th("m", "Market cap")}${th("d1", "Next day")}<th>PDF</th></tr></thead><tbody>` +
+      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td style="text-align:left">${esc(o.cl || "Not mentioned")}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td><td style="text-align:left">${o.ty}</td><td style="text-align:left">${tagsOf(o)}</td><td>${fmtDate(o.d)}</td><td class="up"><b>${crs(o.v)}</b></td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${rp(o.sz)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="13" class="muted pad">No orders fit these filters.</td></tr>') + "</tbody>";
     $("ovt").querySelectorAll("tr").forEach(tr => [...tr.children].forEach((c, i) => { if (OVH.has(i)) c.style.display = "none"; }));
     $("ovt").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => openOrder(OV.rows[+tr.dataset.i], OV.rows, +tr.dataset.i));
     $("ovt").querySelectorAll("th.s").forEach(t => t.onclick = () => { const k = t.dataset.k; OV.dir = OV.sort === k ? -OV.dir : (k === "n" || k === "ty" ? 1 : -1); OV.sort = k; drawOv(); });
@@ -454,7 +460,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   $("ovps").onchange = () => { OV.ps = +$("ovps").value; OV.pg = 0; drawOv(); };
   $("ovpp").onclick = () => { OV.pg--; drawOv(); }; $("ovpn").onclick = () => { OV.pg++; drawOv(); };
   $("ovcm").innerHTML = OVC.map((c, i) => `<label><input type="checkbox" data-i="${i}" ${OVH.has(i) ? "" : "checked"}> ${c}</label>`).join("");
-  $("ovcm").onchange = e => { const i = +e.target.dataset.i; e.target.checked ? OVH.delete(i) : OVH.add(i); localStorage.setItem("mm-ob-ovh", JSON.stringify([...OVH])); drawOv(); };
+  $("ovcm").onchange = e => { const i = +e.target.dataset.i; e.target.checked ? OVH.delete(i) : OVH.add(i); localStorage.setItem("mm-ob-ovh2", JSON.stringify([...OVH])); drawOv(); };
   $("ovcb").onclick = e => { e.stopPropagation(); $("ovcm").hidden = !$("ovcm").hidden; };
   $("ovcsv").onclick = () => dl("orders.csv", ["Symbol", "Company", "Customer", "Date", "Value (Cr)", "Annual value (Cr)", "Order size %", "Next day %", "Filing"], OV.rows.map(o => [o.s, o.n, o.cl, o.d, o.v, Math.round(o.ann * 10) / 10, o.sz == null ? "" : o.sz.toFixed(1), o.d1, o.src]));
   $("ovrf").onclick = () => { ORD = OLD = null; OV.f = 0; drawOv(); };
