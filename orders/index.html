@@ -341,10 +341,17 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     return null;
   };
   const typeOf = w => { w = String(w || ""); return /epc|construct|civil|erect|install|commission|turnkey|laying|building|road|rail|metro/i.test(w) ? "EPC / works" : /maintenance|o&m|operation|service|manpower|amc/i.test(w) ? "Services / O&M" : /software|digital|cloud|it\b|data cent|network|telecom/i.test(w) ? "IT / telecom" : /suppl|procure|manufactur|deliver|purchase|sale of|equipment|panel|module|cable|vehicle/i.test(w) ? "Supply" : "Not mentioned"; };
+  // the same order can arrive twice (once without customer/PDF, once with): same company, within 3 days, value within 2% -> keep the fuller one
+  function dedupe(a) {
+    const rich = o => (o.cl ? 2 : 0) + (o.src ? 2 : 0) + (o.w ? 1 : 0) + (o.tl ? 1 : 0), by = {}, drop = new Set();
+    a.forEach((o, i) => { (by[o.s] = by[o.s] || []).push(i); });
+    Object.values(by).forEach(ix => { ix.sort((x, y) => a[x].d.localeCompare(a[y].d)); for (let i = 0; i < ix.length; i++) for (let j = i + 1; j < ix.length; j++) { const p = a[ix[i]], q = a[ix[j]]; if ((new Date(q.d) - new Date(p.d)) / 86400000 > 3) break; if (p.v && q.v && Math.abs(p.v - q.v) / Math.max(p.v, q.v) < 0.02 && !drop.has(ix[i]) && !drop.has(ix[j])) drop.add(rich(p) >= rich(q) ? ix[j] : ix[i]); } });
+    return a.filter((_, i) => !drop.has(i));
+  }
   async function loadOrders(old) {
     const g = n => fetch(MM.DATA + "scan/" + n, { cache: "no-cache" }).then(r => r.json()).then(x => x.orders || []);
-    if (!ORD) ORD = await g("orders.json").catch(() => []);
-    if (old && !OLD) OLD = await g("orders_old.json").catch(() => []);
+    if (!ORD) ORD = dedupe(await g("orders.json").catch(() => []));
+    if (old && !OLD) OLD = dedupe(await g("orders_old.json").catch(() => []));
   }
   async function drawCo() {
     const tf = $("ctf").value, fyN = /^fy(\d{4})$/.exec(tf), isAll = tf === "all", days = fyN || isAll ? 0 : +tf, needOld = isAll || !!fyN || days === 365; await loadOrders(needOld);
@@ -361,7 +368,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
     const rows = cs.slice(CO.pg * CO.ps, CO.pg * CO.ps + CO.ps).map(c => {
       const op = CO.open.has(c.s);
-      let h = `<tr class="gr ${op ? "open" : ""}" data-s="${esc(c.s)}"><td><span class="car">▸</span></td><td style="text-align:left" class="nm">${esc(c.n)}<a class="go" href="${MM.stockUrl(c.s)}" onclick="event.stopPropagation()" title="Open company page">page ↗</a></td><td>${rp(c.pct)}${c.rev && c.rev < 100 ? '<span class="chk" title="Company revenue is under ₹100 Cr, so the % looks big on a tiny base">small base</span>' : ""}</td><td>${c.os.length} order${c.os.length > 1 ? "s" : ""}</td><td><b>${crs(c.tot)}</b></td><td>${c.rev ? crs(c.rev) : "–"}<small class="muted" style="display:block">latest full year</small></td><td>${c.m ? crs(c.m) : "–"}</td></tr>`;
+      let h = `<tr class="gr ${op ? "open" : ""}" data-s="${esc(c.s)}"><td><span class="car">▸</span></td><td style="text-align:left" class="nm">${esc(c.n)}</td><td>${rp(c.pct)}${c.rev && c.rev < 100 ? '<span class="chk" title="Company revenue is under ₹100 Cr, so the % looks big on a tiny base">small base</span>' : ""}</td><td>${c.os.length} order${c.os.length > 1 ? "s" : ""}</td><td><b>${crs(c.tot)}</b></td><td>${c.rev ? crs(c.rev) : "–"}<small class="muted" style="display:block">latest full year</small></td><td>${c.m ? crs(c.m) : "–"}</td></tr>`;
       if (op) h += `<tr class="io"><td colspan="7"><div class="ind"><h4>Individual orders</h4><div class="tscroll"><table class="ino"><thead><tr><th>Date</th><th>Customer</th><th>Order type</th><th class="n">Contract value</th><th>Duration</th><th class="n">Annual value</th><th class="c">Revenue %</th><th>Source</th></tr></thead><tbody>` +
         c.os.map((o, oi) => `<tr data-s="${esc(c.s)}" data-oi="${oi}"><td>${fmtDate(o.d)}</td><td>${o.cl ? esc(o.cl) : NM}</td><td>${typeOf(o.w)}<div class="w">${esc((o.w || "").slice(0, 110))}</div></td><td class="n up">${crs(o.v)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : NM}</td><td class="n">${crs(o.ann)}</td><td class="c">${rp(c.rev ? o.ann / c.rev * 100 : null)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""} ${R.find(r => r.s === c.s) ? `<a href="#" class="his" data-s="${esc(c.s)}">His</a>` : ""}</td></tr>`).join("") + "</tbody></table></div></div></td></tr>";
       return h;
