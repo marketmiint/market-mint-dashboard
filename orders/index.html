@@ -104,6 +104,14 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 .tg.tg3{background:rgba(31,170,100,.16);border-color:rgba(31,170,100,.35);color:#1faa64}.tg.tg2{background:rgba(224,140,40,.16);border-color:rgba(224,140,40,.35);color:#d98a22}.tg.tg1,.tg.tg0{background:transparent}.tg.tg3,.tg.tg2{font-weight:700}
 [data-theme=dark] .tg.tg3,.dark .tg.tg3{background:#1e5b3b;border-color:#1e5b3b;color:#d8ffe9}[data-theme=dark] .tg.tg2,.dark .tg.tg2{background:#3a2a10;border-color:#3a2a10;color:#f3b765}
 .chips{gap:6px!important;padding:8px 16px!important}.chips button{padding:2px 10px!important;font-size:12.5px!important}
+.cbtn{min-width:200px;max-width:280px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:14px;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpan{position:fixed;z-index:80;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);width:380px;max-width:calc(100vw - 20px);overflow:hidden}
+.cpan input{width:100%;box-sizing:border-box;height:40px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:14px;outline:none}
+.cpan .cl{max-height:320px;overflow:auto}.cpan .co{padding:8px 14px;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.cpan .co:hover,.cpan .co.hi{background:var(--soft)}.cpan .co.on{color:var(--mint-d);font-weight:600}.cpan .co span:last-child{color:var(--muted);white-space:nowrap}.cpan .no{padding:12px 14px;color:var(--muted);font-size:13px}
+#ovt th{white-space:nowrap;overflow:visible;text-overflow:clip}
+#ovt td.pc{text-align:right;font-variant-numeric:tabular-nums;padding-right:18px}#ovt td.pc b{font-size:14.5px}
+#ovt .z3{color:#1faa64}#ovt .z2{color:#d98a22}#ovt .z1,#ovt .z0{color:var(--muted);font-weight:600}
+.tgz{display:inline-block;min-width:66px;text-align:center;box-sizing:border-box}
 #ovt tbody tr{cursor:pointer}#ovt tbody tr:hover td{background:var(--soft)}
 .odt{padding:12px 18px;display:grid;grid-template-columns:130px 1fr;gap:8px 14px;font-size:14px;border-bottom:1px solid var(--line)}
 .odt .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
@@ -376,7 +384,8 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   const isExp = o => /international|export|overseas/i.test(o.wh || "") || /\bexport\b/i.test(o.w || "");
   const isBig = o => (o.sz || 0) >= 20 || (o.pm || 0) >= 5;
   const sizeTag = o => o.sz == null ? ["Size n/a", "tg0"] : o.sz >= 20 ? ["Big order", "tg3"] : o.sz >= 5 ? ["Medium order", "tg2"] : ["Small order", "tg1"];
-  const sizeHtml = o => { const z = sizeTag(o); return `<span class="tg ${z[1]}">${z[0].replace(" order", "")}</span>`; };
+  const pctTxt = o => o.sz == null ? '<span class="muted">–</span>' : `<b class="z${sizeTag(o)[1].slice(2)}">${o.sz.toFixed(1)}%</b>`;
+  const sizeHtml = o => { const z = sizeTag(o); return `<span class="tg tgz ${z[1]}">${z[0] === "Size n/a" ? "n/a" : z[0].replace(" order", "")}</span>`; };
   const extraTags = o => `<span class="tgs">${isGovt(o) ? '<span class="tg">Govt / PSU</span>' : ""}${isExp(o) ? '<span class="tg">Export</span>' : ""}</span>`;
   const tagsOf = o => { const z = sizeTag(o); return `<span class="tgs"><span class="tg ${z[1]}">${z[0]}</span>${isGovt(o) ? '<span class="tg">Govt / PSU</span>' : ""}${isExp(o) ? '<span class="tg">Export</span>' : ""}</span>`; };
   const CHIPS = [["gov", "Govt / PSU", isGovt], ["exp", "Export", isExp], ["wk", "Last 7 days", o => o.d >= new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10)], ["up", "Rose next day", o => (o.d1 || 0) > 0]];
@@ -387,6 +396,42 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const size = o.sz >= 100 ? `about <b>${yr.toFixed(1)} years</b> of ${esc(o.n)}'s sales` : mo >= 1 ? `about <b>${mo < 10 ? mo.toFixed(1) : Math.round(mo)} months</b> of ${esc(o.n)}'s sales` : `less than <b>a month</b> of ${esc(o.n)}'s sales`;
     const read = o.sz >= 50 ? "That is very large for the company." : o.sz >= 20 ? "That is large for the company." : o.sz >= 5 ? "A meaningful order." : "A small order for the company.";
     return `Delivered over ${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "an unstated period"}, this order brings in ${size}. ${read}${o.pm != null ? ` It equals ${o.pm.toFixed(1)}% of market cap.` : ""}`;
+  };
+  // ---- searchable dropdown (turns a long <select> into a search box + list)
+  function combo(sel) {
+    sel.style.display = "none";
+    const b = document.createElement("button"); b.type = "button"; b.className = "cbtn"; sel.after(b);
+    const label = () => { const o = sel.options[sel.selectedIndex]; b.textContent = (o ? o.text : "All") + "  ▾"; };
+    label(); sel.addEventListener("change", label); new MutationObserver(label).observe(sel, { childList: true });
+    b.onclick = e => {
+      e.stopPropagation(); document.querySelectorAll(".cpan").forEach(x => x.remove());
+      const r = b.getBoundingClientRect(), pan = document.createElement("div"); pan.className = "cpan";
+      pan.style.left = Math.max(10, Math.min(r.left, innerWidth - 390)) + "px"; pan.style.top = Math.min(r.bottom + 4, innerHeight - 380) + "px";
+      pan.innerHTML = '<input type="search" placeholder="Search…" aria-label="Search"><div class="cl"></div>';
+      document.body.appendChild(pan);
+      const inp = pan.querySelector("input"), cl = pan.querySelector(".cl"); let hi = 0, shown = [];
+      const draw = () => {
+        const q = inp.value.trim().toLowerCase(), all = [...sel.options].map(o => ({ v: o.value, t: o.text }));
+        shown = all.filter(o => !q || o.t.toLowerCase().includes(q)).slice(0, 200); hi = Math.min(hi, Math.max(0, shown.length - 1));
+        cl.innerHTML = shown.length ? shown.map((o, i) => { const m = /^(.*?)(\s\(\d+\))?$/.exec(o.t); return `<div class="co ${o.v === sel.value ? "on" : ""} ${i === hi ? "hi" : ""}" data-i="${i}"><span>${esc(m[1])}</span><span>${esc((m[2] || "").trim())}</span></div>`; }).join("") : '<div class="no">No match</div>';
+        cl.querySelectorAll(".co").forEach(d => d.onclick = () => pick(shown[+d.dataset.i]));
+      };
+      const pick = o => { if (!o) return; sel.value = o.v; sel.dispatchEvent(new Event("change", { bubbles: true })); done(); };
+      const done = () => { pan.remove(); document.removeEventListener("mousedown", out, true); document.removeEventListener("keydown", key, true); };
+      const out = ev => { if (!pan.contains(ev.target)) done(); };
+      const key = ev => { if (ev.key === "Escape") { ev.stopPropagation(); done(); } else if (ev.key === "ArrowDown") { ev.preventDefault(); hi = Math.min(hi + 1, shown.length - 1); draw(); cl.querySelector(".hi")?.scrollIntoView({ block: "nearest" }); } else if (ev.key === "ArrowUp") { ev.preventDefault(); hi = Math.max(hi - 1, 0); draw(); cl.querySelector(".hi")?.scrollIntoView({ block: "nearest" }); } else if (ev.key === "Enter") { ev.preventDefault(); pick(shown[hi]); } };
+      inp.oninput = () => { hi = 0; draw(); };
+      document.addEventListener("mousedown", out, true); document.addEventListener("keydown", key, true);
+      draw(); inp.focus(); cl.querySelector(".on")?.scrollIntoView({ block: "center" });
+    };
+  }
+  // ---- keep the chosen tab + filters in the address bar so a refresh stays put
+  const keep = () => {
+    const q = new URLSearchParams(location.search), set = (k, v) => v ? q.set(k, v) : q.delete(k);
+    set("v", [["vov", "ov"], ["vco", "co"], ["vcmp", "cmp"]].find(x => !$(x[0]).hidden)?.[1] || "");
+    set("p", $("ovtf").value !== "0" && !$("vov").hidden ? $("ovtf").value : "");
+    set("oc", !$("vov").hidden ? $("ovco").value : ""); set("ou", !$("vov").hidden ? $("ovcu").value : "");
+    const t = q.toString(); history.replaceState(null, "", location.pathname + (t ? "?" + t : "") + location.hash);
   };
   // ---- order detail panel (click a row in Order view)
   function mbars(o) {
@@ -426,7 +471,8 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
       OV.f = 1;
       $("ovco").innerHTML = '<option value="">All companies</option>' + [...new Map(all.map(o => [o.s, o.n])).entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([s2, n]) => `<option value="${esc(s2)}">${esc(n)}</option>`).join("");
       const cc = {}; all.forEach(o => { if (o.cl) cc[o.cl] = (cc[o.cl] || 0) + 1; });
-      $("ovcu").innerHTML = '<option value="">All customers</option>' + Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 300).map(([c2, n]) => `<option value="${esc(c2)}">${esc(c2.slice(0, 60))} (${n})</option>`).join("");
+      $("ovcu").innerHTML = '<option value="">All customers</option>' + Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([c2, n]) => `<option value="${esc(c2)}">${esc(c2.slice(0, 80))} (${n})</option>`).join("");
+      if (OV.want) { if ([...$("ovco").options].some(o => o.value === OV.want.oc)) $("ovco").value = OV.want.oc; if ([...$("ovcu").options].some(o => o.value === OV.want.ou)) $("ovcu").value = OV.want.ou; OV.want = null; }
     }
     const cut = fyN ? `${+fyN[1] - 1}-04-01` : tf === "365" ? new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10) : tf === "0" ? "2026-04-01" : "0000";
     const co2 = $("ovco").value, cu = $("ovcu").value, sz = +$("ovsz").value || 0, mc = +$("ovmc").value || 0;
@@ -450,13 +496,15 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const th = (k, t, l) => `<th class="s ${OV.sort === k ? "on" : ""}" data-k="${k}" style="${l ? "text-align:left" : ""}">${t}${OV.sort === k ? (OV.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
     const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
     $("ovt").innerHTML = `<thead><tr>${th("n", "Company", 1)}${th("v", "Order value")}${th("sz", "% of revenue")}${th("sz", "Size", 1)}<th style="text-align:left">Customer</th>${th("ty", "Order type", 1)}${th("d", "Date")}${th("mo", "Duration")}${th("ann", "Annual value")}${th("rev", "Company revenue")}${th("m", "Market cap")}${th("d1", "Next day")}<th style="text-align:left">Tags</th><th>PDF</th></tr></thead><tbody>` +
-      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td class="up"><b style="font-size:15px">${crs(o.v)}</b></td><td>${rp(o.sz)}</td><td style="text-align:left">${sizeHtml(o)}</td><td style="text-align:left">${esc(o.cl || "Not mentioned")}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td style="text-align:left">${extraTags(o)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="14" class="muted pad">No orders fit these filters.</td></tr>') + "</tbody>";
+      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td class="up"><b style="font-size:15px">${crs(o.v)}</b></td><td class="pc">${pctTxt(o)}</td><td style="text-align:left">${sizeHtml(o)}</td><td style="text-align:left">${esc(o.cl || "Not mentioned")}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td style="text-align:left">${extraTags(o)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="14" class="muted pad">No orders fit these filters.</td></tr>') + "</tbody>";
     $("ovt").querySelectorAll("tr").forEach(tr => [...tr.children].forEach((c, i) => { if (OVH.has(i)) c.style.display = "none"; }));
     $("ovt").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => openOrder(OV.rows[+tr.dataset.i], OV.rows, +tr.dataset.i));
     $("ovt").querySelectorAll("th.s").forEach(t => t.onclick = () => { const k = t.dataset.k; OV.dir = OV.sort === k ? -OV.dir : (k === "n" || k === "ty" ? 1 : -1); OV.sort = k; drawOv(); });
     $("ovpi").textContent = rs.length ? `${OV.pg * OV.ps + 1}–${Math.min(rs.length, OV.pg * OV.ps + OV.ps)} of ${rs.length}` : "0";
     $("ovpp").disabled = OV.pg === 0; $("ovpn").disabled = OV.pg >= pages - 1;
+    keep();
   }
+  ["ovco", "ovcu"].forEach(i => combo($(i))); combo($("cosel"));
   ["ovco", "ovcu", "ovtf"].forEach(i => $(i).addEventListener("change", () => { OV.pg = 0; if (i === "ovtf") OV.f = 0; drawOv(); }));
   ["ovsz", "ovmc"].forEach(i => $(i).addEventListener("input", () => { OV.pg = 0; drawOv(); }));
   $("ovps").onchange = () => { OV.ps = +$("ovps").value; OV.pg = 0; drawOv(); };
@@ -498,6 +546,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     if (v === "co") drawCo();
     $("views").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     if (v === "cmp") drawCmp();
+    keep();
   }
   $("views").querySelectorAll("button").forEach(b => b.onclick = () => setView(b.dataset.v));
 
@@ -534,6 +583,8 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   document.addEventListener("click", e => { if (!e.target.closest(".cm")) { $("cmenu").hidden = true; $("fpan").hidden = true; $("ovcm").hidden = true; } });
   loadOrders(false).then(() => { (ORD || []).forEach(o => { const r = R.find(x => x.s === o.s); if (r && o.d > r.q && o.v) { const z = NW[o.s] = NW[o.s] || [0, 0]; z[0] += o.v; z[1]++; } }); draw(); });
   draw();
+  if (P.get("p") && [...$("ovtf").options].some(o => o.value === P.get("p"))) $("ovtf").value = P.get("p");
+  OV.want = { oc: P.get("oc") || "", ou: P.get("ou") || "" };
   if (P.get("v") === "co" || P.get("v") === "ov") setView(P.get("v")); else if (S.cmp.length || P.get("v") === "cmp") setView("cmp");
   if (MM.updated) MM.updated(D.made);
 })();
