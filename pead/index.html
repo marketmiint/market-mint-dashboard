@@ -21,8 +21,9 @@
 .how3 b{display:block;margin-bottom:3px;font-size:15px}
 .how3 .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--mint-d);color:#fff;font-size:12.5px;font-weight:700;align-items:center;justify-content:center;margin-right:6px}
 table.pd td,table.pd th{vertical-align:middle}
-table.pd td.say{white-space:normal;min-width:260px;font-size:14px;line-height:1.5}
+table.pd td.say{text-align:left;white-space:normal;min-width:260px;font-size:14px;line-height:1.5}
 table.pd td.say span{color:var(--muted);display:block;font-size:12.5px}
+table.pd td.mv{text-align:left;white-space:nowrap}table.pd td.mv b{font-size:16px;font-variant-numeric:tabular-nums}
 .mu{color:var(--muted);font-size:12px;display:block}
 .ev td:not(:first-child),.ev th:not(:first-child){text-align:right;white-space:nowrap}
 .warn{background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0 0;font-size:14px;line-height:1.6}
@@ -39,8 +40,8 @@ table.pd td.say span{color:var(--muted);display:block;font-size:12.5px}
     <h2><span>How to use this page</span></h2>
     <div class="how3">
       <div><b><span class="n">1</span>Look at the Rating</b>Higher is better, out of 100. It combines how strongly profit grew and how the price is behaving.</div>
-      <div><b><span class="n">2</span>Read "What happened"</b>It tells you in one line how much profit grew and how the price moved since the results.</div>
-      <div><b><span class="n">3</span>Check the Where now box</b>"Dipped" or "Just reported" are the most interesting. "Already ran up" means you may be late.</div>
+      <div><b><span class="n">2</span>Look at the little chart</b>Grey line = price before the results. Coloured line = since the results (green = up, red = down). The dashed line marks the results day.</div>
+      <div><b><span class="n">3</span>Read "What happened" and "Where now"</b>"Dipped" or "Just reported" are the most interesting. "Already ran up" means you may be late.</div>
     </div>
   </section>
 
@@ -53,8 +54,8 @@ table.pd td.say span{color:var(--muted);display:block;font-size:12.5px}
       <span class="muted" id="cnt" style="margin-left:auto;font-size:13px"></span>
     </div>
     <div class="fbar" style="padding-top:10px"><span class="chips" id="stc"></span></div>
-    <div class="tscroll"><table class="pd"><thead><tr><th>Company</th><th>Rating</th><th>What happened</th><th>Where now</th><th>Price</th></tr></thead>
-      <tbody id="tb"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+    <div class="tscroll"><table class="pd"><thead><tr><th>Company</th><th>Rating</th><th>Price chart</th><th>Move on result day</th><th>Move since results</th><th>What happened</th><th>Where now</th><th>Price</th></tr></thead>
+      <tbody id="tb"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody></table></div>
     <button class="more" id="more" hidden>Show more</button>
     <div class="note legend2" id="leg"></div>
   </section>
@@ -109,6 +110,22 @@ table.pd td.say span{color:var(--muted);display:block;font-size:12.5px}
     const b = r.since == null ? "" : `Since then it is ${word(r.since)}.`;
     return `${g}. ${a} ${b}<span>Reported ${fmtShort(r.d)} (${r.days} trading days ago)</span>`;
   }
+  // mini price chart: 15 sessions before the results, then everything since. Dashed line = the day after results.
+  function mini(r) {
+    const c = r.sp || []; if (c.length < 3) return "";
+    const w = 150, h = 48, pd = 4, lo = Math.min(...c), hi = Math.max(...c), n = c.length - 1;
+    const X = i => pd + i / n * (w - 2 * pd), Y = v => pd + (1 - (v - lo) / (hi - lo || 1)) * (h - 2 * pd);
+    const base = c[r.si], up = c[n] >= base, col = up ? "#0f8f55" : "#d9473f";
+    const pts = c.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
+    const after = c.slice(r.si).map((v, i) => X(r.si + i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Price chart since results" style="display:block"><title>Grey: before the results. Coloured: since the results (${up ? "up" : "down"} ${Math.abs((c[n] / base - 1) * 100).toFixed(1)}%). Dashed line: the day after the results.</title>
+      <rect x="${X(r.si)}" y="0" width="${w - X(r.si)}" height="${h}" fill="${col}" opacity=".07"/>
+      <line x1="${X(0)}" x2="${w - pd}" y1="${Y(base)}" y2="${Y(base)}" stroke="#9aa3ad" stroke-width="1" stroke-dasharray="2 3"/>
+      <line x1="${X(r.si)}" x2="${X(r.si)}" y1="0" y2="${h}" stroke="#9aa3ad" stroke-width="1" stroke-dasharray="3 3"/>
+      <polyline points="${pts}" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-linejoin="round"/>
+      <polyline points="${after}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="${X(n)}" cy="${Y(c[n])}" r="3" fill="${col}"/></svg>`;
+  }
   function draw() {
     const f = $("f").value.trim().toUpperCase(), k = $("sort").value;
     let rs = rows.filter(r => (st.s === "live" ? live(r) : r.st === st.s) && (!f || r.s.includes(f) || (r.n || "").toUpperCase().includes(f)));
@@ -117,9 +134,12 @@ table.pd td.say span{color:var(--muted);display:block;font-size:12.5px}
     $("tb").innerHTML = rs.slice(0, st.shown).map(r => `<tr>
       <td>${co(r.s, r.n, r.lg, `${esc(r.s)} · ${crs(r.m)}`)}</td>
       <td><span class="sc" style="background:${col(r.score)}">${r.score}</span></td>
+      <td class="chc">${mini(r)}</td>
+      <td class="mv"><b class="${cls(r.d1)}">${r.d1 == null ? "–" : pct(r.d1)}</b><span class="mu">day after results</span></td>
+      <td class="mv"><b class="${cls(r.since)}">${r.since == null ? "–" : pct(r.since)}</b><span class="mu">${r.days} sessions later, now</span></td>
       <td class="say">${sentence(r)}</td>
       <td><span class="stt ${r.st}">${W[r.st]}</span></td>
-      <td>${inr(r.p)}<span class="mu ${cls(r.c)}">${pct(r.c, 2)} today</span></td></tr>`).join("") || '<tr><td colspan="5" class="empty">No companies match.</td></tr>';
+      <td>${inr(r.p)}<span class="mu ${cls(r.c)}">${pct(r.c, 2)} today</span></td></tr>`).join("") || '<tr><td colspan="8" class="empty">No companies match.</td></tr>';
     $("more").hidden = rs.length <= st.shown;
     $("more").textContent = `Show more (${(rs.length - st.shown).toLocaleString("en-IN")} left)`;
   }
