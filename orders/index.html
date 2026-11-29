@@ -23,6 +23,10 @@
 .tool .sp{flex:1}
 .tool input[type=search]{width:190px}
 /* table */
+#tbl th,#tbl td{padding:8px 7px}#tbl th:first-child,#tbl td:first-child{padding-left:14px;min-width:190px;max-width:240px}#tbl td:first-child{white-space:normal}
+#tbl .hs{display:flex;align-items:center;justify-content:flex-end;gap:10px}#tbl .hs svg{width:120px;height:34px;flex:0 0 auto}
+#cvt button{cursor:pointer}
+#tbl th .s{cursor:pointer;user-select:none}#tbl th .s:hover,#tbl th .s.on{color:var(--ink)}
 .sub{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .sub .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color:var(--ink)}
@@ -103,7 +107,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 
   <section class="panel">
     <div class="sub"><span id="cnt">Loading…</span>
-      <span class="r"><span class="cm"><button class="btn s" id="colb" type="button">☰ Columns</button><div class="cmenu" id="cmenu" hidden></div></span>
+      <span class="r"><span class="seg2" id="cvt"><button type="button" data-v="c">Charts</button><button type="button" data-v="n">Normal</button></span><span class="cm"><button class="btn s" id="colb" type="button">☰ Columns</button><div class="cmenu" id="cmenu" hidden></div></span>
         <span class="cm"><button class="btn s" id="fltb" type="button">⚲ Filters<b id="fltn"></b></button><div class="cmenu fpan" id="fpan" hidden>
           <label>Sector <select id="sec" aria-label="Sector"></select></label>
           <label>Min growth % <input type="number" id="fmg" placeholder="any" step="10"></label>
@@ -170,8 +174,10 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   const P = new URLSearchParams(location.search);
   const S = { w: P.get("w") || "g1", mob: +(P.get("mob") ?? 500), mmc: +(P.get("mmc") ?? 500), q: "", sec: "", onlyg: false, mg: null, mbr: null, src: "", nochk: false, nostale: false, sort: "fd", dir: -1, pg: 0, ps: 100,
     cols: Object.assign({ g: 1, ob: 1, rev: 1, br: 1, mc: 1, nw: 1, mo: 1, q: 1, fd: 1, h: 1 }, JSON.parse(localStorage.getItem("mm-ob-cols") || "{}")), cmp: (P.get("c") || "").split(",").filter(Boolean) };
+  const CV = () => localStorage.getItem("mm-ob-cv") !== "n";   // chart view (default) or normal
+  const show = k => S.cols[k] && (CV() ? !(k === "ob" || k === "g") : k !== "h");
   const WL = { g3: "3 months", g6: "6 months", g1: "1 year" };
-  const COLS = [["g", "Growth"], ["ob", "Order book"], ["rev", "Revenue"], ["br", "Book ÷ Revenue"], ["mc", "Market cap"], ["nw", "Orders since report"], ["mo", "M-Cap ÷ Order book"], ["q", "As of date"], ["fd", "Last updated"], ["h", "Order book history"]];
+  const COLS = [["h", "Order book history"], ["g", "Growth"], ["ob", "Order book"], ["rev", "Revenue"], ["br", "Book ÷ Revenue"], ["mc", "Market cap"], ["nw", "Orders since report"], ["mo", "M-Cap ÷ Order book"], ["q", "As of date"], ["fd", "Last updated"]];
   let D;
   try { D = await (await fetch(MM.DATA + "ob/index.json", { cache: "no-cache" })).json(); }
   catch (e) { $("cnt").textContent = "Order book data is not ready yet. Check back soon."; return; }
@@ -199,9 +205,12 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     return a;
   }
   function head() {
-    const th = (k, t, left) => `<th class="${k === "h" ? "" : "s"} ${S.sort === k ? "on" : ""}" data-k="${k}" style="${left ? "text-align:left" : ""}">${t}${S.sort === k ? (S.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
-    $("tbl").tHead.innerHTML = "<tr>" + th("n", "Company", 1) + COLS.filter(c => S.cols[c[0]]).map(c => th(c[0], c[0] === "g" ? "Growth (" + { g3: "3M", g6: "6M", g1: "1Y" }[S.w] + ")" : c[1])).join("") + "</tr>";
-    $("tbl").tHead.querySelectorAll("th.s").forEach(t => t.onclick = () => { const k = t.dataset.k; S.dir = S.sort === k ? -S.dir : (k === "n" ? 1 : -1); S.sort = k; S.pg = 0; draw(); });
+    const ar = k => S.sort === k ? (S.dir < 0 ? " ↓" : " ↑") : "";
+    const th = (k, t, left) => k === "h"
+      ? `<th data-k="h" style="text-align:right"><span class="s ${S.sort === "h" ? "on" : ""}" data-k="h">Order book${ar("h")}</span> · <span class="s ${S.sort === "g" ? "on" : ""}" data-k="g">Growth ${{ g3: "3M", g6: "6M", g1: "1Y" }[S.w]}${ar("g")}</span></th>`
+      : `<th class="s ${S.sort === k ? "on" : ""}" data-k="${k}" style="${left ? "text-align:left" : ""}">${t}${ar(k)}</th>`;
+    $("tbl").tHead.innerHTML = "<tr>" + th("n", "Company", 1) + COLS.filter(c => show(c[0])).map(c => th(c[0], c[0] === "g" ? "Growth (" + { g3: "3M", g6: "6M", g1: "1Y" }[S.w] + ")" : c[1])).join("") + "</tr>";
+    $("tbl").tHead.querySelectorAll(".s").forEach(t => t.onclick = () => { const k = t.dataset.k; S.dir = S.sort === k ? -S.dir : (k === "n" ? 1 : -1); S.sort = k; S.pg = 0; draw(); });
   }
   function cards(a) {
     const top = R.filter(r => r.u !== "MW" && r.v >= S.mob && (r.mc || 0) >= S.mmc && r[S.w] != null).sort((x, y) => y[S.w] - x[S.w]).slice(0, 12);
@@ -210,22 +219,23 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     $("cards").querySelectorAll(".gc").forEach(c => c.onclick = () => open(c.dataset.s));
   }
   function draw() {
-    const a = rows(); head(); cards(a);
+    const a = rows(); head(); MM.resizable($("tbl"), "ob" + (CV() ? "c" : "n")); cards(a);
     const pages = Math.max(1, Math.ceil(a.length / S.ps)); S.pg = Math.min(S.pg, pages - 1);
     const sl = a.slice(S.pg * S.ps, S.pg * S.ps + S.ps);
     $("cnt").textContent = `${a.length} companies · ${S.sort === "fd" ? "sorted by latest update, click “Growth” to rank by momentum" : ""}`;
     $("tbl").tBodies[0].innerHTML = sl.map(r => {
-      const td = [];
-      if (S.cols.g) td.push(`<td>${gtxt(r[S.w])}</td>`);
-      if (S.cols.ob) td.push(`<td><b class="${r.u === "MW" ? "" : ""}">${val(r)}</b>${r.chk ? '<span class="chk" title="Looks unusually large. Verify with the source.">check</span>' : ""}</td>`);
-      if (S.cols.rev) td.push(`<td>${r.rev ? crs(r.rev) : "–"}<small>${r.fy ? esc(r.fy) + (r.nat ? ", " + r.nat : "") : ""}</small></td>`);
-      if (S.cols.br) td.push(`<td>${r.br != null ? r.br.toFixed(2) + "x" : "–"}</td>`);
-      if (S.cols.mc) td.push(`<td>${r.mc ? crs(r.mc) : "–"}</td>`);
-      if (S.cols.nw) td.push(`<td>${NW[r.s] ? `<b>${crs(NW[r.s][0])}</b><small>${NW[r.s][1]} order${NW[r.s][1] > 1 ? "s" : ""}</small>` : '<span class="muted">–</span>'}</td>`);
-      if (S.cols.mo) td.push(`<td>${r.u !== "MW" && r.mc ? (r.mc / r.v).toFixed(1) + "x" : "–"}</td>`);
-      if (S.cols.q) td.push(`<td class="${stale(r.q) ? "stale" : ""}">${fmtDate(r.q)}</td>`);
-      if (S.cols.fd) td.push(`<td>${fmtDate(r.fd)}</td>`);
-      if (S.cols.h) td.push(`<td><div class="hs">${bars(r.ob)}<span class="t"><b>${val(r)}</b><br>${gtxt(r[S.w])}</span></div></td>`);
+      const cell = {
+        g: `<td>${gtxt(r[S.w])}</td>`,
+        ob: `<td><b>${val(r)}</b>${r.chk ? '<span class="chk" title="Looks unusually large. Verify with the source.">check</span>' : ""}</td>`,
+        rev: `<td>${r.rev ? crs(r.rev) : "–"}<small>${r.fy ? esc(r.fy) + (r.nat ? ", " + r.nat : "") : ""}</small></td>`,
+        br: `<td>${r.br != null ? r.br.toFixed(2) + "x" : "–"}</td>`,
+        mc: `<td>${r.mc ? crs(r.mc) : "–"}</td>`,
+        nw: `<td>${NW[r.s] ? `<b>${crs(NW[r.s][0])}</b><small>${NW[r.s][1]} order${NW[r.s][1] > 1 ? "s" : ""}</small>` : '<span class="muted">–</span>'}</td>`,
+        mo: `<td>${r.u !== "MW" && r.mc ? (r.mc / r.v).toFixed(1) + "x" : "–"}</td>`,
+        q: `<td class="${stale(r.q) ? "stale" : ""}">${fmtDate(r.q)}</td>`,
+        fd: `<td>${fmtDate(r.fd)}</td>`,
+        h: `<td><div class="hs">${bars(r.ob)}<span class="t"><b>${val(r)}</b>${r.chk ? '<span class="chk" title="Looks unusually large. Verify with the source.">check</span>' : ""}<br>${gtxt(r[S.w])}</span></div></td>`};
+      const td = COLS.filter(c => show(c[0])).map(c => cell[c[0]]);
       return `<tr data-s="${esc(r.s)}"><td>${MM.co(r.s, r.n, 0, "NSE: " + esc(r.s), false)}</td>${td.join("")}</tr>`;
     }).join("") || `<tr><td colspan="9" class="muted pad">No company fits these filters.</td></tr>`;
     $("tbl").tBodies[0].querySelectorAll("tr[data-s]").forEach(t => t.onclick = () => open(t.dataset.s));
@@ -411,6 +421,9 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   $("pp").onclick = () => { S.pg--; draw(); }; $("pn").onclick = () => { S.pg++; draw(); };
   $("cmenu").innerHTML = COLS.map(c => `<label><input type="checkbox" data-k="${c[0]}" ${S.cols[c[0]] ? "checked" : ""}> ${c[1]}</label>`).join("");
   $("cmenu").onchange = e => { S.cols[e.target.dataset.k] = e.target.checked ? 1 : 0; localStorage.setItem("mm-ob-cols", JSON.stringify(S.cols)); draw(); };
+  const cvSync = () => $("cvt").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.v === "c") === CV()));
+  $("cvt").onclick = e => { const b = e.target.closest("button"); if (!b) return; localStorage.setItem("mm-ob-cv", b.dataset.v); cvSync(); draw(); };
+  cvSync();
   $("colb").onclick = e => { e.stopPropagation(); $("cmenu").hidden = !$("cmenu").hidden; $("fpan").hidden = true; };
   document.addEventListener("click", e => { if (!e.target.closest(".cm")) { $("cmenu").hidden = true; $("fpan").hidden = true; $("ovcm").hidden = true; } });
   loadOrders(false).then(() => { (ORD || []).forEach(o => { const r = R.find(x => x.s === o.s); if (r && o.d > r.q && o.v) { const z = NW[o.s] = NW[o.s] || [0, 0]; z[0] += o.v; z[1]++; } }); draw(); });

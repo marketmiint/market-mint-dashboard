@@ -103,3 +103,11 @@ td .co b{font-size:14px}
 .bars rect.l{opacity:1}
 .gc .ln{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}.gc .ln span{color:var(--muted)}.gc.dn .gp{color:var(--down,#d92d20)}
 .strip h2.ph{display:flex;justify-content:space-between;align-items:center}
+
+/* resizable columns */
+th{position:relative}
+th .rz{position:absolute;right:-4px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:2;touch-action:none}
+th .rz::after{content:"";position:absolute;left:4px;top:25%;bottom:25%;width:2px;border-radius:2px;background:var(--line)}
+th:hover .rz::after,th .rz:active::after{background:var(--mint-d)}
+th:last-child .rz{right:0}
+table[style*="fixed"] td,table[style*="fixed"] th{overflow:hidden;text-overflow:ellipsis}

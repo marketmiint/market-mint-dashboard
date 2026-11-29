@@ -376,7 +376,39 @@
       `<${r.href ? "a href=\"" + r.href + "\"" : "div"} class="gc${r.down ? " dn" : ""}" data-i="${i}" ${r.href ? 'style="text-decoration:none;color:inherit"' : ""}><span class="rk">#${i + 1}</span><span class="gp">${esc(r.pct)}</span><b>${esc(r.name)}</b><small>${esc(r.sub || "")}</small>${r.bars || ""}${(r.lines || []).map(l => `<div class="ln"><span>${esc(l[0])}</span><b style="display:inline;margin:0">${esc(l[1])}</b></div>`).join("")}${r.ft ? `<span class="ft">${esc(r.ft)}</span>` : ""}</${r.href ? "a" : "div"}>`).join("")}</div></section>`;
     el.querySelectorAll(".gc[data-i]").forEach(c => { const r = items[+c.dataset.i]; if (r.click) c.onclick = () => r.click(); });
   }
-  window.MM = { strip, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
+  // drag-to-resize table columns; widths are remembered per table (double-click a handle to reset)
+  function resizable(t, key) {
+    if (!t || !t.tHead || !t.tHead.rows[0]) return;
+    const K = "mm-cw:" + key; let W = {}; try { W = JSON.parse(localStorage.getItem(K) || "{}") || {}; } catch (e) {}
+    const ths = [...t.tHead.rows[0].cells], id = (th, i) => th.dataset.k || th.textContent.replace(/[↑↓]/g, "").trim() || String(i);
+    const save = () => { try { localStorage.setItem(K, JSON.stringify(W)); } catch (e) {} };
+    const apply = () => {
+      if (!ths.some((th, i) => W[id(th, i)])) { t.style.tableLayout = ""; t.style.width = ""; ths.forEach(th => th.style.width = ""); return; }
+      t.style.tableLayout = "fixed";
+      ths.forEach((th, i) => { th.style.width = (W[id(th, i)] || Math.max(70, th.offsetWidth)) + "px"; });
+      t.style.width = ths.reduce((s, th) => s + parseFloat(th.style.width), 0) + "px";
+    };
+    ths.forEach((th, i) => {
+      if (th.querySelector(".rz")) return;
+      const h = document.createElement("i"); h.className = "rz"; h.title = "Drag to resize · double-click to reset"; th.appendChild(h);
+      h.onclick = e => e.stopPropagation();
+      h.ondblclick = e => { e.stopPropagation(); W = {}; save(); apply(); };
+      h.onpointerdown = e => {
+        e.preventDefault(); e.stopPropagation(); h.setPointerCapture(e.pointerId);
+        ths.forEach((x, j) => { if (!W[id(x, j)]) W[id(x, j)] = Math.max(70, x.offsetWidth); });
+        t.style.tableLayout = "fixed"; const x0 = e.clientX, w0 = W[id(th, i)];
+        h.onpointermove = m => { W[id(th, i)] = Math.max(60, Math.round(w0 + m.clientX - x0)); apply(); };
+        h.onpointerup = () => { h.onpointermove = h.onpointerup = null; save(); };
+      };
+    });
+    apply();
+  }
+  // every wide table on the site gets resizable columns automatically
+  { let tmr = null; const sweep = () => { document.querySelectorAll(".tscroll table, table.rt").forEach((t, i) => {
+      if (!t.tHead || !t.tHead.rows[0] || t.tHead.rows[0].cells.length < 4 || t.tHead.querySelector(".rz") || t.classList.contains("ino")) return;
+      resizable(t, location.pathname.replace(/\/$/, "").split("/").pop() + ":" + (t.id || i)); }); };
+    new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(sweep, 200); }).observe(document.documentElement, { childList: true, subtree: true }); }
+  window.MM = { strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
                 TABS, svg, I, logo, co, STAGE, stagePill, stageOf, updated, earnViews,
                 live, applyLive, onLive, liveOpen, liveShown, _liveNow: () => liveD };
   header();
