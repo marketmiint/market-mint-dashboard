@@ -388,7 +388,7 @@ function draw() {
   const pcell = v => `<td class="${cls(v)}">${pc(v)}</td>`;
   $("#t").innerHTML = "<tr>" + COLS.map(([k, t]) => `<th data-k="${k}" class="${st.sort === k ? "on" : ""}">${t}${st.sort === k ? (st.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("") + "</tr>" +
     rs.slice(0, st.shown).map(r => `<tr data-s="${esc(r.sym)}"><td>${MM.co(r.sym, r.name, 1, esc(r.sym), !!page(r.sym))}</td>
-      <td>${fmtDay(r.day)}</td><td>${r.rating ? GR[r.rating][0] + " " + r.rating : (r.sales_yoy == null && r.pat_yoy == null ? '<span style="color:var(--muted)">Data pending</span>' : "–")}</td>
+      <td>${fmtDay(r.day)}</td><td>${r.rating ? GR[r.rating][0] + " " + r.rating : "–"}</td>
       ${pcell(r.sales_yoy)}${pcell(r.op_yoy)}${pcell(r.pat_yoy)}${pcell(r.sales_qoq)}${pcell(r.pat_qoq)}${pcell(r.day1)}${pcell(r.move)}${pcell(r.sales_3y)}${pcell(r.pat_3y)}${pcell(r.sales_5y)}<td>${crs(r.mcap)}</td></tr>`).join("") +
     (rs.length ? "" : `<tr><td colspan="14" class="empty">No companies match.</td></tr>`);
   $("#more").hidden = rs.length <= st.shown;
