@@ -111,3 +111,9 @@ th .rz::after{content:"";position:absolute;left:4px;top:25%;bottom:25%;width:2px
 th:hover .rz::after,th .rz:active::after{background:var(--mint-d)}
 th:last-child .rz{right:0}
 table[style*="fixed"] td,table[style*="fixed"] th{overflow:hidden;text-overflow:ellipsis}
+/* filters that are on */
+select.mm-on,input.mm-on{border-color:var(--mint-d)!important;background:var(--acc-soft)!important;box-shadow:0 0 0 1px var(--mint-d);font-weight:600}
+.grp:has(.mm-on)>.lb{color:var(--mint-d)!important}
+.cm>button.mm-on,.cm>button:has(b:not(:empty)){background:var(--mint-d)!important;color:#fff!important;border-color:var(--mint-d)!important}
+.cm>button.mm-on b,.cm>button:has(b:not(:empty)) b{color:#fff}
+.fpan label:has(input:checked){color:var(--mint-d);font-weight:600}

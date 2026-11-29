@@ -491,6 +491,28 @@
   window.MM = { strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
                 TABS, svg, I, logo, co, STAGE, stagePill, stageOf, updated, earnViews,
                 live, applyLive, onLive, liveOpen, liveShown, _liveNow: () => liveD };
+  // Show which filters are on: a filter that differs from its starting value gets a green outline,
+  // and a Filters menu button turns green while any filter inside it is changed.
+  { const base = new WeakMap(), SEL = "select, input[type=number], input[type=text], input[type=search], input[type=range], input[type=checkbox]";
+    const skip = e => e.closest("header, nav, .hs, .pg, table, #modal, .md, .tip") || /sort|^ps$|^page/i.test((e.id || "") + " " + (e.getAttribute("aria-label") || ""));
+    const val = e => e.type === "checkbox" ? (e.checked ? "1" : "0") : e.value;
+    const isOn = e => {
+      if (e.tagName === "SELECT") { if (e.options[0] && e.options[0].value === "" && e.selectedIndex > 0) return true; return base.has(e) && e.value !== base.get(e) && !!e.closest(".tool, .fpan, .fbar"); }
+      if (e.type === "search" || e.type === "text") return e.value.trim() !== "";
+      return base.has(e) && val(e) !== base.get(e) && (e.type === "checkbox" || val(e) !== "");
+    };
+    let settled = false, tm = null;
+    const refresh = () => {
+      const all = [...document.querySelectorAll(SEL)].filter(e => !skip(e));
+      all.forEach(e => { if (settled && !base.has(e)) base.set(e, val(e)); });
+      all.forEach(e => { if (e.type !== "checkbox") e.classList.toggle("mm-on", isOn(e)); });
+      document.querySelectorAll(".cm").forEach(w => { const m = w.querySelector(".fpan"), b = w.querySelector(":scope > button"); if (m && b) b.classList.toggle("mm-on", [...m.querySelectorAll(SEL)].some(isOn)); });
+    };
+    const soon = () => { clearTimeout(tm); tm = setTimeout(refresh, 60); };
+    ["input", "change", "click"].forEach(t => document.addEventListener(t, soon, true));
+    const settle = () => setTimeout(() => { document.querySelectorAll(SEL).forEach(e => { if (!base.has(e)) base.set(e, val(e)); }); settled = true; refresh(); setInterval(refresh, 800); }, 2500);
+    if (document.readyState === "complete") settle(); else window.addEventListener("load", settle);
+  }
   header();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", footer); else footer();
 })();

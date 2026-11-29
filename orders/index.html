@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/nav.css?v=969fde7e">
-<link rel="stylesheet" href="../assets/mm.css?v=21270e29">
+<link rel="stylesheet" href="../assets/mm.css?v=9887086e">
 <style>
 .ttl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .warn{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 14px}
@@ -130,7 +130,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 </style>
 </head>
 <body data-root="../">
-<script src="../assets/mm.js?v=512ffc8e"></script>
+<script src="../assets/mm.js?v=db6f249d"></script>
 <main class="wrap">
   <div class="ttl"><h1 class="pt">Order tracker</h1></div>
 
@@ -501,9 +501,11 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     let all = (ORD || []).concat(tf !== "0" ? (OLD || []) : []); const fyN = /^fy(\d{4})$/.exec(tf), end = fyN ? `${fyN[1]}-03-31` : "9999";
     if (!OV.f) {
       OV.f = 1;
+      const keepCo = $("ovco").value, keepCu = $("ovcu").value, labs = { ovco: $("ovco").selectedOptions[0]?.textContent || "", ovcu: ($("ovcu").selectedOptions[0]?.textContent || "").replace(/ \(\d+\)$/, "") };   // a rebuild (period change) must not drop what you already picked
       $("ovco").innerHTML = '<option value="">All companies</option>' + [...new Map(all.map(o => [o.s, o.n])).entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([s2, n]) => `<option value="${esc(s2)}">${esc(n)}</option>`).join("");
       const cc = {}; all.forEach(o => { if (o.cl) cc[o.cl] = (cc[o.cl] || 0) + 1; });
       $("ovcu").innerHTML = '<option value="">All customers</option>' + Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([c2, n]) => `<option value="${esc(c2)}">${esc(c2.slice(0, 80))} (${n})</option>`).join("");
+      [["ovco", keepCo], ["ovcu", keepCu]].forEach(([id, v]) => { if (!v) return; if (![...$(id).options].some(o => o.value === v)) $(id).insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc(labs[id] || v)} (0 in this period)</option>`); $(id).value = v; });
       if (OV.want) { if ([...$("ovco").options].some(o => o.value === OV.want.oc)) $("ovco").value = OV.want.oc; if ([...$("ovcu").options].some(o => o.value === OV.want.ou)) $("ovcu").value = OV.want.ou; OV.want = null; }
     }
     const cut = fyN ? `${+fyN[1] - 1}-04-01` : tf === "365" ? new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10) : tf === "0" ? "2026-04-01" : "0000";
