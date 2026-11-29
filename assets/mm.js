@@ -410,7 +410,7 @@
     new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(sweep, 200); }).observe(document.documentElement, { childList: true, subtree: true }); }
   // every table with a few rows gets, automatically on every page (user rule, 29 Nov 2026):
   //  * click a column heading to sort it high-to-low, click again low-to-high, a third time to clear
-  //  * a filter box under each heading: text to match, ">5" "<-2" ">=10" "5..20" for numbers, "!text" to leave matches out
+  //  (the per-column filter boxes were tried and removed: not useful, user 29 Nov 2026)
   // Rows a page keeps behind "Show more" are loaded for you while a filter or sort is on.
   { const st = document.createElement("style");
     st.textContent = ".cfrow th{padding:4px 6px!important;background:var(--card);border-top:0;font-weight:400;cursor:default}.cfrow input{width:100%;min-width:54px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;padding:0 7px;text-align:left}.cfrow input:focus{outline:2px solid var(--mint-d);outline-offset:-1px}.cfrow input.on{border-color:var(--mint-d);background:var(--soft)}"
@@ -448,18 +448,7 @@
             expand = 0; [...hr.cells].forEach((x, j) => { if (x.dataset.cs === "1") { if (S.sort && S.sort.i === j) x.dataset.sd = S.sort.d; else delete x.dataset.sd; } }); apply(); });
           if (S.sort && S.sort.i === i) th.dataset.sd = S.sort.d;
         });
-        if (head.querySelector(".cfrow")) return;
-        const tr = document.createElement("tr"); tr.className = "cfrow";
-        for (let i = 0; i < n; i++) {
-          const th = document.createElement("th"), inp = document.createElement("input");
-          inp.type = "text"; inp.placeholder = "Filter"; inp.value = S.f[i] || ""; inp.setAttribute("aria-label", "Filter this column");
-          inp.title = "Type text to match, or numbers like >5, <-2, 5..20. Start with ! to leave matches out.";
-          inp.classList.toggle("on", !!inp.value);
-          inp.oninput = () => { S.f[i] = inp.value; inp.classList.toggle("on", !!inp.value); expand = 0; apply(); };
-          inp.onclick = e => e.stopPropagation(); inp.onkeydown = e => e.stopPropagation();
-          th.appendChild(inp); tr.appendChild(th);
-        }
-        head.appendChild(tr);
+        head.querySelectorAll(".cfrow").forEach(r => r.remove());   // the per-column filter boxes were removed on request (29 Nov 2026); sorting stays
       };
       const apply = () => {
         const act = Object.keys(S.f).filter(i => (S.f[i] || "").trim());
