@@ -525,12 +525,12 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     { // this week's biggest orders + repeat customers
       const wkc = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10), mcm = +$("ovmc").value || 0;
       const wk = (ORD || []).filter(o => o.d >= wkc && o.v && (o.m || 0) >= mcm).sort((a, b) => b.v - a.v).slice(0, 5);
-      const cc = {}; rs.forEach(o => { const c = o.cl && o.cl.trim(); if (!c || /not mentioned|^(domestic|international|overseas)\b|^(a )?(client|customer)/i.test(c)) return; (cc[c] = cc[c] || { k: 0, v: 0 }); cc[c].k++; cc[c].v += o.v; });
+      const cc = {}; rs.forEach(o => { const c = o.cl && o.cl.trim(); if (!c || /not mentioned|^(domestic|international|overseas)\b|^(a|an)\s|(client|customer|partner)s?$|developer|company based/i.test(c)) return; (cc[c] = cc[c] || { k: 0, v: 0 }); cc[c].k++; cc[c].v += o.v; });
       const rc = Object.entries(cc).filter(e => e[1].k >= 3).sort((a, b) => b[1].k - a[1].k || b[1].v - a[1].v).slice(0, 6);
       const tops = [...rs.reduce((m, o) => { const c = m.get(o.s) || { n: o.n, s: o.s, v: 0, k: 0 }; c.v += o.v; c.k++; return m.set(o.s, c); }, new Map()).values()].sort((x, y) => y.v - x.v).slice(0, 5);
       const card = (kick, name, l2, l3, attr) => `<div class="wc" ${attr}><b title="${esc(name)}">${esc(name.length > 40 ? name.slice(0, 38) + "…" : name)}</b><span>${l2}</span>${l3 ? `<small>${l3}</small>` : ""}</div>`;
-      const G = [["wk", "Last 7 days", wk.map(o => card("", o.n, crs(o.v) + (o.pr != null ? " · " + (o.pr < 10 ? o.pr.toFixed(1) : Math.round(o.pr)) + "% of revenue" : ""), fmtDate(o.d) + (o.d1 != null ? " · next day " + pct(o.d1) : ""), `data-s="${esc(o.s)}"`))],
-        ["top", "Top companies", tops.map(c => card("", c.n, crs(c.v), c.k + " order" + (c.k > 1 ? "s" : "") + " in this view", `data-s="${esc(c.s)}"`))],
+      const cu = Object.entries(cc).sort((x, y) => y[1].v - x[1].v).slice(0, 8);
+      const G = [["top", "Top customers", cu.map(e => card("", e[0], crs(e[1].v), e[1].k + " order" + (e[1].k > 1 ? "s" : "") + " in this view", `data-c="${esc(e[0])}"`))],
         ["rc", "Repeat customers", rc.map(e => card("", e[0], e[1].k + " orders", crs(e[1].v) + " in total", `data-c="${esc(e[0])}"`))]].filter(g => g[2].length);
       if (!G.some(g => g[0] === OV.hl)) OV.hl = G.length ? G[0][0] : "";
       const cur = G.find(g => g[0] === OV.hl);
