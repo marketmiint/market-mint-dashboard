@@ -81,6 +81,8 @@ table.st tr[data-k]:hover td{background:var(--soft)}
   <h1 class="pt">Sector strength</h1>
   <p class="lead">Which industries and indices are leading the market right now. Each one gets an <b>RS Score</b> from 0 to 100: the share of all NSE stocks it is beating over the last 3 and 6 months. For the market's overall health (the safety light) see <a href="../market/">Market ›</a></p>
 
+  <div id="strip"></div>
+
   <div class="top">
     <span class="seg" id="kind"><button data-k="industries" class="on">Industries</button><button data-k="indices">Indexes</button></span>
     <input type="search" id="q" placeholder="Search industries or @company">
@@ -227,7 +229,16 @@ table.st tr[data-k]:hover td{background:var(--soft)}
     const all = state.kind === "indices" ? S.indices : S.industries;
     $("fst").innerHTML = STK.map(k => `<label><input type="checkbox" value="${k}" ${state.st.has(k) ? "checked" : ""}><span class="dot" style="background:${ST[k][1]}"></span>${ST[k][0]}<small>${all.filter(x => x.st === k).length}</small></label>`).join("");
   }
+  function topStrip() {
+    const ar = S[state.kind].filter(x => x.s != null).sort((a, b) => b.s - a.s).slice(0, 12);
+    MM.strip($("strip"), "Strongest " + (state.kind === "indices" ? "indexes" : "industries") + " · RS Score", "As of " + (S.day || ""), ar.map(x => {
+      const v = x.sr.filter(q => q != null), n = 8, pts = Array.from({ length: n }, (_, i) => v[Math.max(0, v.length - 1 - (n - 1 - i) * 10)]);
+      const bars = `<svg viewBox="0 0 160 34" preserveAspectRatio="none" class="bars">${pts.map((q, i) => { const h = Math.max(2, q / 100 * 32); return `<rect x="${i * 20 + 1}" y="${34 - h}" width="17" height="${h}" rx="2"${i === n - 1 ? ' class="l"' : ""}/>`; }).join("")}</svg>`;
+      return { pct: x.s.toFixed(0), name: x.n, sub: x.m + " stocks", bars, lines: [["1 month", pct(x.c1m)], ["3 months", pct(x.c3m)]], click: () => { const t = document.querySelector(`tr[data-k="${CSS.escape(x.k)}"],[data-k="${CSS.escape(x.k)}"]`); t && t.scrollIntoView({ behavior: "smooth", block: "center" }); } };
+    }));
+  }
   function draw() {
+    topStrip();
     const L = filtered();
     $("found").textContent = `Found ${L.length} ${state.kind === "indices" ? "indexes" : "industries"}`;
     const na = nActive(); $("fbtn").innerHTML = `Filters${na ? ` <span class="n">${na}</span>` : ""}`; $("fbtn").classList.toggle("on", !!na);

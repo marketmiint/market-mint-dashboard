@@ -370,7 +370,13 @@
     e.preventDefault(); e.stopPropagation(); share(b.dataset.shareUrl, b.dataset.shareText);
   });
 
-  window.MM = { rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
+  // shared top-cards strip: MM.strip(el, title, asof, [{rk, pct, down, name, sub, bars, lines:[[label,value]], ft, href|click}])
+  function strip(el, title, asof, items) {
+    el.innerHTML = `<section class="panel strip"><h2 class="ph"><span>${esc(title)}</span><span class="muted" style="font-size:13px;font-weight:500">${esc(asof || "")}</span></h2><div class="cards">${items.map((r, i) =>
+      `<${r.href ? "a href=\"" + r.href + "\"" : "div"} class="gc${r.down ? " dn" : ""}" data-i="${i}" ${r.href ? 'style="text-decoration:none;color:inherit"' : ""}><span class="rk">#${i + 1}</span><span class="gp">${esc(r.pct)}</span><b>${esc(r.name)}</b><small>${esc(r.sub || "")}</small>${r.bars || ""}${(r.lines || []).map(l => `<div class="ln"><span>${esc(l[0])}</span><b style="display:inline;margin:0">${esc(l[1])}</b></div>`).join("")}${r.ft ? `<span class="ft">${esc(r.ft)}</span>` : ""}</${r.href ? "a" : "div"}>`).join("")}</div></section>`;
+    el.querySelectorAll(".gc[data-i]").forEach(c => { const r = items[+c.dataset.i]; if (r.click) c.onclick = () => r.click(); });
+  }
+  window.MM = { strip, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
                 TABS, svg, I, logo, co, STAGE, stagePill, stageOf, updated, earnViews,
                 live, applyLive, onLive, liveOpen, liveShown, _liveNow: () => liveD };
   header();

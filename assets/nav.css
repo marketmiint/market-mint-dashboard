@@ -116,7 +116,8 @@ footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 @media (max-width:760px){.mmh .tmenu{grid-template-columns:1fr;width:260px;left:0;transform:none}.mmh .tbtn span,.mmh .tbtn i{display:none}}
 .mmh .join{order:5}
 /* final layout: all sections as inline tabs in the top bar (desktop); phone keeps the menu button */
-@media (min-width:761px){
+@media (min-width:761px) and (max-width:1139px){.mmh .tabs{display:none!important}.mmh .tools{display:block!important}.mmh .tmenu{transform:none;left:0}}
+@media (min-width:1140px){
 .mmh .tools{display:none!important}
 .mmh .tabs{display:flex!important;gap:2px;order:2;margin-left:10px}
 .mmh .tabs a{padding:8px 11px;border-radius:9px;font-size:14px;font-weight:600;white-space:nowrap}

@@ -22,18 +22,6 @@
 .tool input[type=number]{width:96px}
 .tool .sp{flex:1}
 .tool input[type=search]{width:190px}
-/* top gainers */
-.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:12px;padding:14px 16px;overflow-x:auto}
-.gc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);cursor:pointer;min-width:190px}
-.gc:hover{border-color:var(--mint-d)}
-.gc .rk{font-size:11px;color:var(--muted);font-weight:700}
-.gc .gp{float:right;font-weight:800;color:var(--up);font-size:16px}
-.gc b{display:block;font-size:14px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gc small{color:var(--muted);font-size:11.5px}
-.gc svg{display:block;width:100%;height:34px;margin:8px 0 4px}
-.gc .ob{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
-.bars rect{fill:var(--mint-d);opacity:.85}
-.bars rect.l{opacity:1}
 /* table */
 .sub{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .sub .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -96,7 +84,6 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 <script src="../assets/mm.js"></script>
 <main class="wrap">
   <div class="ttl"><h1 class="pt">Order tracker</h1></div>
-  <div class="warn"><span><b>Important:</b> AI-extracted, may contain errors. Verify against the source PDF.</span></div>
 
   <div class="vtabs" style="margin-bottom:12px"><span class="seg2" id="views"><button data-v="ob" class="on">Order book view</button><button data-v="ov">Order view</button><button data-v="co">Company view</button><button data-v="cmp">Compare</button></span></div>
 
@@ -133,7 +120,6 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   </div>
 
   <div id="vov" hidden>
-    <div class="warn"><span><b>Important:</b> AI-extracted, may contain errors. Verify against the source PDF.</span></div>
     <section class="panel">
       <div class="tool">
         <div class="grp"><span class="lb">Company</span><select id="ovco" style="min-width:200px"></select></div>
@@ -149,7 +135,6 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   </div>
 
   <div id="vco" hidden>
-    <div class="warn"><span><b>Important:</b> AI-extracted, may contain errors. Verify against the source PDF.</span></div>
     <section class="panel">
       <h2 class="ph"><span>Orders as a percentage of yearly revenue</span></h2>
       <div class="tool">
@@ -173,6 +158,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     </section>
   </div>
 
+  <p class="muted" style="font-size:12.5px;margin:4px 2px 18px">Order books are AI-extracted from company filings and may contain errors. Verify against the source PDF.</p>
 </main>
 <div class="tip" id="tip" hidden></div>
 <div id="modal"></div>

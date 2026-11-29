@@ -128,6 +128,7 @@ dialog::backdrop{background:rgba(5,15,11,.6)}
   <div><b><i class="dot" style="background:var(--amber)"></i>DII · Indian funds</b>Mutual funds, LIC and other insurers, banks and pension funds in India.</div>
   <div><b><i class="dot" style="background:var(--mint-d)"></i>Why it matters</b>When these big investors keep raising their stake, it shows growing confidence. It is not a buy signal on its own.</div>
 </div>
+<div id="iStrip"></div>
 <div class="big" id="iBig">Loading…</div>
 <div class="lbl">Pick a list</div>
 <div class="lists" id="iLists"></div>
@@ -295,6 +296,9 @@ async function instInit() {
     const tr = e.target.closest("tr[data-s]");
     if (tr) ipop(IROWS.find(r => r.sym === tr.dataset.s));
   });
+  { const top = IROWS.filter(r => r.last != null && r.last > 0 && (r.mcap || 0) >= 500).sort((a, b) => b.last - a.last).slice(0, 12);
+    if (window.MM && MM.strip && top.length) MM.strip($("#iStrip"), "Biggest stake raised by FII + DII · " + qSpan(lq), "Latest quarter filed", top.map(r => ({ pct: "+" + r.last.toFixed(1) + " pts", name: r.name, sub: "NSE: " + r.sym,
+      bars: `<div style="margin:8px 0 4px">${spark(r)}</div>`, lines: [["FII + DII hold", r.tot.toFixed(1) + "%"], ["Buying streak", r.runs.comb + " qtr"]], click: () => ipop(r) }))); }
   idraw();
   const on = $("#iLists button.on"); if (on) $("#iLists").scrollLeft = on.offsetLeft - $("#iLists").offsetLeft - 8;   // phones: show the chosen list
 }

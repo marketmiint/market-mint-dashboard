@@ -87,3 +87,19 @@ td .co b{font-size:14px}
 :root:not([data-theme="light"]) .btn.p,:root:not([data-theme="light"]) .badge,:root:not([data-theme="light"]) .s80,:root:not([data-theme="light"]) .s65,:root:not([data-theme="light"]) .btn2 .n,:root:not([data-theme="light"]) .tool .btn.on,:root:not([data-theme="light"]) .stage .st{color:#06120e}
 }
 :root[data-theme="dark"] .btn.p,:root[data-theme="dark"] .badge,:root[data-theme="dark"] .s80,:root[data-theme="dark"] .s65,:root[data-theme="dark"] .btn2 .n,:root[data-theme="dark"] .tool .btn.on,:root[data-theme="dark"] .stage .st{color:#06120e}
+
+/* top strip (shared card row on every tool) */
+/* top gainers */
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);gap:12px;padding:14px 16px;overflow-x:auto}
+.gc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);cursor:pointer;min-width:190px}
+.gc:hover{border-color:var(--mint-d)}
+.gc .rk{font-size:11px;color:var(--muted);font-weight:700}
+.gc .gp{float:right;font-weight:800;color:var(--up);font-size:16px}
+.gc b{display:block;font-size:14px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc small{color:var(--muted);font-size:11.5px}
+.gc svg{display:block;width:100%;height:34px;margin:8px 0 4px}
+.gc .ob,.gc .ft{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.bars rect{fill:var(--mint-d);opacity:.85}
+.bars rect.l{opacity:1}
+.gc .ln{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}.gc .ln span{color:var(--muted)}.gc.dn .gp{color:var(--down,#d92d20)}
+.strip h2.ph{display:flex;justify-content:space-between;align-items:center}

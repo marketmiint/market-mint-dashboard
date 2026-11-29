@@ -32,6 +32,7 @@ td .co{max-width:260px}
   </div>
   <div style="height:14px"></div>
   <div class="stats" id="stats"></div>
+  <div id="strip"></div>
 
   <section class="panel" id="resP">
     <div class="fbar">
@@ -103,7 +104,15 @@ td .co{max-width:260px}
   document.getElementById("sec").innerHTML += secs.map(s => `<option>${esc(s)}</option>`).join("");
   document.getElementById("rt").innerHTML = [["", "All grades"]].concat(RT.map(r => [r, r])).map(([v, t]) => `<button data-r="${v}" class="${v === "" ? "on" : ""}">${t}</button>`).join("");
 
+  function topStrip(sea) {
+    const el = document.getElementById("strip"); if (!el) return;
+    const top = sea.rows.filter(r => r.sy != null && r.py != null && r.sy > 0 && r.py > 0 && (r.m || 0) >= 500).sort((a, b) => Math.min(b.sy, b.py) - Math.min(a.sy, a.py)).slice(0, 12);
+    if (!top.length) { el.innerHTML = ""; return; }
+    MM.strip(el, "Top growth · " + (sea.label || "this season"), "Sales and profit both up · Mcap 500 Cr+", top.map(r => ({ pct: "+" + Math.round(Math.min(r.sy, r.py)) + "%", name: r.n || r.s, sub: "NSE: " + r.s,
+      lines: [["Sales", pct(r.sy)], ["Net profit", pct(r.py)]], ft: r.m ? crs(r.m) : "", href: stockUrl(r.s) })));
+  }
   function stats(sea) {
+    topStrip(sea);
     const rs = sea.rows, n = rs.length;
     const cnt = Object.fromEntries(RT.map(r => [r, rs.filter(x => x.rt === r).length]));
     const graded = RT.reduce((a, r) => a + cnt[r], 0) || 1;
