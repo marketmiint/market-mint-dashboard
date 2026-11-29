@@ -438,7 +438,9 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   document.addEventListener("click", e => { if (!e.target.closest(".cm")) { $("cmenu").hidden = true; $("fpan").hidden = true; $("ovcm").hidden = true; } });
   loadOrders(false).then(() => { (ORD || []).forEach(o => { const r = R.find(x => x.s === o.s); if (r && o.d > r.q && o.v) { const z = NW[o.s] = NW[o.s] || [0, 0]; z[0] += o.v; z[1]++; } }); draw(); });
   draw();
-  if (P.get("v") === "co" || P.get("v") === "ov") setView(P.get("v")); else if (S.cmp.length || P.get("v") === "cmp") setView("cmp");
+  const thinOb = R.length < 10; // order-book data still thin: hide that tab, lead with the Order view
+  if (thinOb) { const ob = $("views").querySelector('[data-v="ob"]'); if (ob) ob.hidden = true; }
+  if (P.get("v") === "co" || P.get("v") === "ov") setView(P.get("v")); else if (thinOb) setView("ov"); else if (S.cmp.length || P.get("v") === "cmp") setView("cmp");
   if (MM.updated) MM.updated(D.made);
 })();
 </script>

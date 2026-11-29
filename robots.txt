@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /market-mint-dashboard/breakouts/data.json
+Sitemap: https://marketmiint.github.io/market-mint-dashboard/sitemap.xml

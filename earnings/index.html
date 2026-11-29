@@ -98,12 +98,13 @@ td .co{max-width:260px}
     const old = Object.fromEntries(er.seasons.map(x => [x.label, Object.fromEntries(x.rows.map(r => [r.s, r]))]));
     er.seasons = Object.entries(sj.seasons).map(([label, sea]) => {
       const prev = old[label] || {};
+      const sane = (x, fresh) => (x == null || (fresh != null && Math.abs(x - fresh) > 100)) ? fresh : x; // old posted value off by a lot = wrong units; trust the fresh season number
       const rows = sea.rows.map(r => {
         const o = prev[r.sym] || {}, b = by[r.sym] || {}, k = cards[r.sym + "|" + sea.period] || {};
         return Object.assign({}, o, { s: r.sym, n: b.n || o.n || r.name, d: r.day, m: r.mcap || o.m, sec: r.sector || o.sec,
           mv: r.move, d1: r.day1, rt: MM.rtName(r.rating) || null, sc: r.score, lg: o.lg ?? b.lg ?? 0, p: b.p ?? o.p ?? r.price, c: b.c ?? o.c,
           sales: o.sales ?? k.sales ?? r.sales, pat: o.pat ?? k.pat ?? r.pat, opm: o.opm ?? (r.op != null && r.sales ? Math.round(r.op / r.sales * 1000) / 10 : null),
-          sy: o.sy ?? k.sales_yoy ?? r.sales_yoy, py: o.py ?? k.pat_yoy ?? r.pat_yoy, url: o.url || k.url });
+          sy: sane(o.sy ?? k.sales_yoy, r.sales_yoy), py: sane(o.py ?? k.pat_yoy, r.pat_yoy), url: o.url || k.url });
       }).sort((a, b) => (b.d || "").localeCompare(a.d || ""));
       return { label, period: sea.period, asof: sea.asof, rows };
     });
@@ -120,7 +121,7 @@ td .co{max-width:260px}
 
   function topStrip(sea) {
     const el = document.getElementById("strip"); if (!el) return;
-    const top = sea.rows.filter(r => r.sy != null && r.py != null && r.sy > 0 && r.py > 0 && (r.m || 0) >= 500).sort((a, b) => Math.min(b.sy, b.py) - Math.min(a.sy, a.py)).slice(0, 12);
+    const top = sea.rows.filter(r => r.sy != null && r.py != null && r.sy > 0 && r.py > 0 && r.sy <= 500 && r.py <= 500 && (r.m || 0) >= 500).sort((a, b) => Math.min(b.sy, b.py) - Math.min(a.sy, a.py)).slice(0, 12);
     if (!top.length) { el.innerHTML = ""; return; }
     MM.strip(el, "Top growth · " + (sea.label || "this season"), "Sales and profit both up · Mcap 500 Cr+", top.map(r => ({ pct: "+" + Math.round(Math.min(r.sy, r.py)) + "%", name: r.n || r.s, sub: "NSE: " + r.s,
       lines: [["Sales", pct(r.sy)], ["Net profit", pct(r.py)]], ft: r.m ? crs(r.m) : "", href: stockUrl(r.s), ptip: "The smaller of sales growth and profit growth vs the same quarter last year", tip: `${r.n || r.s}: sales ${pct(r.sy)} and net profit ${pct(r.py)} vs the same quarter last year. Market cap ${crs(r.m)}. Click to open the company page.` })));
