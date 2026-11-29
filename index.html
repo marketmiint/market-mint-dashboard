@@ -215,7 +215,7 @@
   if (er) {
     const cur = er.seasons[0] || { rows: [] };
     const up = er.upcoming || [];
-    document.getElementById("nup").innerHTML = `${up.length}<span>results</span>`;
+    document.getElementById("nup").innerHTML = `${up.length}<span>${up.length === 1 ? "result" : "results"}</span>`;
     document.getElementById("ndone").textContent = `${cur.rows.length.toLocaleString("en-IN")} declared in ${cur.label || "this season"}`;
     document.getElementById("upl").innerHTML = up.slice(0, 3).map(u => logo(u.s, u.n, u.lg)).join("");
     document.getElementById("res").innerHTML = cur.rows.filter(r => r.sy != null || r.py != null).slice(0, 6).map(r => `<a href="${stockUrl(r.s)}">${co(r.s, r.n, r.lg, [r.sy != null ? `Sales ${pct(r.sy)}${r.sy > 300 ? " (small base)" : ""}` : "", r.py != null ? `Profit ${pct(r.py)}${r.py > 300 ? " (small base)" : ""}` : ""].filter(Boolean).join(" · "), false)}

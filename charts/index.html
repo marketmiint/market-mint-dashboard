@@ -16,6 +16,7 @@
 body.cpg{overflow-x:hidden}
 .cp{display:flex;flex-direction:column;height:var(--ch,calc(100vh - 110px));min-height:520px;background:var(--card,#fff);border-bottom:1px solid var(--line)}
 .ctop{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--line);flex-wrap:nowrap;font-size:13px;min-width:0}
+html,body{overflow-x:hidden}.ctop{overflow-x:auto;scrollbar-width:none;max-width:100%}.ctop::-webkit-scrollbar{display:none}
 .ctop>*{flex:none}.ctop .sym{flex:0 1 auto;min-width:0}.ctop .sym .bocat{min-width:0;flex:0 1 auto}.ctop .rt{flex:none}
 @media (max-width:1500px){.ctop #ib{font-size:0;gap:0}.ctop #ib svg{margin:0}.ctop .fs input{width:120px}}
 @media (max-width:1250px){.ctop .bocat .sw2{display:none}.ctop .px small{display:none}}
@@ -836,12 +837,12 @@ body.popped #po{display:none}
     if (ups.length) { h += `<div class="eyr eup">Coming up</div>`;
       for (const e of ups) { const T = EK[e.k];
         h += `<div class="erow up" data-up="1"><span class="dot" style="background:${T.color}">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : T.letter}</span>
-          <span class="t"><b>${esc(e.title)}</b><small>${fmtD(e.ts)} · <span class="when">${daysTo(e.d)}</span></small>${e.tx ? `<span class="tx">${esc(e.tx)}</span>` : ""}${e.u ? `<a href="${esc(e.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">NSE filing ↗</a>` : ""}</span></div>`; } }
+          <span class="t"><b>${esc(e.title)}</b><small>${fmtD(e.ts)} · <span class="when">${daysTo(e.d)}</span></small>${e.tx ? `<span class="tx">${esc(e.tx)}</span>` : ""}${/^https?:/.test(e.u || "") ? `<a href="${esc(e.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">NSE filing ↗</a>` : ""}</span></div>`; } }
     for (const e of list.slice(0, 1500)) {
       const y = e.d.slice(0, 4); if (y !== yr) { yr = y; h += `<div class="eyr">${y}</div>`; }
       const T = EK[e.k];
       h += `<div class="erow" data-ts="${e.ts}"><span class="dot" style="background:${T.color}">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : T.letter}</span>
-        <span class="t"><b>${esc(e.title)}</b><small>${fmtD(e.ts)}</small>${e.tx ? `<span class="tx">${esc(e.tx)}</span>` : ""}${e.u ? `<a href="${esc(e.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">NSE filing ↗</a>` : ""}</span>
+        <span class="t"><b>${esc(e.title)}</b><small>${fmtD(e.ts)}</small>${e.tx ? `<span class="tx">${esc(e.tx)}</span>` : ""}${/^https?:/.test(e.u || "") ? `<a href="${esc(e.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">NSE filing ↗</a>` : ""}</span>
         ${e.mv != null ? `<span class="mv"><b class="${MM.cls(e.mv)}">${sgn(e.mv)}</b><small>${e.k === "o" || e.k === "r" ? "next day" : "that day"}</small></span>` : ""}</div>`;
     }
     $("#elist").innerHTML = h || `<div class="empty" style="padding:20px 12px;color:var(--muted)">${EV ? "No events of these kinds." : "Events are not ready for this stock yet."}</div>`;
@@ -1775,7 +1776,7 @@ body.popped #po{display:none}
     for (const e of NWI) { const T = e.k === "b" ? EKB : EK[e.k], up = e.d > td, s2 = up ? "Coming up" : e.d === td ? "Today" : e.d >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10) ? "This week" : "Earlier";
       if (s2 !== sec) { sec = s2; h += `<div class="eyr">${s2}</div>`; }
       h += `<div class="erow" data-s="${esc(e.s)}" data-d="${up || e.k === "b" ? "" : e.d}"><span class="dot" style="background:${T.color}">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : T.letter}</span>
-        <span class="t"><b>${esc(e.s)}</b> · ${esc(e.t)}${!up && e.k !== "b" && nwPrev && e.d > nwPrev ? `<i class="nnew" title="New since you last looked"></i>` : ""}<small>${fmtD(Date.parse(e.d + "T00:00:00Z"))}${up ? `<span class="up">UPCOMING</span>` : ""} · ${esc((BY[e.s] || {}).n || "")}</small>${e.tx ? `<span class="tx">${esc(e.tx)}</span>` : ""}${e.u ? `<a href="${esc(e.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">NSE filing ↗</a>` : ""}</span></div>`; }
+        <span class="t"><b>${esc(e.s)}</b> · ${esc(e.t)}${!up && e.k !== "b" && nwPrev && e.d > nwPrev ? `<i class="nnew" title="New since you last looked"></i>` : ""}<small>${fmtD(Date.parse(e.d + "T00:00:00Z"))}${up ? `<span class="up">UPCOMING</span>` : ""} · ${esc((BY[e.s] || {}).n || "")}</small>${e.tx ? `<span class="tx">${esc(e.tx)}</span>` : ""}${/^https?:/.test(e.u || "") ? `<a href="${esc(e.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">NSE filing ↗</a>` : ""}</span></div>`; }
     $("#nlist").innerHTML = h;
   }
   async function nwOpen() { nwSel(); nwPrev = nwSeen(); NWI = null; nwDraw(); NWI = await nwBuild(); if (!NWI) return; nwDraw();

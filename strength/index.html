@@ -14,7 +14,8 @@
 <style>
 :root{--s-out:#2e9d57;--s-acc:#3b55c4;--s-con:#e08a2c;--s-und:#d9473f}
 .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 12px}
-.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;background:var(--soft);border-radius:10px;padding:3px}
+.dgrid>div{min-width:0}
 .seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
 .seg button.on{background:var(--card);color:var(--mint-d);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .top input[type=search]{flex:1;min-width:220px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:inherit;font-size:14.5px}
