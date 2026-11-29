@@ -221,14 +221,14 @@
     ["about/", "About", "About", I.about, "Who we are, where the numbers come from"],
   ];
   // Earnings has 4 views; the full table (screener/) and heatmap (heatmap/) are their own pages but sit under Earnings
-  const EARN_VIEWS = [["earnings/", "Results"], ["screener/", "Full table"], ["heatmap/", "Heatmap"], ["earnings/?v=upcoming", "Upcoming"]];
+  const EARN_VIEWS = [["earnings/", "Results"], ["screener/", "Full table"], ["heatmap/", "Heatmap"], ["pead/", "PEAD"], ["earnings/?v=upcoming", "Upcoming"]];
   const here = (() => {
     const p = location.href.replace(/[?#].*$/, "");
     if (!p.startsWith(ROOT)) return "";
     const rest = p.slice(ROOT.length);
     if (rest.startsWith("s/") || rest.startsWith("stock/")) return "s/";
     if (rest.startsWith("screener/") && new URLSearchParams(location.search).get("v") === "inst") return "screener/?v=inst";
-    if (rest.startsWith("screener/") || rest.startsWith("heatmap/")) return "earnings/";
+    if (rest.startsWith("screener/") || rest.startsWith("heatmap/") || rest.startsWith("pead/")) return "earnings/";
     if (rest.startsWith("valuation/")) return "market/";   // Valuation is a view of the Market tab
     return (TABS.find(t => t[0] && rest.startsWith(t[0])) || [""])[0];
   })();

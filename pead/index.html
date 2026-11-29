@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PEAD candidates | Market Mint</title>
+<meta name="description" content="Companies with strong results whose shares may still be catching up (post-earnings drift), scored 0-100 with our own back-test beside it.">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/nav.css">
+<link rel="stylesheet" href="../assets/mm.css">
+<style>
+.sc{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:26px;border-radius:8px;font-weight:800;font-size:13.5px;font-variant-numeric:tabular-nums;color:#fff}
+.stt{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.stt.fresh{background:#dff3e8;color:#0b6a3b}.stt.pullback{background:#e3ebfb;color:#2a46a8}.stt.holding{background:#eef1f4;color:#4a5560}.stt.running{background:#fdecd5;color:#9a5a08}.stt.faded{background:#fbe0de;color:#9b2a22}
+:root[data-theme="dark"] .stt.fresh{background:#14392a;color:#7fdcab}:root[data-theme="dark"] .stt.pullback{background:#1d2a52;color:#9db2ff}:root[data-theme="dark"] .stt.holding{background:#262c33;color:#b7c0ca}:root[data-theme="dark"] .stt.running{background:#4a3414;color:#f3c37e}:root[data-theme="dark"] .stt.faded{background:#4a1f1b;color:#f0a39c}
+.ev table{width:100%}
+.ev td:not(:first-child),.ev th:not(:first-child){text-align:right;white-space:nowrap}
+.warn{background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 0 0;font-size:13.5px;line-height:1.55}
+.warn b{color:var(--ink)}
+table.pd td,table.pd th{white-space:nowrap}
+table.pd td:nth-child(n+3),table.pd th:nth-child(n+3){text-align:right}
+.mu{color:var(--muted);font-size:12px;display:block}
+.how{font-size:13px;color:var(--muted);line-height:1.6}
+.how b{color:var(--ink)}
+</style>
+</head>
+<body data-root="../">
+<script src="../assets/mm.js"></script>
+<main class="wrap">
+  <div class="top" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h1 class="pt" style="margin:0">PEAD candidates</h1><span id="views"></span></div>
+  <p class="lead">Strong results, shares that may still be catching up. PEAD (post-earnings announcement drift) is the habit of a share to keep moving in the direction of a surprise for weeks after the results. We rank the companies that reported strong growth in the last 60 trading days and show our own back-test beside the list, so you can see how much weight it deserves.</p>
+
+  <div class="stats" id="stats"></div>
+  <div id="strip"></div>
+
+  <section class="panel ev" id="evP">
+    <h2><span>Does it work? Our back-test</span><small id="evS"></small></h2>
+    <div class="tscroll"><table><thead><tr><th>Results that were…</th><th>Count</th><th>After 5 days</th><th>After 20 days</th><th>After 60 days</th><th>Median 60d</th><th>Beat Nifty 500</th></tr></thead><tbody id="evT"></tbody></table></div>
+    <div class="warn" id="evW"></div>
+  </section>
+
+  <section class="panel">
+    <div class="fbar">
+      <input type="search" id="f" placeholder="Search a company">
+      <select id="cap" aria-label="Size"><option value="">All sizes</option><option>Large</option><option>Mid</option><option>Small</option><option>Micro</option></select>
+      <select id="sec" aria-label="Sector"><option value="">All sectors</option></select>
+      <select id="rx" aria-label="Reaction"><option value="">Any results-day move</option><option value="up">Rose 3%+ (market agreed)</option><option value="flat">Flat, -3% to +3% (under-reaction)</option><option value="down">Fell 3%+ (sold off)</option></select>
+      <select id="sort" aria-label="Sort"><option value="score">Highest score</option><option value="days">Newest results</option><option value="py">Profit growth</option><option value="sy">Sales growth</option><option value="since">Move since results</option><option value="m">Market cap</option></select>
+    </div>
+    <div class="fbar" style="padding-top:10px"><span class="chips" id="stc"></span><span class="muted" id="cnt" style="margin-left:auto;font-size:13px"></span></div>
+    <div class="tscroll"><table class="pd"><thead><tr><th>Company</th><th>Score</th><th>Status</th><th>Results</th><th>Sales YoY</th><th>Profit YoY</th><th>Results day</th><th>Since then</th><th>From peak</th><th>vs 50-day</th><th>Volume</th><th>Price</th></tr></thead>
+      <tbody id="tb"><tr><td colspan="12" class="empty">Loading…</td></tr></tbody></table></div>
+    <button class="more" id="more" hidden>Show more</button>
+    <div class="note how">
+      <b>How we pick.</b> Growth grade Strong or Good (never a loss), results in the last 60 trading days, market cap ₹500 Cr+, trading at least ₹1 Cr a day, and the share still above its 50-day average. The <b>0-100 score</b> adds growth (up to 45), how the share reacted (25), trend (20) and results-day volume plus liquidity (10), then takes points off shares that already ran 10%+ or sit 20%+ above their 50-day average.<br>
+      <b>Status.</b> <span class="stt fresh">Fresh</span> reaction day was in the last 2 sessions · <span class="stt pullback">Pullback</span> 5%+ below its post-results peak · <span class="stt holding">Holding</span> near its post-results level · <span class="stt running">Running</span> already up 10%+ since the results (we do not chase) · <span class="stt faded">Faded</span> below its 50-day average or down 12%+ since the results.<br>
+      <b>Since then</b> is the move from the close of the first session after the results; the value in brackets is the same move minus the Nifty 500. Not investment advice: this is a research list, not a recommendation to buy.
+    </div>
+  </section>
+</main>
+<script>
+(async () => {
+  const { esc, inr, crs, pct, cls, capOf, stockUrl, fmtShort, co } = MM;
+  const $ = id => document.getElementById(id);
+  const P = await MM.getJSON("pead.json");
+  MM.updated && MM.updated(P.day);
+  $("views").innerHTML = MM.earnViews("pead/");
+  const ST = { fresh: "Fresh", pullback: "Pullback", holding: "Holding", running: "Running", faded: "Faded" };
+  const st = { s: "live", shown: 50 };
+  const rows = P.rows;
+  const live = r => r.st !== "faded";
+
+  // ---- stats + top strip
+  const L = rows.filter(live);
+  const cnt = k => rows.filter(r => r.st === k).length;
+  $("stats").innerHTML = `
+    <div class="s"><small>Candidates now</small><b>${L.length}</b><span>strong results, not faded</span></div>
+    <div class="s"><small>Fresh (last 2 sessions)</small><b>${cnt("fresh")}</b><span>reaction day just happened</span></div>
+    <div class="s"><small>Pulled back 5%+</small><b>${cnt("pullback")}</b><span>from the post-results peak</span></div>
+    <div class="s"><small>Already running</small><b>${cnt("running")}</b><span>up 10%+ since results</span></div>`;
+  const top = L.filter(r => r.st !== "running").slice(0, 12);
+  MM.strip($("strip"), "Top PEAD candidates", "Highest score, not yet running · as of " + (P.day || ""), top.map(r => ({
+    pct: String(r.score), name: r.n || r.s, sub: "NSE: " + r.s + " · " + ST[r.st],
+    lines: [["Profit YoY", pct(r.py)], ["Since results", pct(r.since)]], ft: r.m ? crs(r.m) : "", href: stockUrl(r.s) })));
+
+  // ---- back-test table
+  const S = P.study;
+  $("evS").textContent = `${S.scope} · as of ${S.asof} · excess return vs Nifty 500, counted from the close of the first session after the results`;
+  $("evT").innerHTML = S.rows.map(x => `<tr><td>${esc(x.name)}</td><td>${x.n.toLocaleString("en-IN")}</td>
+    <td class="${cls(x.d5)}">${pct(x.d5)}</td><td class="${cls(x.d20)}">${pct(x.d20)}</td><td class="${cls(x.d60)}"><b>${pct(x.d60)}</b></td>
+    <td class="${cls(x.med60)}">${pct(x.med60)}</td><td>${x.beat60}%</td></tr>`).join("");
+  const sea = S.seasons.map(x => `${x.q}: <b class="${cls(x.d60)}">${pct(x.d60)}</b> (${x.beat60}% beat)`).join(" · ");
+  $("evW").innerHTML = `<b>Read this before using the list.</b> Strong numbers plus a 3%+ jump gave about <b>+6.6%</b> on average over the next 60 days, but the <b>median is only +3.2%</b> and just 55% of them beat the index, so a few big winners lift the average. It is not consistent either, season by season: ${sea}. The first 5 days after the reaction day were slightly negative on average, so chasing the day-1 move did not pay. Treat a high score as "worth a closer look", not as a signal to buy.`;
+
+  // ---- filters
+  const secs = [...new Set(rows.map(r => r.sec).filter(Boolean))].sort();
+  $("sec").innerHTML += secs.map(s => `<option>${esc(s)}</option>`).join("");
+  const chips = [["live", "Candidates " + L.length], ["fresh", "Fresh " + cnt("fresh")], ["pullback", "Pullback " + cnt("pullback")], ["holding", "Holding " + cnt("holding")], ["running", "Running " + cnt("running")], ["faded", "Faded " + cnt("faded")], ["all", "All " + rows.length]];
+  $("stc").innerHTML = chips.map(([k, t]) => `<button data-k="${k}" class="${k === st.s ? "on" : ""}">${t}</button>`).join("");
+  $("stc").onclick = e => { const b = e.target.closest("button"); if (!b) return; st.s = b.dataset.k; st.shown = 50; $("stc").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); draw(); };
+  ["f", "cap", "sec", "rx", "sort"].forEach(id => $(id).addEventListener(id === "f" ? "input" : "change", () => { st.shown = 50; draw(); }));
+  $("more").onclick = () => { st.shown += 50; draw(); };
+
+  const col = s => s >= 85 ? "#0f8f55" : s >= 70 ? "#3f9d6a" : s >= 55 ? "#d19a2a" : "#b8bec7";
+  function draw() {
+    const f = $("f").value.trim().toUpperCase(), cap = $("cap").value, sec = $("sec").value, rx = $("rx").value, k = $("sort").value;
+    let rs = rows.filter(r => (st.s === "all" || (st.s === "live" ? live(r) : r.st === st.s)) && (!f || r.s.includes(f) || (r.n || "").toUpperCase().includes(f))
+      && (!cap || capOf(r.m) === cap) && (!sec || r.sec === sec)
+      && (!rx || (rx === "up" ? r.d1 >= 3 : rx === "flat" ? r.d1 > -3 && r.d1 < 3 : r.d1 <= -3)));
+    rs = rs.slice().sort(k === "days" ? (a, b) => a.days - b.days : (a, b) => (b[k] ?? -1e9) - (a[k] ?? -1e9));
+    $("cnt").textContent = rs.length.toLocaleString("en-IN") + " companies";
+    $("tb").innerHTML = rs.slice(0, st.shown).map(r => `<tr>
+      <td>${co(r.s, r.n, r.lg, `${esc(r.s)} · ${crs(r.m)}`)}</td>
+      <td><span class="sc" style="background:${col(r.score)}">${r.score}</span></td>
+      <td><span class="stt ${r.st}">${ST[r.st]}</span></td>
+      <td>${fmtShort(r.d)}<span class="mu">${r.days} sessions ago · ${MM.rtName(r.rt)}</span></td>
+      <td class="${cls(r.sy)}">${r.sy == null ? "–" : pct(r.sy)}</td><td class="${cls(r.py)}">${r.py == null ? "–" : pct(r.py)}</td>
+      <td class="${cls(r.d1)}">${pct(r.d1)}</td>
+      <td class="${cls(r.since)}">${pct(r.since)}<span class="mu">${r.sx == null ? "" : "vs index " + pct(r.sx)}</span></td>
+      <td class="${cls(r.fp)}">${pct(r.fp)}</td><td class="${cls(r.v50)}">${r.v50 == null ? "–" : pct(r.v50)}</td>
+      <td>${r.spike == null ? "–" : r.spike.toFixed(1) + "x"}<span class="mu">${r.tv == null ? "" : "₹" + Math.round(r.tv).toLocaleString("en-IN") + " Cr/day"}</span></td>
+      <td>${inr(r.p)}<span class="mu ${cls(r.c)}">${pct(r.c, 2)} today</span></td></tr>`).join("") || '<tr><td colspan="12" class="empty">No companies match.</td></tr>';
+    $("more").hidden = rs.length <= st.shown;
+    $("more").textContent = `Show more (${(rs.length - st.shown).toLocaleString("en-IN")} left)`;
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
