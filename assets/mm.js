@@ -408,6 +408,65 @@
       if (!t.tHead || !t.tHead.rows[0] || t.tHead.rows[0].cells.length < 4 || t.tHead.querySelector(".rz") || t.classList.contains("ino")) return;
       resizable(t, location.pathname.replace(/\/$/, "").split("/").pop() + ":" + (t.id || i)); }); };
     new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(sweep, 200); }).observe(document.documentElement, { childList: true, subtree: true }); }
+  // every table with a few rows gets a filter box under each column heading, automatically (user rule, 29 Nov 2026).
+  // Type text to match, ">5" "<-2" ">=10" "5..20" for numbers, "!text" to leave matches out.
+  // Rows that a page keeps behind "Show more" are loaded for you while a filter is on.
+  { const st = document.createElement("style");
+    st.textContent = ".cfrow th{padding:4px 6px!important;background:var(--card);border-top:0;font-weight:400}.cfrow input{width:100%;min-width:54px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;padding:0 7px;text-align:left}.cfrow input:focus{outline:2px solid var(--mint-d);outline-offset:-1px}.cfrow input.on{border-color:var(--mint-d);background:var(--soft)}";
+    document.head.appendChild(st);
+    const NUM = s => { s = String(s).replace(/[−–]/g, "-").replace(/,/g, ""); const m = s.match(/-?\d+(\.\d+)?/); if (!m) return null; let v = +m[0]; if (/L\s*Cr/i.test(s)) v *= 1e5; return v; };
+    const test = (q, txt) => {
+      q = q.trim().toLowerCase(); if (!q) return true;
+      let m = q.match(/^(>=|<=|>|<|=)\s*(-?[\d.,]+)/);
+      if (m) { const v = NUM(txt), x = parseFloat(m[2].replace(/,/g, "")); if (v == null) return false; return m[1] === ">" ? v > x : m[1] === "<" ? v < x : m[1] === ">=" ? v >= x : m[1] === "<=" ? v <= x : v === x; }
+      m = q.match(/^(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)$/);
+      if (m) { const v = NUM(txt), a = parseFloat(m[1]), b = parseFloat(m[2]); return v != null && v >= Math.min(a, b) && v <= Math.max(a, b); }
+      if (q[0] === "!") return !txt.toLowerCase().includes(q.slice(1).trim());
+      return txt.toLowerCase().includes(q);
+    };
+    const STATE = {};
+    function colFilter(t, key) {
+      const head = t.tHead; if (!head || !head.rows.length) return;
+      const hr = head.rows[0], n = hr.cells.length;
+      if ([...hr.cells].some(c => c.colSpan > 1) || head.rows.length > 1 && !head.querySelector(".cfrow")) return;
+      const F = STATE[key] = STATE[key] || {}; let expand = 0, busy = false, tmr = null;
+      const build = () => {
+        if (head.querySelector(".cfrow")) return;
+        const tr = document.createElement("tr"); tr.className = "cfrow";
+        for (let i = 0; i < n; i++) {
+          const th = document.createElement("th"), inp = document.createElement("input");
+          inp.type = "text"; inp.placeholder = "Filter"; inp.value = F[i] || ""; inp.setAttribute("aria-label", "Filter this column");
+          inp.title = "Type text to match, or numbers like >5, <-2, 5..20. Start with ! to leave matches out.";
+          inp.classList.toggle("on", !!inp.value);
+          inp.oninput = () => { F[i] = inp.value; inp.classList.toggle("on", !!inp.value); expand = 0; apply(); };
+          inp.onclick = e => e.stopPropagation(); inp.onkeydown = e => e.stopPropagation();
+          th.appendChild(inp); tr.appendChild(th);
+        }
+        head.appendChild(tr);
+      };
+      const apply = () => {
+        busy = true;
+        const act = Object.keys(F).filter(i => (F[i] || "").trim());
+        let prev = null;
+        for (const tb of t.tBodies) for (const r of tb.rows) {
+          if (r.cells.length < n) { if (prev !== null) r.style.display = prev ? "" : "none"; continue; }   // detail / empty-state rows follow their parent
+          const ok = act.every(i => test(F[i], r.cells[i] ? r.cells[i].textContent : ""));
+          r.style.display = ok ? "" : "none"; prev = ok;
+        }
+        if (act.length) { const m = (t.closest(".panel,section,main") || document).querySelector("button.more"); if (m && !m.hidden && m.offsetParent !== null && expand++ < 80) setTimeout(() => m.click(), 0); }
+        busy = false;
+      };
+      build(); apply();
+      new MutationObserver(() => { if (busy) return; clearTimeout(tmr); tmr = setTimeout(() => { build(); apply(); }, 60); }).observe(t, { childList: true, subtree: true });
+    }
+    let ft = null;
+    const fsweep = () => document.querySelectorAll("table").forEach((t, i) => {
+      if (t.dataset.cf || t.classList.contains("ino") || !t.tHead || !t.tHead.rows[0] || t.tHead.rows[0].cells.length < 3) return;
+      if ([...t.tBodies].reduce((s, b) => s + b.rows.length, 0) < 5) return;
+      t.dataset.cf = "1"; colFilter(t, location.pathname.replace(/\/$/, "").split("/").pop() + ":" + (t.id || i));
+    });
+    new MutationObserver(() => { clearTimeout(ft); ft = setTimeout(fsweep, 300); }).observe(document.documentElement, { childList: true, subtree: true });
+  }
   window.MM = { strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
                 TABS, svg, I, logo, co, STAGE, stagePill, stageOf, updated, earnViews,
                 live, applyLive, onLive, liveOpen, liveShown, _liveNow: () => liveD };
