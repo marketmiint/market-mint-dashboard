@@ -151,7 +151,7 @@ table.st tr[data-k]:hover td{background:var(--soft)}
   const STK = ["out", "acc", "con", "und"];
   const RANK = { out: 0, acc: 1, con: 2, und: 3 };
   const P = new URLSearchParams(location.search);
-  const state = { kind: P.get("t") === "idx" ? "indices" : "industries", grp: "", meas: "rs", lay: "tiles", rng: 126, sort: "s", dir: -1, st: new Set(), sel: null };
+  const state = { kind: (P.get("t") || (localStorage.getItem("mm-str-kind") === "indices" ? "idx" : "")) === "idx" ? "indices" : "industries", grp: "", meas: "rs", lay: "tiles", rng: 126, sort: "s", dir: -1, st: new Set(), sel: null };
   const F = ["s", "c1w", "c1m", "c3m", "a50", "bo", "out", "und", "m"];
   const $ = id => document.getElementById(id);
   const fmtD = s => { const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-IN", { month: "short" }); };
@@ -285,7 +285,7 @@ table.st tr[data-k]:hover td{background:var(--soft)}
 
   // controls
   const seg = (id, f) => $(id).onclick = e => { const b = e.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); f(b.dataset.v ?? b.dataset.k); draw(); if (state.sel) { const x = [...S.indices, ...S.industries].find(y => y.k === state.sel); if (x && !$("detail").hidden) $("detail").querySelector(".chartbox").innerHTML = chart(x, 760, 240, true); } };
-  seg("kind", v => { state.kind = v; state.grp = ""; state.st.clear(); $("q").placeholder = v === "indices" ? "Search indexes or @company" : "Search industries or @company"; drawGroups(); drawStatus(); $("detail").hidden = true; });
+  seg("kind", v => { state.kind = v; try { localStorage.setItem("mm-str-kind", v); } catch (e) {} state.grp = ""; state.st.clear(); $("q").placeholder = v === "indices" ? "Search indexes or @company" : "Search industries or @company"; drawGroups(); drawStatus(); $("detail").hidden = true; });
   seg("dmeas", v => { state.meas = v; });
   seg("dlay", v => { state.lay = v; });
   seg("drng", v => { state.rng = +v; });

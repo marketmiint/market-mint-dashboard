@@ -211,7 +211,7 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
   }
 
   // ---------------- index cards
-  const state = { g: "Broad", sel: null };
+  const state = { g: (() => { try { return localStorage.getItem("mm-mkt-grp") || "Broad"; } catch (e) { return "Broad"; } })(), sel: null };
   const stageOfIdx = x => (x.official && STAGE[x.official.stage]) ? x.official.stage : (x.stage || {}).stage;
   const cntHtml = x => ORDER.filter(k => (x.counts || {})[k]).map(k => `<span class="st-${k}">${x.counts[k]} ${k === "played" ? "played out" : k}</span>`).join("");
   async function drawGrid() {
@@ -248,7 +248,7 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
     document.querySelectorAll("#grid .icard[data-id]").forEach(el => el.onclick = () => open(list.find(x => x.id === el.dataset.id)));
     document.getElementById("newIdx").onclick = () => builder();
   }
-  document.getElementById("grp").onclick = e => { const bb = e.target.closest("button"); if (!bb) return; state.g = bb.dataset.g; drawGrid(); };
+  document.getElementById("grp").onclick = e => { const bb = e.target.closest("button"); if (!bb) return; state.g = bb.dataset.g; try { localStorage.setItem("mm-mkt-grp", state.g); } catch (e) {} drawGrid(); };
 
   // ---------------- index detail
   const dt = { range: "1Y", f: "" };

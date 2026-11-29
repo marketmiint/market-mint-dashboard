@@ -406,9 +406,15 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     b.onclick = e => {
       e.stopPropagation(); document.querySelectorAll(".cpan").forEach(x => x.remove());
       const r = b.getBoundingClientRect(), pan = document.createElement("div"); pan.className = "cpan";
-      pan.style.left = Math.max(10, Math.min(r.left, innerWidth - 390)) + "px"; pan.style.top = Math.min(r.bottom + 4, innerHeight - 380) + "px";
+      const place = () => {
+        const q = b.getBoundingClientRect(); if (q.bottom < 0 || q.top > innerHeight) return done();
+        const below = innerHeight - q.bottom, h = Math.min(pan.offsetHeight || 380, 380), up = below < h + 12 && q.top > below;
+        pan.style.left = Math.max(10, Math.min(q.left, innerWidth - 390)) + "px";
+        pan.style.top = (up ? Math.max(10, q.top - h - 4) : q.bottom + 4) + "px";
+        pan.querySelector(".cl").style.maxHeight = Math.max(160, Math.min(320, (up ? q.top : below) - 70)) + "px";
+      };
       pan.innerHTML = '<input type="search" placeholder="Search…" aria-label="Search"><div class="cl"></div>';
-      document.body.appendChild(pan);
+      document.body.appendChild(pan); place();
       const inp = pan.querySelector("input"), cl = pan.querySelector(".cl"); let hi = 0, shown = [];
       const draw = () => {
         const q = inp.value.trim().toLowerCase(), all = [...sel.options].map(o => ({ v: o.value, t: o.text }));
@@ -417,12 +423,13 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
         cl.querySelectorAll(".co").forEach(d => d.onclick = () => pick(shown[+d.dataset.i]));
       };
       const pick = o => { if (!o) return; sel.value = o.v; sel.dispatchEvent(new Event("change", { bubbles: true })); done(); };
-      const done = () => { pan.remove(); document.removeEventListener("mousedown", out, true); document.removeEventListener("keydown", key, true); };
+      const onscroll = ev => { if (!pan.contains(ev.target)) place(); };
+      const done = () => { pan.remove(); removeEventListener("scroll", onscroll, true); removeEventListener("resize", place); document.removeEventListener("mousedown", out, true); document.removeEventListener("keydown", key, true); };
       const out = ev => { if (!pan.contains(ev.target)) done(); };
       const key = ev => { if (ev.key === "Escape") { ev.stopPropagation(); done(); } else if (ev.key === "ArrowDown") { ev.preventDefault(); hi = Math.min(hi + 1, shown.length - 1); draw(); cl.querySelector(".hi")?.scrollIntoView({ block: "nearest" }); } else if (ev.key === "ArrowUp") { ev.preventDefault(); hi = Math.max(hi - 1, 0); draw(); cl.querySelector(".hi")?.scrollIntoView({ block: "nearest" }); } else if (ev.key === "Enter") { ev.preventDefault(); pick(shown[hi]); } };
       inp.oninput = () => { hi = 0; draw(); };
-      document.addEventListener("mousedown", out, true); document.addEventListener("keydown", key, true);
-      draw(); inp.focus(); cl.querySelector(".on")?.scrollIntoView({ block: "center" });
+      document.addEventListener("mousedown", out, true); document.addEventListener("keydown", key, true); addEventListener("scroll", onscroll, true); addEventListener("resize", place);
+      draw(); place(); inp.focus({ preventScroll: true }); cl.querySelector(".on")?.scrollIntoView({ block: "center" });
     };
   }
   // ---- keep the chosen tab + filters in the address bar so a refresh stays put
@@ -476,7 +483,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     }
     const cut = fyN ? `${+fyN[1] - 1}-04-01` : tf === "365" ? new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10) : tf === "0" ? "2026-04-01" : "0000";
     const co2 = $("ovco").value, cu = $("ovcu").value, sz = +$("ovsz").value || 0, mc = +$("ovmc").value || 0;
-    let rs = all.filter(o => o.d >= cut && o.d <= end && o.v && (o.m || 0) >= mc && (!co2 || o.s === co2) && (!cu || o.cl === cu)).map(o => { const mo = monthsOf(o.tl, o.d), ann = mo && mo > 12 ? o.v / (mo / 12) : o.v, rev = revOf[o.s] || null; return { ...o, mo, ann, rev, sz: rev ? ann / rev * 100 : null, ty: typeOf(o.w) }; }).filter(o => (o.sz || 0) >= sz).filter(o => [...OV.chips].every(k => CHIPS.find(c => c[0] === k)[2](o)));
+    OV.maxSz = 0; let rs = all.filter(o => o.d >= cut && o.d <= end && o.v && (o.m || 0) >= mc && (!co2 || o.s === co2) && (!cu || o.cl === cu)).map(o => { const mo = monthsOf(o.tl, o.d), ann = mo && mo > 12 ? o.v / (mo / 12) : o.v, rev = revOf[o.s] || null; return { ...o, mo, ann, rev, sz: rev ? ann / rev * 100 : null, ty: typeOf(o.w) }; }).filter(o => { if (o.sz != null && o.sz > OV.maxSz) OV.maxSz = o.sz; return true; }).filter(o => (o.sz || 0) >= sz).filter(o => [...OV.chips].every(k => CHIPS.find(c => c[0] === k)[2](o)));
     const key = { d: o => o.d, n: o => o.n.toLowerCase(), v: o => o.v, ann: o => o.ann, sz: o => o.sz, rev: o => o.rev, m: o => o.m, d1: o => o.d1, ty: o => o.ty, mo: o => o.mo }[OV.sort];
     rs.sort((a, b) => { const x = key(a), y = key(b); if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * OV.dir; });
     OV.rows = rs;
@@ -496,9 +503,10 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const th = (k, t, l) => `<th class="s ${OV.sort === k ? "on" : ""}" data-k="${k}" style="${l ? "text-align:left" : ""}">${t}${OV.sort === k ? (OV.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
     const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
     $("ovt").innerHTML = `<thead><tr>${th("n", "Company", 1)}${th("v", "Order value")}${th("sz", "% of revenue")}${th("sz", "Size", 1)}<th style="text-align:left">Customer</th>${th("ty", "Order type", 1)}${th("d", "Date")}${th("mo", "Duration")}${th("ann", "Annual value")}${th("rev", "Company revenue")}${th("m", "Market cap")}${th("d1", "Next day")}<th style="text-align:left">Tags</th><th>PDF</th></tr></thead><tbody>` +
-      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td class="up"><b style="font-size:15px">${crs(o.v)}</b></td><td class="pc">${pctTxt(o)}</td><td style="text-align:left">${sizeHtml(o)}</td><td style="text-align:left">${esc(o.cl || "Not mentioned")}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td style="text-align:left">${extraTags(o)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td></tr>`).join("") || '<tr><td colspan="14" class="muted pad">No orders fit these filters.</td></tr>') + "</tbody>";
+      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td class="up"><b style="font-size:15px">${crs(o.v)}</b></td><td class="pc">${pctTxt(o)}</td><td style="text-align:left">${sizeHtml(o)}</td><td style="text-align:left">${esc(o.cl || "Not mentioned")}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : "Not mentioned"}</td><td>${crs(o.ann)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td style="text-align:left">${extraTags(o)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="14" class="muted pad">${sz && OV.maxSz < sz ? `No single order is ${sz}% of revenue or more in this period. The biggest is <b>${OV.maxSz.toFixed(0)}%</b>. <a href="#" id="clrsz">Clear the size filter</a>. (This filter looks at one order at a time; the Company view adds a company’s orders together.)` : "No orders fit these filters."}</td></tr>`) + "</tbody>";
     $("ovt").querySelectorAll("tr").forEach(tr => [...tr.children].forEach((c, i) => { if (OVH.has(i)) c.style.display = "none"; }));
     $("ovt").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => openOrder(OV.rows[+tr.dataset.i], OV.rows, +tr.dataset.i));
+    if ($("clrsz")) $("clrsz").onclick = e => { e.preventDefault(); $("ovsz").value = ""; OV.pg = 0; drawOv(); };
     $("ovt").querySelectorAll("th.s").forEach(t => t.onclick = () => { const k = t.dataset.k; OV.dir = OV.sort === k ? -OV.dir : (k === "n" || k === "ty" ? 1 : -1); OV.sort = k; drawOv(); });
     $("ovpi").textContent = rs.length ? `${OV.pg * OV.ps + 1}–${Math.min(rs.length, OV.pg * OV.ps + OV.ps)} of ${rs.length}` : "0";
     $("ovpp").disabled = OV.pg === 0; $("ovpn").disabled = OV.pg >= pages - 1;
