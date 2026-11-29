@@ -408,13 +408,20 @@
       if (!t.tHead || !t.tHead.rows[0] || t.tHead.rows[0].cells.length < 4 || t.tHead.querySelector(".rz") || t.classList.contains("ino")) return;
       resizable(t, location.pathname.replace(/\/$/, "").split("/").pop() + ":" + (t.id || i)); }); };
     new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(sweep, 200); }).observe(document.documentElement, { childList: true, subtree: true }); }
-  // every table with a few rows gets a filter box under each column heading, automatically (user rule, 29 Nov 2026).
-  // Type text to match, ">5" "<-2" ">=10" "5..20" for numbers, "!text" to leave matches out.
-  // Rows that a page keeps behind "Show more" are loaded for you while a filter is on.
+  // every table with a few rows gets, automatically on every page (user rule, 29 Nov 2026):
+  //  * click a column heading to sort it high-to-low, click again low-to-high, a third time to clear
+  //  * a filter box under each heading: text to match, ">5" "<-2" ">=10" "5..20" for numbers, "!text" to leave matches out
+  // Rows a page keeps behind "Show more" are loaded for you while a filter or sort is on.
   { const st = document.createElement("style");
-    st.textContent = ".cfrow th{padding:4px 6px!important;background:var(--card);border-top:0;font-weight:400}.cfrow input{width:100%;min-width:54px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;padding:0 7px;text-align:left}.cfrow input:focus{outline:2px solid var(--mint-d);outline-offset:-1px}.cfrow input.on{border-color:var(--mint-d);background:var(--soft)}";
+    st.textContent = ".cfrow th{padding:4px 6px!important;background:var(--card);border-top:0;font-weight:400;cursor:default}.cfrow input{width:100%;min-width:54px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;padding:0 7px;text-align:left}.cfrow input:focus{outline:2px solid var(--mint-d);outline-offset:-1px}.cfrow input.on{border-color:var(--mint-d);background:var(--soft)}"
+      + "th.cs{cursor:pointer;user-select:none}th.cs:hover{color:var(--ink)}th.cs[data-sd=desc]::after{content:' \\25BC';font-size:10px;color:var(--mint-d)}th.cs[data-sd=asc]::after{content:' \\25B2';font-size:10px;color:var(--mint-d)}th.cs:not([data-sd])::after{content:' \\21C5';font-size:10px;opacity:.35}";
     document.head.appendChild(st);
     const NUM = s => { s = String(s).replace(/[−–]/g, "-").replace(/,/g, ""); const m = s.match(/-?\d+(\.\d+)?/); if (!m) return null; let v = +m[0]; if (/L\s*Cr/i.test(s)) v *= 1e5; return v; };
+    const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    const DATE = s => { const m = String(s).trim().match(/^(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?(?:\s+(\d{2,4}))?/); if (!m || !(m[2].toLowerCase() in MON)) return null;
+      const now = new Date(); let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : now.getFullYear(); let d = new Date(y, MON[m[2].toLowerCase()], +m[1]);
+      if (!m[3] && d > new Date(now.getTime() + 864e5)) d = new Date(y - 1, MON[m[2].toLowerCase()], +m[1]); return d.getTime(); };
+    const cellText = (c, forSort) => { if (!c) return ""; const nm = c.querySelector(".co .t b"); if (nm) { const sm = c.querySelector(".co .t small"); return forSort ? nm.textContent : nm.textContent + " " + (sm ? sm.textContent : ""); } if (!c.querySelector("svg")) return c.textContent; const k = c.cloneNode(true); k.querySelectorAll("svg").forEach(x => x.remove()); return k.textContent; };
     const test = (q, txt) => {
       q = q.trim().toLowerCase(); if (!q) return true;
       let m = q.match(/^(>=|<=|>|<|=)\s*(-?[\d.,]+)/);
@@ -425,45 +432,70 @@
       return txt.toLowerCase().includes(q);
     };
     const STATE = {};
-    function colFilter(t, key) {
+    function colTools(t, key) {
       const head = t.tHead; if (!head || !head.rows.length) return;
       const hr = head.rows[0], n = hr.cells.length;
       if ([...hr.cells].some(c => c.colSpan > 1) || head.rows.length > 1 && !head.querySelector(".cfrow")) return;
-      const F = STATE[key] = STATE[key] || {}; let expand = 0, busy = false, tmr = null;
+      const S = STATE[key] = STATE[key] || { f: {}, sort: null };
+      let expand = 0, tmr = null, obs = null;
       const build = () => {
+        [...hr.cells].forEach((th, i) => {            // sort by clicking a heading (not where the page already sorts it itself)
+          if (th.dataset.cs) { th.dataset.sd = S.sort && S.sort.i === i ? S.sort.d : ""; if (!th.dataset.sd) delete th.dataset.sd; return; }
+          if (th.onclick || getComputedStyle(th).cursor === "pointer" || th.querySelector("button,a,select,input")) { th.dataset.cs = "x"; return; }
+          th.dataset.cs = "1"; th.classList.add("cs"); th.title = (th.title ? th.title + " · " : "") + "Click to sort high to low, again for low to high, a third time to clear";
+          th.addEventListener("click", e => { if (e.target.closest(".rz")) return;
+            S.sort = !S.sort || S.sort.i !== i ? { i, d: "desc" } : S.sort.d === "desc" ? { i, d: "asc" } : null;
+            expand = 0; [...hr.cells].forEach((x, j) => { if (x.dataset.cs === "1") { if (S.sort && S.sort.i === j) x.dataset.sd = S.sort.d; else delete x.dataset.sd; } }); apply(); });
+          if (S.sort && S.sort.i === i) th.dataset.sd = S.sort.d;
+        });
         if (head.querySelector(".cfrow")) return;
         const tr = document.createElement("tr"); tr.className = "cfrow";
         for (let i = 0; i < n; i++) {
           const th = document.createElement("th"), inp = document.createElement("input");
-          inp.type = "text"; inp.placeholder = "Filter"; inp.value = F[i] || ""; inp.setAttribute("aria-label", "Filter this column");
+          inp.type = "text"; inp.placeholder = "Filter"; inp.value = S.f[i] || ""; inp.setAttribute("aria-label", "Filter this column");
           inp.title = "Type text to match, or numbers like >5, <-2, 5..20. Start with ! to leave matches out.";
           inp.classList.toggle("on", !!inp.value);
-          inp.oninput = () => { F[i] = inp.value; inp.classList.toggle("on", !!inp.value); expand = 0; apply(); };
+          inp.oninput = () => { S.f[i] = inp.value; inp.classList.toggle("on", !!inp.value); expand = 0; apply(); };
           inp.onclick = e => e.stopPropagation(); inp.onkeydown = e => e.stopPropagation();
           th.appendChild(inp); tr.appendChild(th);
         }
         head.appendChild(tr);
       };
       const apply = () => {
-        busy = true;
-        const act = Object.keys(F).filter(i => (F[i] || "").trim());
-        let prev = null;
-        for (const tb of t.tBodies) for (const r of tb.rows) {
-          if (r.cells.length < n) { if (prev !== null) r.style.display = prev ? "" : "none"; continue; }   // detail / empty-state rows follow their parent
-          const ok = act.every(i => test(F[i], r.cells[i] ? r.cells[i].textContent : ""));
-          r.style.display = ok ? "" : "none"; prev = ok;
+        const act = Object.keys(S.f).filter(i => (S.f[i] || "").trim());
+        const tb = t.tBodies[0]; if (!tb) return;
+        // group each data row with the detail rows that follow it
+        const groups = []; for (const r of tb.rows) { if (r.cells.length >= n || !groups.length) groups.push([r]); else groups[groups.length - 1].push(r); }
+        let any = false;
+        for (const g of groups) {
+          const r = g[0], isData = r.cells.length >= n;
+          const ok = !isData || act.every(i => test(S.f[i], cellText(r.cells[i])));
+          g.forEach(x => x.style.display = ok ? "" : "none");
         }
-        if (act.length) { const m = (t.closest(".panel,section,main") || document).querySelector("button.more"); if (m && !m.hidden && m.offsetParent !== null && expand++ < 80) setTimeout(() => m.click(), 0); }
-        busy = false;
+        if (S.sort) {
+          const i = S.sort.i, dir = S.sort.d === "asc" ? 1 : -1;
+          const data = groups.filter(g => g[0].cells.length >= n).map((g, k) => ({ g, k, tx: cellText(g[0].cells[i], true).trim() }));
+          const dates = data.filter(x => DATE(x.tx) != null).length, nums = data.filter(x => NUM(x.tx) != null).length, filled = data.filter(x => x.tx).length || 1;
+          const kind = dates / filled > .6 ? "d" : nums / filled > .5 ? "n" : "t";
+          data.forEach(x => x.v = kind === "d" ? DATE(x.tx) : kind === "n" ? NUM(x.tx) : x.tx.toLowerCase());
+          data.sort((a, b) => { const am = a.v == null || a.v === "", bm = b.v == null || b.v === ""; if (am || bm) return am && bm ? a.k - b.k : am ? 1 : -1;
+            const c = kind === "t" ? a.v.localeCompare(b.v) * -dir : (a.v - b.v) * dir; return c || a.k - b.k; });
+          // numbers and dates: first click = biggest / newest first. Text: first click = A to Z.
+          const order = data.map(x => x.g), cur = groups.filter(g => g[0].cells.length >= n);
+          if (order.some((g, k) => g !== cur[k])) { const tail = groups.filter(g => g[0].cells.length < n); [...order, ...tail].forEach(g => g.forEach(r => tb.appendChild(r))); }
+        }
+        if (act.length || S.sort) { const m = (t.closest(".panel,section,main") || document).querySelector("button.more"); if (m && !m.hidden && m.offsetParent !== null && expand++ < 80) setTimeout(() => m.click(), 0); }
+        if (obs) obs.takeRecords();
       };
       build(); apply();
-      new MutationObserver(() => { if (busy) return; clearTimeout(tmr); tmr = setTimeout(() => { build(); apply(); }, 60); }).observe(t, { childList: true, subtree: true });
+      obs = new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(() => { build(); apply(); }, 60); });
+      obs.observe(t, { childList: true, subtree: true });
     }
     let ft = null;
     const fsweep = () => document.querySelectorAll("table").forEach((t, i) => {
       if (t.dataset.cf || t.classList.contains("ino") || !t.tHead || !t.tHead.rows[0] || t.tHead.rows[0].cells.length < 3) return;
       if ([...t.tBodies].reduce((s, b) => s + b.rows.length, 0) < 5) return;
-      t.dataset.cf = "1"; colFilter(t, location.pathname.replace(/\/$/, "").split("/").pop() + ":" + (t.id || i));
+      t.dataset.cf = "1"; colTools(t, location.pathname.replace(/\/$/, "").split("/").pop() + ":" + (t.id || i));
     });
     new MutationObserver(() => { clearTimeout(ft); ft = setTimeout(fsweep, 300); }).observe(document.documentElement, { childList: true, subtree: true });
   }
