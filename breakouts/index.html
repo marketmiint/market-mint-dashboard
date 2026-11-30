@@ -66,9 +66,6 @@ main .tabs,.wrap>.tabs,#app .tabs{display:flex;gap:4px 22px;flex-wrap:wrap;margi
 .tab.on{color:var(--ink);border-bottom-color:var(--acc)}
 .fbtn{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 14px;font:inherit;font-weight:600;cursor:pointer;font-size:13px}
 .fbtn:hover{border-color:var(--ink)}
-select.mm-on,input.mm-on{border-color:var(--acc)!important;background:var(--acc-soft)!important;box-shadow:0 0 0 1px var(--acc);font-weight:600}
-.fbtn.mm-on,.fbtn:has(b:not(:empty)){background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
-.fbtn.mm-on b,.fbtn:has(b:not(:empty)) b{background:#fff;color:var(--acc)}
 .fbtn b{background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;margin-left:6px}
 .drawer{display:none}.drawer.open{display:block}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -487,7 +484,6 @@ function card(r) {
   return `<article class="card">
     <div class="ctop"><span class="badge s-${r.stage}">${st} · B${r.bnum}</span><button class="tv" type="button" data-chart="${esc(r.sym)}" data-scr="${esc(r.screen)}">Full chart ⤢</button></div>
     <div class="cname"><button class="star ${on ? "on" : ""}" data-star="${esc(r.sym)}" aria-label="${on ? "Remove from" : "Add to"} watchlist">${on ? "★" : "☆"}</button>
-      ${window.MM && MM.logo ? MM.logo(r.sym, r.name, 1, "sm") : ""}
       <div class="nm"><a href="#" data-open="${esc(r.sym)}" style="text-decoration:none">${esc(r.name)}</a><span class="sub">${esc(r.sym)}${r.ex === "BSE" ? " · BSE" : ""} · ${esc(r.ind)}${r.idx ? " · " + esc(r.idx) : ""}</span></div>
       <div class="px"><b class="n">${inr(r.close)}</b><span class="${cls(r.chg)}">${pct(r.chg, 2)}</span></div></div>
     <div class="chart">${chartOf(r.sym) ? svgChart(r) : lazy(r)}</div>
