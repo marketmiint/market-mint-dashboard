@@ -1376,7 +1376,8 @@ body.popped #po{display:none}
   }
   const WK = "mmwl", MAIN = "bo_watch";
   let W = null; try { W = JSON.parse(localStorage.getItem(WK) || "null"); } catch (e) {}
-  if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "", lists: [] };
+  if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "chg", lists: [] };      // new visitors: best % change first in every list
+  if (W.sort === "px") W.sort = "chg"; else if (W.sort === "pxup") W.sort = "chgup";
   if (!W.lists.find(l => l.id === "main")) W.lists.unshift({ id: "main", name: "My watchlist" });
   const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
   const wlCur = () => W.lists.find(l => l.id === W.cur) || RLB[W.cur] || W.lists[0];
