@@ -218,6 +218,7 @@
     ["market/", "Market", "Market", I.mkt, "Is it a good time to buy? Safety light, breadth, indices, index valuation, your own index"],
     ["strength/", "Sector strength", "Strength", I.str, "Which industries and indices lead the market"],
     ["screener/?v=inst", "FII + DII buying", "FII + DII", I.scr, "Stocks institutions keep adding"],
+    ["ipo/", "IPO", "IPO", I.order, "Open, upcoming and listed IPOs, GMP, subscription"],
     ["about/", "About", "About", I.about, "Who we are, where the numbers come from"],
   ];
   // Earnings has 4 views; the full table (screener/) and heatmap (heatmap/) are their own pages but sit under Earnings
@@ -239,7 +240,7 @@
     h.innerHTML = `<div class="in"><div class="row1">
         <a class="brand" href="${ROOT}"><img src="${ROOT}logo.png" alt=""><span>MARKET MINT</span></a>
         <div class="tools"><button type="button" class="tbtn" aria-haspopup="true" aria-expanded="false">${svg(I.more ? '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' : "", 18)}<span>Products</span><i>▾</i></button>
-          <div class="tmenu" hidden>${[["Pages",[0,1,2,5,6]],["Tools",[3,4,7]]].map(g => `<div class="tcol"><div class="tgh">${g[0]}</div>${g[1].map(i => TABS[i]).filter(Boolean).map(t => `<a href="${ROOT}${t[0]}" class="${t[0] === here ? "on" : ""}"><span class="ti">${svg(t[3], 18)}</span><span class="tt">${t[1]}</span></a>`).join("")}</div>`).join("")}</div></div>
+          <div class="tmenu" hidden>${[["Pages",[0,1,2,5,6,7]],["Tools",[3,4,8]]].map(g => `<div class="tcol"><div class="tgh">${g[0]}</div>${g[1].map(i => TABS[i]).filter(Boolean).map(t => `<a href="${ROOT}${t[0]}" class="${t[0] === here ? "on" : ""}"><span class="ti">${svg(t[3], 18)}</span><span class="tt">${t[1]}</span></a>`).join("")}</div>`).join("")}</div></div>
         <nav class="tabs" aria-label="Sections">${TABS.map(t => `<a href="${ROOT}${t[0]}" class="${t[0] === here ? "on" : ""}">${svg(t[3])}${t[1]}</a>`).join("")}</nav>
         <label class="hs">${svg(I.srch, 16)}<input type="search" placeholder="Search any NSE stock" autocomplete="off" aria-label="Search stocks"></label>
         <span class="mmlive" hidden></span>

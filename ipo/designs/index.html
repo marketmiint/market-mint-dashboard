@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>IPO section: 5 design ideas | Market Mint</title>
+<link rel="icon" href="../../logo.png"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/nav.css"><link rel="stylesheet" href="../../assets/mm.css">
+<style>
+.opt{margin:26px 0 8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.opt .n{width:34px;height:34px;border-radius:10px;background:var(--mint-d);color:#fff;font-weight:800;display:grid;place-items:center}
+.opt h2{margin:0;font-size:19px}.opt p{margin:0;color:var(--muted);font-size:13.5px;flex-basis:100%}
+.pros{font-size:13px;color:var(--muted);margin:0 0 10px}.pros b{color:var(--ink)}
+.frame{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);overflow:hidden}
+.pill{display:inline-flex;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.o{background:#e3f6ea;color:#0f7a45}.u{background:#e6f0fd;color:#1f5fbf}.c{background:#fdf3e1;color:#9a6408}.l{background:#eef0f3;color:#5b6470}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.card h4{margin:0;font-size:14.5px}.card small{color:var(--muted);font-size:12px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:12.5px;margin-top:8px}.kv span{display:block;color:var(--muted);font-size:10.5px;font-weight:600;text-transform:uppercase}
+/* A */
+.gA{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.sumA{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.sumA div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--muted)}.sumA b{display:block;font-size:18px;color:var(--ink)}
+/* B */
+.kan{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:10px;overflow-x:auto}
+.kan .col{background:var(--soft);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.kan .col>b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:2px 4px;display:flex;justify-content:space-between}
+/* C */
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.gb{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tags span{font-size:12.5px;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600}.tags .on{background:var(--mint-d);color:#fff;border-color:var(--mint-d)}
+/* D */
+.gantt{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+.gr{display:grid;grid-template-columns:170px repeat(14,minmax(44px,1fr));align-items:center;border-bottom:1px solid var(--line);font-size:12px;min-width:800px}
+.gr:last-child{border-bottom:0}.gr>div{padding:7px 4px;text-align:center}.gr>div:first-child{text-align:left;padding-left:12px;font-weight:600;font-size:13px}
+.gh>div{background:var(--soft);color:var(--muted);font-weight:600}.today{background:var(--acc-soft)}
+.bar2{height:20px;border-radius:6px;grid-row:1;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#fff;margin:0 1px}
+.bo{background:#0f8f55}.bu{background:#1f6fd1}.bl{background:#8a94a3}
+/* E */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.big{background:linear-gradient(135deg,#0c2820,#14503a);color:#fff;border-radius:16px;padding:18px}
+.big h3{margin:6px 0 2px;font-size:22px}.big .gm{font-size:40px;font-weight:800;color:#5ef2b8;line-height:1}
+.big .kv span{color:#9fd8c0}
+.meter{height:10px;border-radius:6px;background:rgba(255,255,255,.18);margin:8px 0 2px;overflow:hidden}.meter i{display:block;height:100%;background:#5ef2b8}
+.mini{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px}.mini:last-child{border:0}.mini small{display:block;color:var(--muted)}
+.lg{display:flex;gap:8px;overflow-x:auto;margin-top:12px}.lg .card{min-width:170px}
+</style></head>
+<body data-root="../../">
+<script src="../../assets/mm.js"></script>
+<main class="wrap">
+<h1 class="pt">IPO section: 5 design ideas</h1>
+<p class="lead">All five show the same made-up sample data. Pick one (or mix: "A's cards + C's table") and we build that.</p>
+<div id="root"></div>
+</main>
+<script>
+const rs=v=>v==null?"–":"₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:2}),cr=v=>"₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:0})+" Cr",
+ pc=v=>v==null?"–":(v>0?"+":"")+v.toFixed(1)+"%",cls=v=>v>0?"up":v<0?"down":"",xx=v=>v==null?"–":v.toFixed(1)+"x",
+ day=i=>new Date(i+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const ST={open:["o","Open"],upcoming:["u","Upcoming"],closed:["c","Awaiting listing"],listed:["l","Listed"]};
+const pill=r=>`<span class="pill ${ST[r.status][0]}">${ST[r.status][1]}</span>`;
+const band=r=>`${rs(r.price_low)} – ${rs(r.price_high)}`;
+const gm=r=>r.gmp!=null?`<span class="${cls(r.gmp)}">${rs(r.gmp)} (${pc(r.gmp_pct)})</span>`:"–";
+const sect=(n,t,d,pr,body)=>`<div class="opt"><span class="n">${n}</span><h2>${t}</h2><p>${d}</p></div><div class="pros">${pr}</div><div class="frame">${body}</div>`;
+fetch("../../data/ipo.json").then(r=>r.json()).then(D=>{
+ const I=D.ipos, by=s=>I.filter(r=>r.status===s), live=I.filter(r=>r.status!=="listed");
+ const card=r=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:6px"><h4>${r.name}</h4>${pill(r)}</div><small>${r.board} · ${r.sector}</small>
+  <div class="kv"><div><span>Dates</span><b>${day(r.open)} – ${day(r.close)}</b></div><div><span>Price band</span><b>${band(r)}</b></div><div><span>GMP</span><b>${gm(r)}</b></div><div><span>Subscribed</span><b>${r.sub?xx(r.sub.total):"–"}</b></div></div></div>`;
+ let h="";
+ // A
+ h+=sect("A","Card board","Big friendly cards grouped by status, summary tiles on top. What you saw first.","<b>Good:</b> easy on phones, easy to read, feels like the rest of the site. <b>Weak:</b> hard to compare many IPOs at once.",
+  `<div class="sumA"><div>Open now<b>${by("open").length}</b></div><div>Upcoming<b>${by("upcoming").length}</b></div><div>Awaiting listing<b>${by("closed").length}</b></div><div>Avg listing gain<b class="up">+11.5%</b></div></div><div class="gA">${live.slice(0,6).map(card).join("")}</div>`);
+ // B
+ const col=(t,a)=>`<div class="col"><b>${t}<span>${a.length}</span></b>${a.slice(0,3).map(r=>`<div class="card"><h4>${r.name}</h4><small>${day(r.open)} – ${day(r.close)} · ${band(r)}</small><div style="margin-top:6px;font-size:12.5px">GMP ${gm(r)}</div></div>`).join("")||"<small style='padding:6px'>None</small>"}</div>`;
+ h+=sect("B","Pipeline columns","Four columns that follow an IPO's life: Upcoming → Open → Awaiting listing → Listed.","<b>Good:</b> you see the whole journey at a glance, nice for daily followers. <b>Weak:</b> less room for details; many columns on a phone means swiping.",
+  `<div class="kan">${col("Upcoming",by("upcoming"))}${col("Open now",by("open"))}${col("Awaiting listing",by("closed"))}${col("Listed",by("listed").sort((a,b)=>b.list.localeCompare(a.list)))}</div>`);
+ // C
+ const th=["IPO","Type","Dates","Price band","Lot","Issue size","GMP","Subscribed","Status"];
+ h+=sect("C","Dense screener table","One sortable table, GMP as a coloured bar, filter chips on top. Like a stock screener.","<b>Good:</b> best for serious users, compare 30 IPOs fast, sort by GMP or subscription. <b>Weak:</b> busy on phones, less friendly for beginners.",
+  `<div class="tags"><span class="on">All</span><span>Mainboard</span><span>SME</span><span>Open</span><span>GMP above 10%</span><span>Subscribed 10x+</span></div><div class="tw"><table><thead><tr>${th.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody>${I.slice(0,9).map(r=>`<tr><td><b>${r.name}</b></td><td>${r.board}</td><td>${day(r.open)} – ${day(r.close)}</td><td>${band(r)}</td><td>${r.lot}</td><td>${cr(r.issue_cr)}</td>
+  <td>${r.gmp!=null?`<i class="gb" style="width:${Math.max(4,Math.abs(r.gmp_pct)*1.6)}px;background:${r.gmp>=0?"var(--up)":"var(--down)"}"></i><span class="${cls(r.gmp)}">${pc(r.gmp_pct)}</span>`:"–"}</td><td>${r.sub?xx(r.sub.total):"–"}</td><td>${pill(r)}</td></tr>`).join("")}</tbody></table></div>`);
+ // D
+ const t0=new Date("2026-11-25T12:00:00"),days=[...Array(14)].map((_,i)=>new Date(t0.getTime()+i*864e5));
+ const ix=iso=>Math.round((new Date(iso+"T12:00:00")-t0)/864e5);
+ const grow=r=>{const s=Math.max(0,ix(r.open)),e=Math.min(13,ix(r.list)),b=Math.max(0,ix(r.open)),c=Math.min(13,ix(r.close));
+  return `<div class="gr" style="position:relative"><div>${r.name.replace(" Ltd","")}</div>${days.map((_,i)=>`<div class="${i===4?"today":""}"></div>`).join("")}
+  <div style="position:absolute;left:calc(170px + (100% - 170px)*${b}/14);width:calc((100% - 170px)*${Math.max(1,c-b+1)}/14);top:6px" class="bar2 ${r.status==="listed"?"bl":r.status==="upcoming"?"bu":"bo"}">${r.status==="upcoming"?"Opens":"Bidding"}</div></div>`};
+ h+=sect("D","Calendar timeline","A two-week strip showing every IPO as a bar from open to close, with today highlighted.","<b>Good:</b> answers 'what is open this week?' instantly, great for planning. <b>Weak:</b> shows dates only; needs a table or cards below for numbers.",
+  `<div class="gantt"><div class="gr gh"><div>IPO</div>${days.map((d,i)=>`<div class="${i===4?"today":""}">${d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div>`).join("")}</div>${I.filter(r=>ix(r.close)>=0&&ix(r.open)<=13).slice(0,8).map(grow).join("")}</div>`);
+ // E
+ const f=by("open").sort((a,b)=>(b.sub?.total||0)-(a.sub?.total||0))[0];
+ const lm={};I.forEach(r=>r.managers.forEach(n=>(lm[n]=lm[n]||[]).push(r)));
+ const lmc=Object.entries(lm).map(([n,a])=>{const L=a.filter(r=>r.status==="listed");return {n,c:a.length,g:L.length?L.reduce((x,r)=>x+r.gain_list,0)/L.length:null}}).sort((a,b)=>b.c-a.c).slice(0,5);
+ h+=sect("E","Hero + leaderboards","One big featured IPO (most subscribed open one), a side list of the rest, and a lead manager strip underneath.","<b>Good:</b> most striking, tells a story, good for sharing screenshots on Telegram. <b>Weak:</b> only one IPO gets the spotlight; needs a full list somewhere else.",
+  `<div class="hero"><div class="big">${pill(f)}<h3>${f.name}</h3><small style="color:#9fd8c0">${f.board} · ${f.sector} · ${f.managers.join(", ")}</small>
+   <div style="display:flex;gap:26px;margin:14px 0 6px;align-items:flex-end"><div><div class="gm">${pc(f.gmp_pct)}</div><small style="color:#9fd8c0">GMP ${rs(f.gmp)}</small></div><div><div class="gm" style="font-size:28px">${xx(f.sub.total)}</div><small style="color:#9fd8c0">subscribed</small></div></div>
+   <div class="meter"><i style="width:${Math.min(100,f.sub.total*10)}%"></i></div>
+   <div class="kv"><div><span>Price band</span><b>${band(f)}</b></div><div><span>Closes</span><b>${day(f.close)}</b></div><div><span>Lot</span><b>${f.lot} shares</b></div><div><span>Issue size</span><b>${cr(f.issue_cr)}</b></div></div></div>
+   <div class="card" style="padding:0"><div style="padding:10px 12px;font-weight:700;border-bottom:1px solid var(--line)">Also this week</div>${live.filter(r=>r!==f).slice(0,5).map(r=>`<div class="mini"><div>${r.name}<small>${day(r.open)} – ${day(r.close)} · ${band(r)}</small></div><div style="text-align:right">${gm(r)}<small>${pill(r)}</small></div></div>`).join("")}</div></div>
+   <div class="lg">${lmc.map(m=>`<div class="card"><small>Lead manager</small><h4>${m.n}</h4><div class="kv"><div><span>IPOs</span><b>${m.c}</b></div><div><span>Avg listing</span><b class="${cls(m.g)}">${pc(m.g)}</b></div></div></div>`).join("")}</div>`);
+ document.getElementById("root").innerHTML=h;
+});
+</script></body></html>

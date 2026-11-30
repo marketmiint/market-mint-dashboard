@@ -125,3 +125,7 @@ footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 .mmh .tabs a svg{display:none}
 .mmh .hs{flex:0 1 240px;max-width:240px;margin-left:16px}
 }
+/* tablet: keep the header inside the screen (hide the live-price note, let search shrink) */
+@media (min-width:761px) and (max-width:1000px){.mmh .mmlive{display:none}.mmh .hs{min-width:0}.mmh .row1{gap:10px}}
+/* phone "More" sheet: icon boxes keep their size so all labels line up */
+.mmsheet a span{flex:0 0 38px}

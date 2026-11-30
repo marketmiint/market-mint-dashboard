@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>IPO: open, upcoming and listed issues, GMP, subscription | Market Mint</title><meta name="description" content="Every Indian IPO with dates, price band, GMP, subscription, financials and listing result, with each lead manager's track record inside the IPO details.">
+<link rel="icon" href="../logo.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/nav.css?v=af98fdfa"><link rel="stylesheet" href="../assets/mm.css?v=9887086e">
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sample{background:#fdf3e1;color:#7a5006;border:1px solid #f0d9a8;border-radius:12px;padding:10px 14px;font-size:13.5px;margin:12px 0}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sample{background:#2a2110;color:#e8b54a;border-color:#4a3a14}}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 14px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.sum span{display:block;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.sum b{font-size:21px;font-variant-numeric:tabular-nums}
+@media (max-width:720px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+.ctl select,.ctl input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.ctl input{flex:1 1 200px;min-width:0}.ctl select{max-width:100%;min-width:0}
+.tbl{overflow-x:auto}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover td{background:var(--soft)}
+.tbl td:first-child,.tbl th:first-child{position:sticky;left:0;background:var(--card);z-index:1;max-width:230px}
+.tbl tbody tr:hover td:first-child{background:var(--soft)}
+.nm{display:flex;flex-direction:column;min-width:0}.nm b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.nm small{margin:0}
+.pill.o{background:#e3f6ea;color:#0f7a45}.pill.u{background:#e6f0fd;color:#1f5fbf}.pill.c{background:#fdf3e1;color:#9a6408}.pill.l{background:#eef0f3;color:#5b6470}
+.pill.sme{background:#f1e8fb;color:#6a3fa0}.pill.mn{background:#eef0f3;color:#5b6470}
+.bar{display:inline-block;width:54px;height:6px;border-radius:3px;background:var(--soft);vertical-align:middle;margin-right:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint-d)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover{border-color:var(--mint-d)}
+.card h3{margin:0 0 2px;font-size:16px}.card .s{color:var(--muted);font-size:12.5px;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px}
+.kv span{display:block;color:var(--muted);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.kv b{font-variant-numeric:tabular-nums}
+.sec-h{font-size:15px;font-weight:700;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sec-h small{color:var(--muted);font-weight:500;font-size:12.5px}
+dialog{border:0;padding:0;border-radius:18px;max-width:min(760px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:rgba(5,15,11,.6)}
+.mb{padding:18px}.mb h3{margin:0 0 2px;font-size:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+@media (max-width:640px){.g2{grid-template-columns:1fr}}
+.mrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;gap:12px}
+.mrow span:first-child{color:var(--muted)}.mrow span:last-child{font-weight:600;text-align:right}
+.mh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mint-d);margin:16px 0 4px}
+.tl{display:flex;gap:0;margin:10px 0 2px;overflow-x:auto}
+.tl div{flex:1;min-width:84px;text-align:center;font-size:12px;color:var(--muted);position:relative;padding-top:16px}
+.tl div:before{content:"";position:absolute;top:4px;left:0;right:0;height:3px;background:var(--line)}
+.tl div:after{content:"";position:absolute;top:0;left:50%;margin-left:-5px;width:11px;height:11px;border-radius:50%;background:var(--line)}
+.tl div.done:before,.tl div.done:after{background:var(--mint-d)}
+.tl b{display:block;color:var(--ink);font-size:13px}
+ul.pl{margin:4px 0 0;padding-left:18px;font-size:14px}ul.pl li{margin:2px 0}
+.mact{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;text-align:center;text-decoration:none;font:inherit;font-weight:700;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--mint);color:#06281c;border-color:var(--mint)}
+.lmlink{color:var(--mint-d);text-decoration:underline;font-weight:700}.lmw{display:flex;gap:6px;flex-wrap:wrap}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(210px,1fr));gap:10px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+.pcol{background:var(--soft);border:2px solid transparent;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:7px}
+.pcol.on{border-color:var(--mint-d)}
+.pcol>button{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:3px 5px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.pcol>button b{background:var(--card);color:var(--ink);border-radius:999px;padding:1px 9px;font-size:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:9px 11px;cursor:pointer}
+.pc:hover{border-color:var(--mint-d)}.pc h4{margin:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc small{color:var(--muted);font-size:11.5px;display:block}.pc .r{display:flex;justify-content:space-between;margin-top:5px;font-size:12.5px;font-weight:600}
+.pcol .none{color:var(--muted);font-size:12.5px;padding:8px 5px}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.chips2 button{font:inherit;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.chips2 button.on{background:var(--mint-d);color:#fff;border-color:var(--mint-d)}
+.gb{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.disc{font-size:12.5px;color:var(--muted);margin:16px 0 0}
+</style></head>
+<body data-root="../">
+<script src="../assets/mm.js?v=d0a68778"></script>
+<main class="wrap">
+<div class="top"><div><h1 class="pt">IPO</h1><p class="lead" style="margin:0">Open, upcoming and listed issues, with subscription and Day-1 results · data as of <b id="asof">…</b></p></div>
+</div>
+<div class="sample" id="sample" hidden><b>Layout preview.</b> Every company, number and lead manager on this page is made-up sample data so you can judge the design. None of it is a real IPO.</div>
+<div class="sum" id="sum"></div>
+<div class="ctl" id="ctl">
+  <select id="board" aria-label="Board"><option value="">Mainboard + SME</option><option>Mainboard</option><option>SME</option></select>
+  <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
+  <input id="q" type="search" placeholder="Find an IPO">
+</div>
+<div id="pipe"></div>
+<div class="chips2" id="chips"><button data-f="gmp">GMP above 10%</button><button data-f="sub">Subscribed 10x+</button><button data-f="win">Listed in profit</button><button data-f="clr">Clear stage filter</button></div>
+<div id="out"></div>
+<p class="disc">Information only, not advice. Always read the RHP before applying. GMP is an unofficial grey-market number and can be wrong or vanish overnight.</p>
+<dialog id="dlg"><div class="mb" id="dlgB"></div></dialog>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pc = (v, d=1) => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(d) + "%";
+const cls = v => v == null ? "" : v > 0 ? "up" : v < 0 ? "down" : "";
+const rs = v => v == null ? "–" : "₹" + Number(v).toLocaleString("en-IN", {maximumFractionDigits: 2});
+const cr = v => v == null ? "–" : "₹" + Number(v).toLocaleString("en-IN", {maximumFractionDigits: 1}) + " Cr";
+const crI = r => (r.issue_est && r.issue_cr != null ? "~" : "") + cr(r.issue_cr);
+const xx = v => v == null ? "–" : v.toFixed(2) + "x";
+const day = iso => iso ? new Date(iso + "T12:00:00+05:30").toLocaleDateString("en-IN", {day: "numeric", month: "short"}) : "–";
+const dayY = iso => iso ? new Date(iso + "T12:00:00+05:30").toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"}) : "–";
+const avg = a => { a = a.filter(v => v != null && !isNaN(v)); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
+let D = null, from = null;
+const STAT = {open: ["o", "Open now"], upcoming: ["u", "Upcoming"], closed: ["c", "Closed, awaiting listing"], listed: ["l", "Listed"]};
+const stPill = r => `<span class="pill ${STAT[r.status][0]}">${STAT[r.status][1]}</span>`;
+const bdPill = r => `<span class="pill ${r.board === "SME" ? "sme" : "mn"}">${r.board}</span>`;
+const minInv = r => r.lot && r.price_high ? r.lot * r.price_high : null;
+const band = r => !r.price_high ? "–" : r.price_low === r.price_high || !r.price_low ? rs(r.price_high) : `${rs(r.price_low)} – ${rs(r.price_high)}`;
+const filt = rows => {
+  const b = $("#board").value, s = $("#sector").value, q = $("#q").value.trim().toLowerCase();
+  return rows.filter(r => (!b || r.board === b) && (!s || r.sector === s) && (!q || r.name.toLowerCase().includes(q)));
+};
+let stage = "", flt = {};
+const gmpBar = r => r.gmp != null ? `<i class="gb" style="width:${Math.max(4, Math.abs(r.gmp_pct) * 1.6)}px;background:${r.gmp >= 0 ? "var(--up)" : "var(--down)"}"></i><span class="${cls(r.gmp)}">${pc(r.gmp_pct)}</span>` : "–";
+function summary(rows) {
+  const L = D.ipos.filter(r => r.status === "listed"), G = L.filter(r => r.gain_list != null), A = avg(G.map(r => r.gain_list));
+  const items = [["Open now", D.ipos.filter(r => r.status === "open").length], ["Upcoming", D.ipos.filter(r => r.status === "upcoming").length],
+       ["Listed in profit", G.length ? Math.round(G.filter(r => r.gain_list > 0).length / G.length * 100) + "%" : "–"], ["Avg day-1 gain", `<span class="${cls(A)}">${pc(A)}</span>`]];
+  $("#sum").innerHTML = items.map(i => `<div><span>${i[0]}</span><b>${i[1]}</b></div>`).join("");
+}
+function pipeline(rows) {
+  const cols = [["upcoming", "Upcoming"], ["open", "Open now"], ["closed", "Awaiting listing"], ["listed", "Listed"]];
+  return cols.map(([k, t]) => {
+    let a = rows.filter(r => r.status === k);
+    a = k === "listed" ? a.sort((x, y) => y.list.localeCompare(x.list)) : k === "upcoming" ? a.sort((x, y) => x.open.localeCompare(y.open)) : a.sort((x, y) => x.close.localeCompare(y.close));
+    return `<div class="pcol ${stage === k ? "on" : ""}"><button data-stage="${k}">${t}<b>${a.length}</b></button>` +
+      (a.slice(0, 3).map(r => `<div class="pc" data-id="${r.id}"><h4>${esc(r.name)}</h4><small>${k === "listed" ? "Listed " + day(r.list) : day(r.open) + " – " + day(r.close)} · ${band(r)}</small>
+        <div class="r">${k === "listed" ? `<span>Day-1</span><span class="${cls(r.gain_list)}">${pc(r.gain_list)}</span>` : k === "upcoming" ? `<span>GMP</span><span>${r.gmp != null ? `<span class="${cls(r.gmp)}">${pc(r.gmp_pct)}</span>` : "–"}</span>` : `<span>${r.sub ? xx(r.sub.total) + " sub" : "GMP"}</span><span>${r.gmp != null ? `<span class="${cls(r.gmp)}">${pc(r.gmp_pct)}</span>` : "–"}</span>`}</div></div>`).join("") || `<div class="none">None right now</div>`) +
+      (a.length > 3 ? `<div class="none">+${a.length - 3} more in the table</div>` : "") + `</div>`;
+  }).join("");
+}
+function tAll(rows) {
+  const o = {upcoming: 0, open: 1, closed: 2, listed: 3};
+  rows = rows.slice().sort((a, b) => o[a.status] - o[b.status] || (a.status === "listed" ? b.list.localeCompare(a.list) : a.open.localeCompare(b.open)));
+  return `<div class="panel tbl"><h2>${stage ? STAT[stage][1] : "All IPOs"} <small>${rows.length} shown · tap a row for the full details · click a heading to sort</small></h2><table><thead><tr><th>IPO</th><th>Type</th><th>Dates</th><th>Price band</th><th>Lot</th><th>Min invest</th><th>Issue size</th><th>GMP</th><th>Subscribed</th><th>Day-1 close</th><th>Day-1 gain</th><th>Gain till now</th><th>Lead manager</th><th>Status</th></tr></thead><tbody>` +
+    rows.map(r => `<tr data-id="${r.id}"><td><div class="nm"><b>${esc(r.name)}</b><small>${esc(r.sector)}</small></div></td><td>${r.board}</td><td>${day(r.open)} – ${day(r.close)}</td><td>${band(r)}</td><td>${r.lot || "–"}</td><td>${rs(minInv(r))}</td><td>${crI(r)}</td>
+    <td>${gmpBar(r)}</td><td>${r.sub ? xx(r.sub.total) : "–"}</td><td>${r.list_price ? rs(r.list_price) : "–"}</td><td class="${cls(r.gain_list)}">${r.gain_list != null ? "<b>" + pc(r.gain_list) + "</b>" : "–"}</td><td class="${cls(r.gain_now)}">${pc(r.gain_now)}</td><td style="text-align:left">${r.managers && r.managers.length ? esc(r.managers.join(", ")) : "–"}</td><td>${stPill(r)}</td></tr>`).join("") +
+    (rows.length ? "" : `<tr><td colspan="14" class="empty">No IPO matches.</td></tr>`) + `</tbody></table></div>`;
+}
+function lmStats() {
+  const m = {};
+  D.ipos.forEach(r => r.managers.forEach(n => { (m[n] = m[n] || []).push(r); }));
+  return Object.entries(m).map(([n, a]) => {
+    const L = a.filter(r => r.status === "listed"), g = L.map(r => r.gain_list).filter(v => v != null);
+    return {n, all: a, L, cnt: a.length, listed: L.length, size: a.reduce((x, r) => x + (r.issue_cr || 0), 0), avgL: avg(g), win: g.length ? L.filter(r => r.gain_list > 0).length / g.length * 100 : null,
+      avgNow: avg(L.map(r => r.gain_now)), sub: avg(a.filter(r => r.sub).map(r => r.sub.total)), best: g.length ? L.filter(r => r.gain_list != null).reduce((x, r) => r.gain_list > x.gain_list ? r : x) : null, worst: g.length ? L.filter(r => r.gain_list != null).reduce((x, r) => r.gain_list < x.gain_list ? r : x) : null};
+  }).sort((a, b) => b.size - a.size);
+}
+function draw() {
+  const base = filt(D.ipos);
+  document.querySelectorAll("#chips button").forEach(b => { b.classList.toggle("on", !!flt[b.dataset.f]); if (b.dataset.f === "clr") b.hidden = !stage; });
+  const rows = base.filter(r => (!flt.gmp || (r.gmp_pct != null && r.gmp_pct >= 10)) && (!flt.sub || (r.sub && r.sub.total >= 10)) && (!flt.win || (r.status === "listed" && r.gain_list > 0)));
+  summary(rows);
+  $("#pipe").className = "pipe"; $("#pipe").innerHTML = pipeline(rows);
+  $("#out").innerHTML = tAll(stage ? rows.filter(r => r.status === stage) : rows);
+}
+function row(k, v) { return v == null || v === "–" ? "" : `<div class="mrow"><span>${k}</span><span>${v}</span></div>`; }
+function popup(r) {
+  const t = D.asof, st = r.status;
+  const steps = [["Opens", r.open], ["Closes", r.close], ["Allotment", r.allot], ["Refund", r.refund], ["Listing", r.list]].filter(x => x[1]);
+  const sub = r.sub ? `${row("Total", r.sub.total != null ? `<b>${xx(r.sub.total)}</b>` : null)}${row("Retail (RII)", r.sub.retail != null ? xx(r.sub.retail) : null)}${row("Non-institutional (NII)", r.sub.nii != null ? xx(r.sub.nii) : null)}${r.sub.qib != null ? row("Institutional (QIB)", xx(r.sub.qib)) : ""}` : `<div class="empty" style="padding:8px 0">Subscription starts when the issue opens.</div>`;
+  const gmpV = r.gmp != null ? `<span class="${cls(r.gmp)}">${rs(r.gmp)} (${pc(r.gmp_pct)})</span>` : null;
+  const res = r.reservation;
+  const lms = r.managers && r.managers.length ? r.managers.map(n => `<a href="#" class="lmlink" data-lm="${esc(n)}">${esc(n)}</a>`).join(", ") : "Being added";
+  $("#dlgB").innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3>${esc(r.name)}</h3>
+    <div style="color:var(--muted);font-size:13px">${bdPill(r)} ${esc(r.sector)}${r.face ? " · Face value ₹" + r.face : ""}</div></div>${stPill(r)}</div>
+    <div class="tl">${steps.map(s => `<div class="${s[1] <= t ? "done" : ""}"><b>${day(s[1])}</b>${s[0]}</div>`).join("")}</div>
+    <div class="g2"><div>
+      <div class="mh">Offer</div>
+      ${row("Price band", `<b>${band(r)}</b>`)}${row("Lot size", r.lot ? r.lot + " shares" : null)}${row("Minimum investment (retail)", rs(minInv(r)))}
+      ${row("Issue size", crI(r))}${row("Fresh issue", cr(r.fresh_cr))}${row("Offer for sale", cr(r.ofs_cr))}${row("Anchor money raised", r.anchor_cr ? cr(r.anchor_cr) : null)}
+      ${row("Quota (QIB / NII / Retail)", res ? `${res.qib}% / ${res.nii}% / ${res.retail}%` : null)}
+      <div class="mh">Valuation</div>${r.pe ? "" : '<div class="empty" style="padding:6px 0">Not available yet.</div>'}
+      ${row("Market cap at top of band", r.mcap_cr ? cr(r.mcap_cr) : null)}${row("P/E at top of band", r.pe ? r.pe + "x" : null)}${row("Industry P/E", r.ind_pe ? r.ind_pe + "x" : null)}${row("EPS", r.eps ? rs(r.eps) : null)}${row("ROE", r.roe ? r.roe + "%" : null)}${row("Debt / equity", r.debt_eq)}
+    </div><div>
+      <div class="mh">${st === "listed" ? "Listing result" : "GMP"}</div>
+      ${st === "listed" ? row("Issue price", rs(r.price_high)) + row("Day-1 close", rs(r.list_price)) + row("Day-1 gain", `<b class="${cls(r.gain_list)}">${pc(r.gain_list)}</b>`) + row("Price now", rs(r.price_now)) + row("Gain since issue", `<span class="${cls(r.gain_now)}">${pc(r.gain_now)}</span>`) + row("Last GMP before listing", rs(r.gmp_last)) : row("GMP today", gmpV) + row("Expected listing", gmpV ? rs(r.price_high + r.gmp) : null)}
+      <div class="mh">Subscription</div>${sub}
+      <div class="mh">Who is running it</div>
+      ${row("Lead manager(s) · tap for history", lms)}${row("Registrar", r.registrar ? esc(r.registrar) : null)}${row("Industry", esc(r.sector))}
+      ${r.fin ? `<div class="mh">Financials (₹ Cr)</div>
+      <table style="font-size:13px"><thead><tr><th></th>${r.fin.map(f => `<th>${f.fy}</th>`).join("")}</tr></thead><tbody><tr><td>Revenue</td>${r.fin.map(f => `<td>${f.rev}</td>`).join("")}</tr><tr><td>Net profit</td>${r.fin.map(f => `<td>${f.pat}</td>`).join("")}</tr></tbody></table>` : ""}
+    </div></div>
+    ${r.objects ? `<div class="g2"><div><div class="mh">What the money is for</div><ul class="pl">${r.objects.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>
+    <div><div class="mh">Strengths</div><ul class="pl">${(r.strengths || []).map(o => `<li>${esc(o)}</li>`).join("")}</ul><div class="mh">Risks</div><ul class="pl">${(r.risks || []).map(o => `<li>${esc(o)}</li>`).join("")}</ul></div></div>` : ""}
+    <div class="mact">${from ? `<button class="btn" data-back="1">← ${esc(from)}</button>` : `<a class="btn" target="_blank" rel="noopener" href="${r.rhp || "https://www.nseindia.com/market-data/issue-information?symbol=" + encodeURIComponent(r.symbol || "") + "&series=" + (r.board === "SME" ? "SM" : "EQ") + "&type=Past"}">${r.rhp ? "RHP / prospectus" : "NSE issue page"}</a>`}<button class="btn p" onclick="document.getElementById('dlg').close()">Close</button></div>`;
+  if (!$("#dlg").open) $("#dlg").showModal();
+}
+function lmPopup(n) {
+  const s = lmStats().find(x => x.n === n); if (!s) return;
+  from = n;
+  $("#dlgB").innerHTML = `<h3>${esc(n)}</h3><div style="color:var(--muted);font-size:13px;margin-bottom:10px">${s.cnt} IPOs · ${cr(s.size)} total</div>
+    <div class="sum" style="margin:0 0 6px"><div><span>Avg day-1 gain</span><b class="${cls(s.avgL)}">${pc(s.avgL)}</b></div><div><span>Listed in profit</span><b>${s.win == null ? "–" : Math.round(s.win) + "%"}</b></div><div><span>Avg gain till now</span><b class="${cls(s.avgNow)}">${pc(s.avgNow)}</b></div><div><span>Avg subscription</span><b>${xx(s.sub)}</b></div></div>
+    <div class="mh">Every IPO they handled</div><div class="tbl"><table><thead><tr><th>IPO</th><th>Status</th><th>Issue</th><th>Subscribed</th><th>Day-1 gain</th><th>Gain till now</th></tr></thead><tbody>` +
+    s.all.sort((a, b) => b.open.localeCompare(a.open)).map(r => `<tr data-id="${r.id}"><td><b>${esc(r.name)}</b></td><td>${stPill(r)}</td><td>${crI(r)}</td><td>${xx(r.sub && r.sub.total)}</td><td class="${cls(r.gain_list)}">${pc(r.gain_list)}</td><td class="${cls(r.gain_now)}">${pc(r.gain_now)}</td></tr>`).join("") +
+    `</tbody></table></div><div class="mact"><button class="btn p" onclick="document.getElementById('dlg').close()">Close</button></div>`;
+  if (!$("#dlg").open) $("#dlg").showModal();
+}
+document.addEventListener("click", e => {
+  if (e.target === $("#dlg")) { from = null; return $("#dlg").close(); }
+  if (e.target.closest("[data-back]")) { const n = from; return lmPopup(n); }
+  const sg = e.target.closest("[data-stage]"); if (sg) { stage = stage === sg.dataset.stage ? "" : sg.dataset.stage; return draw(); }
+  const ch = e.target.closest("#chips button"); if (ch) { if (ch.dataset.f === "clr") stage = ""; else flt[ch.dataset.f] = !flt[ch.dataset.f]; return draw(); }
+  const l = e.target.closest("[data-lm]"); if (l) { e.preventDefault(); return lmPopup(l.dataset.lm); }
+  const t = e.target.closest("[data-id]"); if (!t) return;
+  const r = D.ipos.find(x => x.id === t.dataset.id);
+  if (r) { if (!$("#dlg").open) from = null; popup(r); }
+});
+$("#dlg").addEventListener("close", () => { from = null; });
+["board", "sector"].forEach(i => $("#" + i).addEventListener("change", draw));
+$("#q").addEventListener("input", draw);
+fetch("../data/ipo.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.json()).then(j => {
+  D = j; $("#sample").hidden = !j.sample; if (!j.sample) { const lmN = j.ipos.filter(r => r.managers && r.managers.length).length, szN = j.ipos.filter(r => r.issue_cr != null).length; $("#sample").hidden = false; $("#sample").innerHTML = `<b>Data coverage:</b> lead managers for ${lmN} of ${j.ipos.length} IPOs and issue size for ${szN}. NSE publishes these mainly for mainboard IPOs from about 2022, so older and SME IPOs show a dash. "~" means estimated. GMP is not available yet.`; } $("#asof").textContent = dayY(j.asof); MM.updated && MM.updated(j.asof);
+  $("#sector").innerHTML += [...new Set(j.ipos.map(r => r.sector))].sort().map(s => `<option>${esc(s)}</option>`).join("");
+  const p = new URLSearchParams(location.search).get("v"); if (["open", "upcoming", "closed", "listed"].includes(p)) stage = p;
+  draw();
+});
+</script>
+</main></body></html>
