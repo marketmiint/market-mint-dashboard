@@ -1399,13 +1399,12 @@ body.popped #po{display:none}
   const retOf = s => P.wper === "1D" ? pxOf(s).c : (BY[s] || {})[WRK[P.wper]];
   // [key, menu text, short text on the toolbar]
   const WSORT = [["", "My order", "My order"], ["name", "Name A → Z", "Name A→Z"], ["namez", "Name Z → A", "Name Z→A"],
-    ["chg", "Return ↓ best first", "Return ↓"], ["chgup", "Return ↑ worst first", "Return ↑"],
-    ["px", "Price ↓ high to low", "Price ↓"], ["pxup", "Price ↑ low to high", "Price ↑"],
+    ["chg", "Price change ↓ best first", "Price ↓"], ["chgup", "Price change ↑ worst first", "Price ↑"],
     ["hi", "Closest to 52-week high", "Near 52W high"], ["cap", "Biggest company first", "Size ↓"]];
   const WFILT = [["d", "up", "Up today"], ["d", "dn", "Down today"], ["bo", 1, "On Breakout Desk"], ["hi", 1, "Within 5% of 52-week high"]];
   const wfCount = () => { const f = P.wf || {}; return (f.d ? 1 : 0) + (f.bo ? 1 : 0) + (f.hi ? 1 : 0) + (f.cap ? 1 : 0); };
   let WFN = [0, 0];
-  function wfDraw(n, all) { WFN = [n, all]; const sw = WSORT.find(x => x[0] === (W.sort || "")) || WSORT[0], so = sw[2], c = wfCount();
+  function wfDraw(n, all) { WFN = [n, all]; const sw = WSORT.find(x => x[0] === ({ px: "chg", pxup: "chgup" }[W.sort] || W.sort || "")) || WSORT[0], so = sw[2], c = wfCount();
     $("#wfl").innerHTML = `<button class="wso" data-wm="sort" title="Sorted: ${esc(sw[1])}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>${esc(so)}</button>`
       + `<span class="wper" title="Change shown on the right">${Object.keys(WPER).map(k => `<button data-per="${k}" class="${P.wper === k ? "on" : ""}">${WPER[k]}</button>`).join("")}</span>`
       + `<button class="wfb ${c ? "on" : ""}" data-wm="filt" title="Filter this list"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>${c ? `<b>${c}</b>` : ""}</button>`;
@@ -1417,7 +1416,7 @@ body.popped #po{display:none}
     m.innerHTML = `<div class="lab">Show only</div>` + WFILT.map(([k, v, t]) => `<button data-f="${k}" data-v="${v}" ${ck(f[k] == v)}>${t}</button>`).join("")
       + `<hr><div class="lab">Company size</div>` + [["", "All sizes"], ["large", "Large cap"], ["mid", "Mid cap"], ["small", "Small cap"]].map(([v, t]) => `<button data-cap="${v}" ${ck((f.cap || "") === v)}>${t}</button>`).join("")
       + `<div class="foot"><span>${WFN[0]} of ${WFN[1]} shown</span>${wfCount() ? `<button data-clr>Clear all</button>` : ""}</div>`; }
-  function wsMenu() { const m = $("#wmenu"), so = W.sort || ""; m.classList.remove("wfm"); m.dataset.k = "sort";
+  function wsMenu() { const m = $("#wmenu"), so = { px: "chg", pxup: "chgup" }[W.sort] || W.sort || ""; m.classList.remove("wfm"); m.dataset.k = "sort";
     m.innerHTML = `<div class="lab">Sort by</div>` + WSORT.map(([k, t]) => `<button data-s="${k}" class="${so === k ? "on" : ""}">${so === k ? "✓ " : ""}${k === "" && wlCur().ro ? "List order" : t}${/^chg/.test(k) ? ` (${WPER[P.wper]})` : ""}</button>`).join(""); }
   $("#wfl").addEventListener("click", e => { e.stopPropagation(); const pb = e.target.closest("[data-per]"), mb = e.target.closest("[data-wm]");
     if (pb) { P.wper = pb.dataset.per; save(); wlDraw(); return; }
@@ -1427,8 +1426,7 @@ body.popped #po{display:none}
     const by = (f, up) => s.sort((a, b) => { const x = f(a), y = f(b); return x == null ? 1 : y == null ? -1 : up ? x - y : y - x; });
     const so = W.sort || "";
     if (so === "name") s.sort(); else if (so === "namez") s.sort().reverse();
-    else if (so === "chg") by(retOf); else if (so === "chgup") by(retOf, true);
-    else if (so === "px") by(x => pxOf(x).p); else if (so === "pxup") by(x => pxOf(x).p, true);
+    else if (so === "chg" || so === "px") by(retOf); else if (so === "chgup" || so === "pxup") by(retOf, true);      // px / pxup = old saved names
     else if (so === "hi") by(x => (BY[x] || {}).fh); else if (so === "cap") by(x => (BY[x] || {}).m);
     return s; };
   function wlDraw() {
