@@ -350,9 +350,9 @@ body.popped #po{display:none}
 </head>
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
-<script src="../assets/mm.js?v=db6f249d"></script>
+<script src="../assets/mm.js?v=4cc14898"></script>
 <script src="../assets/mmsync.js?v=eac76f7a"></script>
-<script src="../assets/mmchart.js?v=d1b9c752"></script>
+<script src="../assets/mmchart.js?v=8e898464"></script>
 <script src="../assets/klc.js"></script>
 <main class="cp" id="cp">
   <div class="ctop">
@@ -763,8 +763,8 @@ body.popped #po{display:none}
     return out;
   }
   function liveMerge() {          // today's live price -> last daily candle
-    const L = MM._liveNow && MM._liveNow(); if (!L || !L.s || !L.s[SYM] || !D || !D.d.length) return false;
-    const t = Math.round(Date.parse(L.t.slice(0, 10) + "T00:00:00Z") / DAY), p = L.s[SYM][0], last = D.d[D.d.length - 1];
+    const L = MM._liveNow && MM._liveNow(), ix = MMChart.INDICES[SYM], lv = L && ((L.s && L.s[SYM]) || (ix && ix[1] && L.i && L.i[ix[1]])); if (!lv || !D || !D.d.length) return false;
+    const t = Math.round(Date.parse(L.t.slice(0, 10) + "T00:00:00Z") / DAY), p = lv[0], last = D.d[D.d.length - 1];
     if (t < last.t || !p) return false;
     if (t === last.t) { if (last.c === p) return false; last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
     else D.d.push({ t, o: last.c, h: Math.max(last.c, p), l: Math.min(last.c, p), c: p, v: 0, live: true });
@@ -1334,7 +1334,7 @@ body.popped #po{display:none}
     document.body.classList.toggle("full", on || wasFull); $("#fz").classList.toggle("on", on); $("#fz").title = on ? "Leave full screen (Esc)" : "Full screen";
     setTimeout(() => chart.resize(), 60); };
   document.addEventListener("fullscreenchange", fsChange); document.addEventListener("webkitfullscreenchange", fsChange);
-  MM.attachSearch($("#q"), r => { go(r.s); setTimeout(() => { $("#q").value = r.s; $("#q").blur(); }, 0); });
+  MM.attachSearch($("#q"), r => { go(r.s); setTimeout(() => { $("#q").value = r.s; $("#q").blur(); }, 0); }, MMChart.idxRows);
   // the box shows the stock on the chart; click = select it all, so typing replaces it; leaving it empty puts it back
   let qClick = false;
   $("#q").addEventListener("focus", () => { $("#q").select(); qClick = true; });
@@ -1918,7 +1918,7 @@ body.popped #po{display:none}
     if (SYM !== sym) return;
     if (document.activeElement !== $("#q")) $("#q").value = sym;
     ROW = idx && idx.list ? idx.list.find(r => r.s === sym) : null;
-    NAME = ROW ? ROW.n : sym;
+    NAME = ROW ? ROW.n : MMChart.INDICES[sym] ? MMChart.INDICES[sym][0] : sym;
     document.title = `${NAME} chart | Market Mint`;
     $("#nm").innerHTML = "";
     $("#q").title = `${NAME} · NSE${ROW && ROW.i ? " · " + ROW.i : ""}. Click to change stock.`;

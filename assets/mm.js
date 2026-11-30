@@ -163,7 +163,7 @@
   }
 
   // suggestion box under any <input>; Enter opens the top match. onPick(row) overrides opening the stock page.
-  function attachSearch(input, onPick) {
+  function attachSearch(input, onPick, extra) {
     const box = document.createElement("div");
     box.className = "sugg"; box.hidden = true;
     input.parentElement.style.position = input.parentElement.style.position || "relative";
@@ -181,7 +181,7 @@
     box.addEventListener("click", e => { const a = e.target.closest("a[data-i]"); if (a && onPick) { e.preventDefault(); pick(items[+a.dataset.i]); } });
     input.addEventListener("input", async () => {
       const d = await index().catch(() => null);
-      items = d ? match(d.list, input.value) : []; on = 0; draw();
+      items = d ? match(extra ? d.list.concat(typeof extra === "function" ? extra() : extra) : d.list, input.value) : []; on = 0; draw();
     });
     input.addEventListener("keydown", e => {
       if (e.key === "ArrowDown") { on = Math.min(on + 1, items.length - 1); draw(); e.preventDefault(); }

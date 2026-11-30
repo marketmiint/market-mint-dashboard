@@ -35,10 +35,51 @@
   const css = (k, f) => (getComputedStyle(document.documentElement).getPropertyValue(k) || "").trim() || f;
 
   // ---------- data
+  // Index charts (Nifty 50, Bank Nifty ...): history comes from data/idx/<ID>.json, same layout as a stock file
+  const INDICES = { NIFTY50: ["Nifty 50", "NIFTY 50"], NIFTY500: ["Nifty 500", "NIFTY 500"], BANKNIFTY: ["Bank Nifty", "NIFTY BANK"], SENSEX: ["Sensex", null],
+    NIFTYNEXT50: ["Nifty Next 50", "NIFTY NEXT 50"], NIFTY100: ["Nifty 100", "NIFTY 100"], NIFTY200: ["Nifty 200", "NIFTY 200"],
+    MIDCAP150: ["Nifty Midcap 150", "NIFTY MIDCAP 150"], SMALLCAP250: ["Nifty Smallcap 250", "NIFTY SMALLCAP 250"],
+    NIFTYIT: ["Nifty IT", "NIFTY IT"], NIFTYAUTO: ["Nifty Auto", "NIFTY AUTO"], NIFTYPHARMA: ["Nifty Pharma", "NIFTY PHARMA"], NIFTYFMCG: ["Nifty FMCG", "NIFTY FMCG"],
+    NIFTYMETAL: ["Nifty Metal", "NIFTY METAL"], NIFTYREALTY: ["Nifty Realty", "NIFTY REALTY"], NIFTYENERGY: ["Nifty Energy", "NIFTY ENERGY"],
+    NIFTYPSUBANK: ["Nifty PSU Bank", "NIFTY PSU BANK"], NIFTYFINSERV: ["Nifty Financial Services", "NIFTY FINANCIAL SERVICES"],
+    NIFTYINFRA: ["Nifty Infrastructure", "NIFTY INFRASTRUCTURE"], NIFTYPSE: ["Nifty PSE", "NIFTY PSE"],
+    NIFTYMNC: ["Nifty MNC", "NIFTY MNC"], INDIAVIX: ["India VIX", "INDIA VIX"] };
+  const idxRows = () => Object.keys(INDICES).map(k => ({ s: k, n: INDICES[k][0] + " (index)", i: "Index", idx: 1 }));
+  // Bad prices in the raw history: (1) a bar that jumps and snaps back within 4 days is a bad print: dropped;
+  // (2) a lasting jump near a split / bonus / consolidation ratio is an adjustment that never happened: older bars are rescaled
+  // so the chart is continuous (volume untouched). NSE price bands are <= 20% so only a 30%+ day is ever touched.
+  const SPL_W = [0.5, 1 / 3, 0.25, 0.2, 0.1, 0.05, 0.02, 0.01, 2, 3, 4, 5, 10, 20, 50, 100], SPL_T = [2 / 3, 0.4, 1.5, 2.5, 0.6, 1 / 6, 1 / 8, 1 / 15, 1 / 25, 1 / 30, 1 / 40];
+  const splSnap = r => { const near = a => a.reduce((b, f) => Math.abs(Math.log(r / f)) < Math.abs(Math.log(r / b)) ? f : b, a[0]);
+    let b = near(SPL_W); if (Math.abs(Math.log(r / b)) < 0.2) return b; b = near(SPL_T); return Math.abs(Math.log(r / b)) < 0.04 ? b : null; };
+  function cleanRows(a) {
+    const n = a.length; if (n < 3) return a;
+    const keep = new Array(n).fill(true);
+    for (let i = 1; i < n; i++) {
+      let p = i - 1; while (p >= 0 && !keep[p]) p--; if (p < 0 || !a[p].c) continue;
+      const r = a[i].c / a[p].c;
+      if (r < 0.7 || r > 1.43) { let hit = -1;
+        for (let j = i + 1; j < Math.min(n, i + 6); j++) { const q = a[j].c / a[p].c; if (q >= 0.8 && q <= 1.25) { hit = j; break; } }
+        if (hit > 0 && hit - i <= 4) { for (let k = i; k < hit; k++) keep[k] = false; i = hit; } }
+    }
+    const out = a.filter((_, k) => keep[k]).map(x => Object.assign({}, x));
+    for (let i = out.length - 1; i > 0; i--) {
+      const r = out[i].c / out[i - 1].c;
+      if (r < 0.7 || r > 1.43) { const f = splSnap(r);
+        if (f && out[i - 1].c >= 1 && out[i].c >= 1) for (let k = 0; k < i; k++) { const x = out[k]; x.o *= f; x.h *= f; x.l *= f; x.c *= f; } }
+    }
+    for (const x of out) for (const k of ["o", "h", "l", "c"]) x[k] = +x[k].toFixed(x[k] < 100 ? 3 : 2);
+    return out;
+  }
   const cache = {};
   async function load(sym, any) {                         // any = the full chart page: show even a few days of history (new listings)
     const ck = sym + (any ? "|a" : "");
     if (cache[ck]) return cache[ck];
+    if (INDICES[sym]) {                                   // an index: its own history file, no company events
+      const j = await getJ(DATA() + "idx/" + sym + ".json");
+      if (!j || !j.d || !j.d.t.length) return null;
+      const d = (j.d.t.map((t, i) => ({ t, o: j.d.o[i], h: j.d.h[i], l: j.d.l[i], c: j.d.c[i], v: j.d.v[i] || 0 })).filter(x => x.c != null));
+      return (cache[ck] = { d, w: [], ev: null });
+    }
     const [h, r, ev] = await Promise.all([getJ(DATA() + "charts/c/" + encodeURIComponent(sym) + ".json"),
       getJ(DATA() + "breakouts/all/r_" + encodeURIComponent(sym[0]) + ".json"), getJ(DATA() + "events/" + encodeURIComponent(sym) + ".json")]);
     const rows = o => o ? o.t.map((t, i) => ({ t, o: o.o[i], h: o.h[i], l: o.l[i], c: o.c[i], v: o.v[i] || 0 })).filter(x => x.c != null) : [];
@@ -49,7 +90,8 @@
     d = d.concat(rec.filter(x => x.t > lastT));
     if (!d.length && !w.length || !h && d.length < 60 && !any) return null;     // too little history: pages keep their simple chart
     for (const x of d) { if (x.o == null) x.o = x.c; if (x.h == null) x.h = Math.max(x.o, x.c); if (x.l == null) x.l = Math.min(x.o, x.c); }
-    return (cache[ck] = { d, w, ev });
+    const wl = d.length ? d[0].t : Infinity, all = cleanRows(w.concat(d));           // weekly rows (if any) come first, then daily
+    return (cache[ck] = { d: all.filter(x => x.t >= wl), w: all.filter(x => x.t < wl), ev });
   }
   const wkKey = t => Math.floor((t + 3) / 7);              // Monday-start weeks (day 0 = Thursday 1 Jan 1970)
   function weekly(D) {
@@ -69,8 +111,9 @@
   // today's live price (mm.js live prices): extend or update the last daily candle
   function liveBar(D, sym) {
     const L = window.MM && MM.live && MM._liveNow && MM._liveNow();
-    if (!L || !L.s || !L.s[sym]) return null;
-    const t = dayNum(L.t.slice(0, 10)), [p] = L.s[sym], last = D.d[D.d.length - 1];
+    const lv = L && L.s && (L.s[sym] || (INDICES[sym] && INDICES[sym][1] && L.i && L.i[INDICES[sym][1]]));
+    if (!lv) return null;
+    const t = dayNum(L.t.slice(0, 10)), [p] = lv, last = D.d[D.d.length - 1];
     if (!last || t < last.t) return null;
     if (t === last.t) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
     else D.d.push({ t, o: last.c, h: Math.max(last.c, p), l: Math.min(last.c, p), c: p, v: 0, live: true });
@@ -329,5 +372,5 @@
     v.refresh = () => { if (v.chart !== chart) return; const vr = chart.timeScale().getVisibleLogicalRange(); fill(); if (vr) chart.timeScale().setVisibleLogicalRange(vr); boxes(); };
   }
 
-  window.MMChart = { open, mount, load };
+  window.MMChart = { open, mount, load, INDICES, idxRows };
 })();
