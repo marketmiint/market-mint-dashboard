@@ -25,7 +25,7 @@ h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .qtable td:first-child,.qtable th:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);font-weight:600}
 .qtable th:first-child{background:var(--soft)}
 .subnav{position:sticky;top:var(--hh,63px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow)}
-.off{display:none!important}
+.hid{display:none!important}
 .subnav .in.sub{border-top:1px solid var(--line)}.subnav .in.sub a{font-size:13px;font-weight:500;padding:10px 16px 8px}
 main#app{max-width:none!important;width:100%;padding-left:24px;padding-right:24px;box-sizing:border-box}
 .subnav .in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 12px}
@@ -177,7 +177,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
         <div>
           <div class="panel">${peShell(h) ? `<div class="mtop"><div class="seg" id="metric"><button data-m="px" class="on">Price</button><button data-m="pe">P/E ratio</button></div></div>` : ""}<div class="crow" id="pxhd" style="display:none"><b>Share price</b><div class="seg" id="rng">${["1M", "3M", "6M", "1Y"].map(r => `<button data-r="${r}" class="${r === "1Y" ? "on" : ""}">${r}</button>`).join("")}</div></div>
             <div id="mmchart"></div>
-            <div id="pewrap" class="off">${peShell(h)}</div>
+            <div id="pewrap" class="hid">${peShell(h)}</div>
             <div class="chart" id="chart" hidden></div>
             <div class="rets">${Object.entries(px.r || {}).map(([a, v]) => `<span>${a}<b class="${cls(v)}">${pct(v)}</b></span>`).join("")}
               <span class="muted" style="background:none" id="mklg"><b style="color:#1f6fd1;margin:0">●</b> order win &nbsp;<b style="color:#c98a0c;margin:0">●</b> result &nbsp;<b style="color:#7c3aed;margin:0">●</b> split / bonus</span></div></div>
@@ -199,7 +199,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
           ${growthPanel(h.cagr, k, h.quarters)}
         </div>
       </section>
-      <div id="qstrip" class="qstrip off"><div><span>P/E</span><b>${peT(peNow)}</b></div><div><span>P/E vs 5Y median</span><b id="qmed">–</b></div><div><span>ROE</span><b>${pct(k.roe, 1, false)}</b></div><div><span>ROCE</span><b>${pct(k.roce, 1, false)}</b></div><div><span>Debt / equity</span><b>${x(k.de, 2)}</b></div><div><span>OPM (last qtr)</span><b>${opmL == null ? "–" : opmL.toFixed(1) + "%"}</b></div><div><span>Net margin (12m)</span><b>${marg == null ? "–" : pct(marg, 1, false)}</b></div></div>
+      <div id="qstrip" class="qstrip hid"><div><span>P/E</span><b>${peT(peNow)}</b></div><div><span>P/E vs 5Y median</span><b id="qmed">–</b></div><div><span>ROE</span><b>${pct(k.roe, 1, false)}</b></div><div><span>ROCE</span><b>${pct(k.roce, 1, false)}</b></div><div><span>Debt / equity</span><b>${x(k.de, 2)}</b></div><div><span>OPM (last qtr)</span><b>${opmL == null ? "–" : opmL.toFixed(1) + "%"}</b></div><div><span>Net margin (12m)</span><b>${marg == null ? "–" : pct(marg, 1, false)}</b></div></div>
       <section id="results" class="panel">${quarterly(h)}${resultsPosted(c.results, c.next, c.name)}</section>
       <section id="pl" class="panel">${yearly(h, c.annual)}</section>
       <section id="bs" class="panel">${balance(c.annual)}</section>
@@ -250,8 +250,8 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     const mt = document.getElementById("metric");
     if (mt) mt.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       mt.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); const pe = b.dataset.m === "pe";
-      ["mmchart", "chart", "pxhd"].forEach(i => { const el = document.getElementById(i); if (el) el.classList.toggle("off", pe); });
-      document.getElementById("pewrap").classList.toggle("off", !pe); const fc = document.getElementById("fullc"); if (fc) fc.classList.toggle("off", pe);
+      ["mmchart", "chart", "pxhd"].forEach(i => { const el = document.getElementById(i); if (el) el.classList.toggle("hid", pe); });
+      document.getElementById("pewrap").classList.toggle("hid", !pe); const fc = document.getElementById("fullc"); if (fc) fc.classList.toggle("hid", pe);
       if (pe && peRedraw) peRedraw(); else dispatchEvent(new Event("resize")); };
     peInit(c);
 
@@ -259,8 +259,8 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     const qv = document.getElementById("qv");
     if (qv) qv.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       qv.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-      document.getElementById("qtn").classList.toggle("off", b.dataset.v !== "n"); document.getElementById("qtp").classList.toggle("off", b.dataset.v !== "p");
-      const sc = document.querySelector("#results .qtable:not(.off)"); if (sc) sc.scrollLeft = sc.scrollWidth; };
+      document.getElementById("qtn").classList.toggle("hid", b.dataset.v !== "n"); document.getElementById("qtp").classList.toggle("hid", b.dataset.v !== "p");
+      const sc = document.querySelector("#results .qtable:not(.hid)"); if (sc) sc.scrollLeft = sc.scrollWidth; };
     const more = document.getElementById("qmore");
     const qsc = document.querySelector("#results .qtable"); if (qsc) qsc.scrollLeft = qsc.scrollWidth; // newest quarter in view
     if (more) more.onclick = () => {
@@ -274,13 +274,13 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     const showTab = (id, push) => {
       if (!IDS.includes(id)) id = "overview";
       const fin = ["overview", "results", "pl", "bs", "cf", "shp"].includes(id), main = fin ? "fin" : id;
-      document.getElementById("qstrip").classList.toggle("off", !["results", "pl", "bs", "cf"].includes(id));
+      document.getElementById("qstrip").classList.toggle("hid", !["results", "pl", "bs", "cf"].includes(id));
       if (fin) lastFin = id;
       if (id === "ca" || id === "docs") loadEvents(c);
-      IDS.forEach(i => document.getElementById(i).classList.toggle("off", i !== id));
+      IDS.forEach(i => document.getElementById(i).classList.toggle("hid", i !== id));
       document.querySelectorAll("#tabs1 a").forEach(a => a.classList.toggle("on", a.dataset.t === main));
       document.querySelectorAll("#tabs2 a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
-      document.getElementById("tabs2").classList.toggle("off", !fin);
+      document.getElementById("tabs2").classList.toggle("hid", !fin);
       if (push) history.replaceState(null, "", location.pathname + location.search + "#" + id);
       dispatchEvent(new Event("resize"));
       if (id === "results") { const sc = document.querySelector("#results .qtable"); if (sc) sc.scrollLeft = sc.scrollWidth; }
@@ -513,7 +513,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       ${qoqBox(qs, by, yago)}
       <div class="qchart">${bars(qs, "sales", "Sales per quarter")}${bars(qs, "pat", "Net profit per quarter")}</div>
       <div class="tscroll qtable" id="qtn"><table>${thead}<tbody>${rows}</tbody></table></div>
-      <div class="tscroll qtable off" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
+      <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
       ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${qs.length} quarters</button>` : ""}
       <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, sales = interest earned and operating profit = profit before provisions. For NBFCs, other lenders and insurers, operating profit = profit before tax and other income (after interest cost)."}</div>`;
   }
