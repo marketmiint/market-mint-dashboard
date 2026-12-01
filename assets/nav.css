@@ -47,11 +47,11 @@
 /* search suggestions */
 .sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--h-bg,#fff);color:var(--h-ink,#111827);border:1px solid var(--h-line,#e8eaef);border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.14);overflow:hidden;z-index:1002;max-height:440px;overflow-y:auto;font-family:Inter,system-ui,sans-serif}
 .sugg[hidden]{display:none}
-.sugg a{display:flex;gap:11px;padding:9px 12px;text-decoration:none;color:inherit;align-items:center;border-bottom:1px solid var(--h-line,#e8eaef)}
+.sugg a{display:flex;gap:12px;padding:11px 14px;text-decoration:none;color:inherit;align-items:center;border-bottom:1px solid var(--h-line,#e8eaef)}
 .sugg a:last-child{border-bottom:0}
 .sugg a.on,.sugg a:hover{background:var(--h-soft,#f3f5f8)}
-.sugg .l{min-width:0;flex:1}.sugg .l b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sugg .l small{color:var(--h-muted,#6b7280);font-size:12px}
+.sugg .l{min-width:0;flex:1}.sugg .l b{display:block;font-size:15px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+.sugg .l small{display:block;margin-top:2px;color:var(--h-muted,#6b7280);font-size:12.5px;line-height:1.3;white-space:normal}
 .sugg .r{text-align:right;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sugg .up{color:#0f8f55}.sugg .down{color:#d0342c}
 .sugg .empty{padding:14px;color:var(--h-muted,#6b7280);font-size:14px}
@@ -138,3 +138,9 @@ footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 @media (min-width:761px) and (max-width:1000px){.mmh .mmlive{display:none}.mmh .hs{min-width:0}.mmh .row1{gap:10px}}
 /* phone "More" sheet: icon boxes keep their size so all labels line up */
 .mmsheet a span{flex:0 0 38px}
+
+/* wider, readable search results: names wrap instead of cutting off */
+@media (min-width:761px){.sugg{left:auto;right:0;width:420px;max-width:92vw}}
+@media (max-width:760px){.sugg{position:fixed;left:8px;right:8px;width:auto;top:64px;max-height:70vh}}
+.sugg .r{font-size:14px;font-weight:600;line-height:1.35;align-self:flex-start;padding-top:1px}
+.sugg .r .up,.sugg .r .down{font-size:12.5px;font-weight:500}

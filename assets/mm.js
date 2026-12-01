@@ -175,6 +175,7 @@
           <span class="l"><b>${esc(r.n)}</b><small>${esc(r.s)} · ${esc(r.i || "")}</small></span>
           <span class="r">${r.p != null ? inr(r.p) : ""}<br><span class="${cls(r.c)}">${pct(r.c, 2)}</span></span></a>`).join("")
         : `<div class="empty">No NSE company matches “${esc(input.value)}”.</div>`;
+      if (innerWidth <= 760) box.style.top = Math.round(input.getBoundingClientRect().bottom + 8) + "px";
       box.hidden = false;
     };
     const pick = r => { if (onPick) { onPick(r); input.value = ""; box.hidden = true; } else location.href = stockUrl(r.s); };
