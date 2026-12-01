@@ -92,6 +92,7 @@ main#app{max-width:none!important;width:100%;padding-left:24px;padding-right:24p
 .stage .st{font-weight:800;font-size:13px;padding:5px 10px;border-radius:8px;color:#fff;text-transform:uppercase;letter-spacing:.04em}
 .st-fresh{background:var(--up)}.st-climbing{background:var(--mint-d)}.st-forming{background:var(--amber)}.st-played{background:var(--muted)}
 .qchart{padding:12px 12px 4px}.qchart svg{width:100%;height:auto;display:block}
+.qc-top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:0 4px 8px}.qc-st{display:flex;flex-wrap:wrap;gap:4px 22px;font-variant-numeric:tabular-nums}.qc-st b{display:block;font-size:17px}.qc-st span{font-size:12px;color:var(--muted)}.qc-t{font-size:12px;font-weight:700;margin:8px 4px 0;color:var(--ink)}.qc-w{overflow-x:auto}.qc-w svg{min-width:600px}.qc-n{font-size:11.5px;color:var(--muted);padding:2px 4px 6px}
 .hbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 12px}
 .hbar i{display:block;height:100%}
 .legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;font-size:13.5px}
@@ -316,6 +317,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       const on = b.classList.toggle("open"); b.closest("table").querySelectorAll(`tr[data-par="${b.dataset.k}"]`).forEach(r => r.hidden = !on); }); }
     const ysc = document.getElementById("ytab"); if (ysc) ysc.scrollLeft = ysc.scrollWidth;
     // show all quarters
+    const qcw = document.getElementById("qchart"), qcEnd = () => qcw && qcw.querySelectorAll(".qc-w").forEach(w => w.scrollLeft = w.scrollWidth);
+    if (qcw) { qcEnd(); qcw.onclick = e => { const b = e.target.closest("#qpick button"); if (!b) return; qcw.innerHTML = qcInner(qcQs, b.dataset.m); qcEnd(); }; }
     const qv = document.getElementById("qv");
     if (qv) qv.onclick = e => { const b = e.target.closest("button"); if (!b) return;
       qv.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
@@ -359,7 +362,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       let cur = "overview"; for (const i of FIN) { if (document.getElementById(i).classList.contains("nodata")) continue; const r = document.getElementById(i).getBoundingClientRect(); if (r.top <= line) cur = i; }
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = "shp";
       if (cur !== lastFin) { lastFin = cur; markSub(cur); history.replaceState(null, "", location.pathname + location.search + "#" + cur); } }); }, { passive: true });
-    document.querySelector('#tabs2 a[data-t="seg"]').classList.add("nodata"); loadSegments(c.sym);
+    document.querySelector('#tabs2 a[data-t="seg"]').classList.add("nodata"); loadSegments(c);
     const hv = location.hash.slice(1); showTab(hv === "fin" ? "overview" : hv, false, hv && hv !== "fin" && hv !== "overview" && FIN.includes(hv));
   }
 
@@ -441,14 +444,34 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     svg.addEventListener("click", e => { const b = e.target.closest(".sg-b"); b ? show(b, e.clientX, e.clientY) : hide(); });
     document.addEventListener("scroll", hide, { passive: true });
   }
-  function loadSegments(sym) {
-    MM.getJSON("seg/" + sym + ".json").then(sg => {
-      if (!sg || !sg.quarterly || !sg.quarterly.length) return;
-      const el = document.getElementById("seg"); if (!el) return;
-      el.innerHTML = segments(sg); el.classList.remove("nodata"); el.querySelectorAll(".sg-w").forEach(w => { w.scrollLeft = w.scrollWidth; });
-      segTip(el);
-      const t = document.querySelector('#tabs2 a[data-t="seg"]'); if (t) t.classList.remove("nodata");
-    }).catch(() => {});
+  // companies whose filings give no segment split (single-segment, or no NSE segment data): still show the section, with total revenue by quarter
+  function segFallback(c, sg) {
+    const fm = v => Math.round(v).toLocaleString("en-IN");
+    const qs = ((c.hist || {}).quarters || []).filter(x => x.q && x.sales > 0).sort((a, b) => a.q < b.q ? -1 : 1).slice(-20);
+    const one = sg && sg.single, nm = esc(c.name || c.sym);
+    const note = one ? `${nm} reports a single business segment in its filings, so there is no split to show. Total revenue by quarter is shown instead.`
+      : `${nm}'s filings on NSE do not carry a business-segment split (or it has not been collected yet). Total revenue by quarter is shown instead.`;
+    let chart = "";
+    if (qs.length >= 2) {
+      const by = {}; qs.forEach(x => by[x.q] = x.sales);
+      const prevQ = q => { let y = +q.slice(0, 4), m = +q.slice(5, 7) - 3; if (m < 1) { m += 12; y--; } return y + "-" + String(m).padStart(2, "0") + "-" + (m === 6 || m === 9 ? "30" : "31"); };
+      const yoyQ = q => (+q.slice(0, 4) - 1) + q.slice(4);
+      const g = (a, b) => a > 0 && b > 0 ? ((a / b - 1) * 100).toFixed(1) : null;
+      const W = 720, H = 230, L = 58, B = 26, T = 8, N = qs.length, bw = (W - L - 6) / N, mx = Math.max(...qs.map(x => x.sales));
+      let bars = "";
+      for (let k = 0; k <= 4; k++) { const v = mx * k / 4, y = T + (H - B - T) * (1 - k / 4); bars += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${fm(v)}</text>`; }
+      qs.forEach((x, i) => { const h2 = x.sales / mx * (H - B - T), x0 = L + i * bw + bw * 0.14, qo = g(x.sales, by[prevQ(x.q)]), yo = g(x.sales, by[yoyQ(x.q)]), sg2 = v => v == null ? "–" : (v > 0 ? "+" : "") + v + "%";
+        bars += `<rect x="${x0.toFixed(1)}" y="${(H - B - h2).toFixed(1)}" width="${(bw * 0.72).toFixed(1)}" height="${Math.max(h2, 0.5).toFixed(1)}" fill="#0f9d8a" rx="2" class="sg-b" data-n="Total revenue" data-q="${esc(qlabel(x.q))}" data-v="₹${fm(x.sales)} Cr" data-qoq="${sg2(qo)}" data-yoy="${sg2(yo)}" data-c="#0f9d8a"></rect>`;
+        if (i % Math.ceil(N / 6) === 0 || i === N - 1) bars += `<text x="${(x0 + bw * 0.36).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(qlabel(x.q))}</text>`; });
+      chart = `<div class="dsec"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div><div class="sg-w"><svg class="sg-bars" viewBox="0 0 ${W} ${H}" style="min-width:480px;width:100%;display:block" role="img" aria-label="Total revenue by quarter">${bars}</svg></div>`;
+    }
+    return `<h2>Business segments <small>from the company's own filings</small></h2><div class="pad"><p class="sg-note" style="margin:2px 0 8px">${note}</p>${chart}</div>`;
+  }
+  function loadSegments(c) {
+    const el = document.getElementById("seg"), t = document.querySelector('#tabs2 a[data-t="seg"]'); if (!el) return;
+    const put = html => { el.innerHTML = html; el.classList.remove("nodata"); if (t) t.classList.remove("nodata"); el.querySelectorAll(".sg-w").forEach(w => { w.scrollLeft = w.scrollWidth; }); segTip(el); };
+    MM.getJSON("seg/" + c.sym + ".json").then(sg => put(sg && sg.quarterly && sg.quarterly.length ? segments(sg) : segFallback(c, sg)))
+      .catch(() => put(segFallback(c, null)));
   }
 
   // ---- which indices the stock is in
@@ -630,6 +653,38 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     return `<svg viewBox="0 0 ${W} ${H}">${out}</svg>`;
   }
 
+  // one quarter at a time (Jun, Sep, Dec, Mar) across the years, with the change on the same quarter a year earlier above each bar
+  const qcMon = q => q.q.slice(5, 7);
+  function qcInner(qs, mo) {
+    const months = []; qs.slice(-4).forEach(q => { if (!months.includes(qcMon(q))) months.push(qcMon(q)); });
+    months.sort((a, b) => ((+a - 4 + 12) % 12) - ((+b - 4 + 12) % 12));
+    mo = months.includes(mo) ? mo : qcMon(qs[qs.length - 1]);
+    const pts = qs.filter(q => qcMon(q) === mo);
+    const mn = m => new Date(2000, +m - 1, 1).toLocaleDateString("en-IN", { month: "short" });
+    const prevY = (q, i) => { const o = pts[i - 1]; return o && sameBasis(q, o) && Math.abs((new Date(q.q) - new Date(o.q)) / 864e5 - 365) < 20 ? o : null; };
+    const g = (a, b) => a != null && b != null && a > 0 && b > 0 ? (a / b - 1) * 100 : null;
+    const l = pts[pts.length - 1], ly = prevY(l, pts.length - 1);
+    const lab = (v, loss) => loss ? { t: "loss", c: "var(--down)" } : v == null ? null : { t: Math.abs(v) < .5 ? "0" : (v >= 0 ? "+" : "") + (Math.abs(v) >= 1000 ? ">999" : v.toFixed(0)), c: v >= 0 ? "var(--up)" : "var(--down)" };
+    const chart = (key, title, col) => {
+      const vals = pts.map(q => q[key]).filter(v => v != null); if (vals.length < 2) return "";
+      const W = innerWidth > 1000 ? 1200 : 760, H = 170, P = 18, bw = (W - 2 * P) / pts.length, hasNeg = vals.some(v => v < 0), mx = Math.max(...vals.map(Math.abs)) || 1;
+      const base = hasNeg ? H / 2 + 6 : H - 22, sc = (hasNeg ? H / 2 - 24 : H - 42) / mx;
+      let out = "";
+      pts.forEach((q, i) => { const v = q[key]; if (v == null) return;
+        const h = Math.max(Math.abs(v) * sc, 1), x0 = P + i * bw + bw * .15, w = bw * .7, y = v >= 0 ? base - h : base, o = prevY(q, i);
+        out += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${v >= 0 ? col : "var(--down)"}"><title>${qlabel(q.q)}: ₹${n1(v)} Cr</title></rect>`;
+        const t = o ? lab(g(v, o[key]), v < 0) : null;
+        if (t) out += `<text x="${(x0 + w / 2).toFixed(1)}" y="${(v >= 0 ? y - 4 : y + h + 11).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${t.c}">${t.t}</text>`;
+        out += `<text x="${(x0 + w / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10" fill="var(--muted)">FY${String(fyOf(q.q)).slice(2)}</text>`; });
+      return `<div class="qc-t">${title}</div><div class="qc-w"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${out}</svg></div>`;
+    };
+    const st = (name, key) => { const v = l[key], y = ly ? g(v, ly[key]) : null; return `<div><b>₹${n1(v)} Cr</b><span>${qlabel(l.q)} ${name}${y != null ? ` <em class="${cls(y)}" style="font-style:normal">${pct(y)}</em> vs a year ago` : ""}</span></div>`; };
+    return `<div class="qc-top"><div class="seg" id="qpick">${months.map(m => `<button data-m="${m}"${m === mo ? ' class="on"' : ""}>${mn(m)}</button>`).join("")}</div>
+      <div class="qc-st">${st("sales", "sales")}${st("net profit", "pat")}</div></div>
+      ${chart("sales", "Sales", "var(--teal)")}${chart("pat", "Net profit", "var(--mint-d)")}
+      <div class="qc-n">Small number above each bar: % change versus the same quarter a year earlier. Scroll sideways for older years.</div>`;
+  }
+
   // Screener-style P&L rows (oldest column first). per = [{label, d, yoy, qoq, y3, old}]; arrows open the extra rows under a line.
   const sameBasis = (a, b) => a && b && (a.nature || null) === (b.nature || null) ? b : null;   // growth is only worked out between filings of the same kind
   function pnlBody(per, quarterly, bank, lend) {
@@ -679,10 +734,12 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     }).join("");
   }
 
+  let qcQs = [];
   function quarterly(h) {
     let qs = h.quarters || [];
     if (qs.length && qs[qs.length - 1].bk) qs = qs.filter(q => q.q >= "2017-12-31");   // banks: pre-2018 filings use a different format, so those quarters are left out
     if (!qs.length) return `<h2>Quarterly results</h2><div class="empty">No results history for this company yet.</div>`;
+    qcQs = qs;
     const by = Object.fromEntries(qs.map(q => [q.q, q]));
     const yago = q => by[(+q.slice(0, 4) - 1) + q.slice(4)];
     // quarters run left (oldest) to right (newest); only the latest 12 show until "Show all"
@@ -712,7 +769,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     return `<h2>Quarterly results <small>${qs.length} quarters · ₹ Cr</small></h2>
       <div class="vsw"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div></div>
       ${qoqBox(qs, by, yago)}
-      <div class="qchart">${bars(qs, "sales", "Sales per quarter")}${bars(qs, "pat", "Net profit per quarter")}</div>
+      <div class="qchart" id="qchart">${qcInner(qs)}</div>
       <div class="tscroll qtable pln" id="qtn" data-g="y"><table>${thead}<tbody>${rows}</tbody></table></div>
       <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
       ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${qs.length} quarters</button>` : ""}
