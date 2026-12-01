@@ -99,6 +99,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
 .dh{font-size:14px;margin:14px 0 8px;color:var(--muted)}.aslide{display:flex;align-items:center;gap:6px}.arow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;flex:1}.arow::-webkit-scrollbar{display:none}.achip{flex:none;scroll-snap-align:start}.anav{flex:none;width:30px;height:30px;border:1px solid var(--line,#ddd);border-radius:50%;background:none;font-size:18px;line-height:1;cursor:pointer;color:inherit}.anav:hover{border-color:var(--mint-d);color:var(--mint-d)}.achip{padding:6px 14px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink,inherit);text-decoration:none}.achip:hover,.db:hover{border-color:var(--mint-d);color:var(--mint-d)}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.qc{flex:none;width:215px;scroll-snap-align:start;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px}.qb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .db{display:block;text-align:center;padding:5px 6px;border:1px solid var(--line,#ddd);border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink,inherit)}.db.off0{opacity:.35;border-style:dashed}.mbtn{padding:7px 22px;border:1px solid var(--line,#ddd);border-radius:8px;background:none;font-weight:600;cursor:pointer;color:inherit}
+.db{background:none;font:inherit;font-size:12px;font-weight:600;cursor:pointer;width:100%}.db.on{background:var(--mint-d);color:#fff;border-color:var(--mint-d)}.qsum{margin-top:14px;border:1px solid var(--line,#ddd);border-radius:10px;padding:12px 16px}.qsum h4{margin:0 0 6px;font-size:14px}.qsum ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body data-root="../">
@@ -595,7 +596,11 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
       const D = await fetch(MM.DATA + "docs/" + encodeURIComponent(sym) + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
       document.getElementById("ca").innerHTML = actions(E, c); document.getElementById("docs").innerHTML = docsHtml(E, D, c);
       const dbox = document.getElementById("docs");
-      dbox.onclick = e => { const sl = e.target.closest("[data-slide]"); if (sl) { const row = sl.parentElement.querySelector(".arow"); row.scrollBy({ left: +sl.dataset.slide * row.clientWidth * .8, behavior: "smooth" }); return; }
+      dbox.onclick = e => { const sm = e.target.closest("[data-sum]"); if (sm) { const box = dbox.querySelector("#qsum"), on = sm.classList.contains("on");
+        dbox.querySelectorAll("[data-sum]").forEach(x => x.classList.remove("on"));
+        if (on) { box.innerHTML = ""; return; } sm.classList.add("on"); const r = (c.results || []).find(x => x.period === sm.dataset.sum);
+        box.innerHTML = qSummary(c.hist, sm.dataset.sum, r && r.url); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+      const sl = e.target.closest("[data-slide]"); if (sl) { const row = sl.parentElement.querySelector(".arow"); row.scrollBy({ left: +sl.dataset.slide * row.clientWidth * .8, behavior: "smooth" }); return; }
         const b = e.target.closest("[data-more]"); if (!b) return;
         dbox.querySelectorAll(".qc.hid").forEach((x, i) => { if (i < 8) x.classList.remove("hid"); });
         if (!dbox.querySelector(".qc.hid")) b.remove(); };
@@ -619,12 +624,33 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
         return `<div class="item" data-k="${kd[1]}"><div class="amt">${fmtDate(x.d)}</div><div class="main cav"><span class="k">${esc(label)}</span><span>${esc(kd[0] && x.tx && x.tx !== kd[0] ? x.tx.replace(/^(Dividend|Bonus|Split)\s*/i, "") || x.tx : kd[0] ? "" : "")}</span></div></div>`; }).join("")}
       <div class="note">From NSE corporate-action records (ex-dates). Older entries may lack the amount.</div>`;
   }
+  function qSummary(h, p, post) {
+    const qs = (h && h.quarters) || [], i = qs.findIndex(x => x.q === p); if (i < 0) return "";
+    const q = qs[i], by = Object.fromEntries(qs.map(x => [x.q, x])), ya = by[(+p.slice(0, 4) - 1) + p.slice(4)], pv = i ? qs[i - 1] : null;
+    const pvOk = pv && (new Date(q.q) - new Date(pv.q)) / 864e5 < 120;
+    const gr = (a, b) => a != null && b != null && b > 0 ? (a / b - 1) * 100 : null;
+    const opm = x => x && x.op != null && x.sales ? x.op / x.sales * 100 : null, npm = x => x && x.pat != null && x.sales ? x.pat / x.sales * 100 : null;
+    const w = (v, up, dn) => v == null ? "" : v >= 0 ? up : dn;
+    const sy = ya ? gr(q.sales, ya.sales) : null, py = ya ? gr(q.pat, ya.pat) : null, sq = pvOk ? gr(q.sales, pv.sales) : null, pq = pvOk ? gr(q.pat, pv.pat) : null;
+    const L = [];
+    L.push(`Sales were <b>₹${n1(q.sales)} Cr</b>${sy != null ? `, ${sy >= 0 ? "up" : "down"} <b class="${cls(sy)}">${Math.abs(sy).toFixed(1)}%</b> from a year ago` : ""}${sq != null ? ` and ${sq >= 0 ? "up" : "down"} ${Math.abs(sq).toFixed(1)}% from the previous quarter` : ""}.`);
+    if (q.pat != null) L.push(q.pat < 0 ? `The company made a <b class="dn">loss of ₹${n1(-q.pat)} Cr</b>${ya && ya.pat != null ? ` (a year ago: ${ya.pat < 0 ? "loss of ₹" + n1(-ya.pat) : "profit of ₹" + n1(ya.pat)} Cr)` : ""}.`
+      : `Net profit was <b>₹${n1(q.pat)} Cr</b>${py != null ? `, ${py >= 0 ? "up" : "down"} <b class="${cls(py)}">${Math.abs(py).toFixed(1)}%</b> year on year` : ya && ya.pat != null && ya.pat <= 0 ? ", a turnaround from a loss a year ago" : ""}${pq != null ? ` and ${pq >= 0 ? "up" : "down"} ${Math.abs(pq).toFixed(1)}% quarter on quarter` : ""}.`);
+    const m = opm(q), my = opm(ya), mq = pvOk ? opm(pv) : null;
+    if (m != null) L.push(`Operating margin was <b>${m.toFixed(1)}%</b>${my != null ? `, ${m - my >= 0 ? "wider" : "narrower"} by ${Math.abs(m - my).toFixed(1)} points than last year` : ""}${mq != null ? ` and ${m - mq >= 0 ? "up" : "down"} ${Math.abs(m - mq).toFixed(1)} points from the last quarter` : ""}.`);
+    const nm = npm(q); if (nm != null && q.pat > 0) L.push(`Of every ₹100 of sales, ₹${nm.toFixed(1)} was kept as profit${npm(ya) != null ? ` (last year ₹${npm(ya).toFixed(1)})` : ""}.`);
+    if (q.eps != null) L.push(`Earnings per share: <b>₹${q.eps}</b>${ya && ya.eps != null ? ` vs ₹${ya.eps} a year ago` : ""}.`);
+    const t = (sy != null && sy >= 15 && (py == null || py >= 10) ? "Overall: a strong quarter with sales and profit both growing." : q.pat != null && q.pat < 0 ? "Overall: a loss-making quarter." : sy != null && sy < 0 && py != null && py < 0 ? "Overall: a weak quarter, with both sales and profit shrinking." : sy != null && sy < 0 ? "Overall: sales fell compared with last year." : "Overall: a steady quarter.");
+    return `<div class="qsum"><h4>Summary · ${qlabel(p)} quarter</h4><ul>${L.map(x => `<li>${x}</li>`).join("")}</ul><p><b>${t}</b></p>
+      <div class="note">Made automatically from the company's reported numbers (₹ crore). It does not cover what management said on the call.${post ? ` <a href="${esc(post)}" target="_blank" rel="noopener" style="color:var(--mint-d)">Read our result post ↗</a>` : ""}</div></div>`;
+  }
   function docsHtml(E, D, c) {
     const rs = ((E && E.r) || []).filter(x => x.p), ar = (D && D.ar) || [];
     const qm = {};
     rs.forEach(x => { (qm[x.p] = qm[x.p] || { p: x.p }).res = x.u && x.u !== "-" ? x.u : null; });
     ((D && D.q) || []).forEach(x => { Object.assign(qm[x.p] = qm[x.p] || { p: x.p }, { ppt: x.ppt, tr: x.tr }); });
     (c.results || []).forEach(x => { if (x.period && x.url) (qm[x.period] = qm[x.period] || { p: x.period }).sum = x.url; });
+    const hq = new Set(((c.hist && c.hist.quarters) || []).map(x => x.q)); Object.values(qm).forEach(x => { x.hs = hq.has(x.p); });
     const qs = Object.values(qm).sort((x, y) => y.p < x.p ? -1 : 1);
     if (!qs.length && !ar.length) return `<h2>Documents</h2><div class="empty">No documents found on NSE for this company.</div>`;
     const btn = (u, t) => u ? `<a class="db" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="db off0">${t}</span>`;
@@ -632,8 +658,8 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
     return `<h2>Documents</h2><div class="pad">
       ${ar.length ? `<h3 class="dh">Annual Reports</h3><div class="aslide"><button class="anav" data-slide="-1" aria-label="Earlier">‹</button><div class="arow">${ar.map(x => `<a class="achip" href="${esc(x.u)}" target="_blank" rel="noopener">FY${x.fy}</a>`).join("")}</div><button class="anav" data-slide="1" aria-label="Later">›</button></div>` : ""}
       ${qs.length ? `<h3 class="dh">Quarterly Reports <small class="muted">${qs.length} quarters · slide for older</small></h3><div class="aslide"><button class="anav" data-slide="-1" aria-label="Newer">‹</button><div class="arow qrow">${qs.map(x => `<div class="qc"><b>${ql(x.p)}</b>
-        <div class="qb">${btn(x.res, "Result")}${btn(x.ppt, "PPT")}${btn(x.tr, "Transcript")}${btn(x.sum, "Summary")}</div></div>`).join("")}</div><button class="anav" data-slide="1" aria-label="Older">›</button></div>` : ""}
-      <div class="note">Every link opens the company's own file on NSE. Summary opens the Market Mint result post. Greyed = not filed or not on NSE.</div></div>`;
+        <div class="qb">${btn(x.res, "Result")}${btn(x.ppt, "PPT")}${btn(x.tr, "Transcript")}${x.hs ? `<button class="db" data-sum="${x.p}">Summary</button>` : btn(x.sum, "Summary")}</div></div>`).join("")}</div><button class="anav" data-slide="1" aria-label="Older">›</button></div>` : ""}
+      <div id="qsum"></div><div class="note">Every link opens the company's own file on NSE. Summary shows a quick read of the numbers. Greyed = not filed or not on NSE.</div></div>`;
   }
 
   function holding(shp, pledge) {
