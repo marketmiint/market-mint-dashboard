@@ -128,7 +128,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=d0a6877b"></script>
+<script src="../assets/mm.js?v=d0a6877c"></script>
 <script src="../assets/mmchart.js?v=b79fc789"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
@@ -515,9 +515,9 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   }
 
   // Screener-style P&L rows (oldest column first). per = [{label, d, yoy, qoq, y3, old}]; arrows open the extra rows under a line.
-  function pnlBody(per, quarterly, bank) {
+  function pnlBody(per, quarterly, bank, lend) {
     const last = per.length ? per[per.length - 1].d : {};
-    const L = bank || (last.fin != null && last.sales && last.fin >= 0.25 * Math.abs(last.sales));
+    const L = bank || !!lend;   // lenders are flagged by the server (finance industries only), not guessed from interest cost
     const gr = (a, b) => a != null && b != null && b > 0 ? (a / b - 1) * 100 : null;
     const sb = (a, b) => a == null || b == null ? null : a - b;
     const rt = (a, b) => a == null || !b || b <= 0 ? null : a / b * 100;
@@ -582,7 +582,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const gr = (q, p, f) => p && p[f] != null && p[f] > 0 && q[f] != null ? (q[f] / p[f] - 1) * 100 : null;
     cols.forEach((c, i) => { const pv = i ? cols[i - 1].q : null, y = yago(c.q.q), q = c.q;
       c.oy = y ? gr(q, y, "op") : null; c.ey = y ? gr(q, y, "eps") : null; c.nm = q.pat != null && q.sales ? q.pat / q.sales * 100 : null; });
-    const rows = pnlBody(cols.map((c, i) => ({ label: qlabel(c.q.q), d: c.q, yoy: yago(c.q.q), qoq: i && (new Date(c.q.q) - new Date(cols[i - 1].q.q)) / 864e5 < 120 ? cols[i - 1].q : null, old: c.old })), true, !!(qs[qs.length - 1] || {}).bk);
+    const rows = pnlBody(cols.map((c, i) => ({ label: qlabel(c.q.q), d: c.q, yoy: yago(c.q.q), qoq: i && (new Date(c.q.q) - new Date(cols[i - 1].q.q)) / 864e5 < 120 ? cols[i - 1].q : null, old: c.old })), true, !!(qs[qs.length - 1] || {}).bk, !!h.lend);
     const prows = [
       line("Sales growth YoY", c => cell(c, pct(c.sy), cls(c.sy))), line("Sales growth QoQ", c => cell(c, pct(c.sq), cls(c.sq))),
       line("Op profit growth YoY", c => cell(c, pct(c.oy), cls(c.oy))), line("Op profit growth QoQ", c => cell(c, pct(c.oq), cls(c.oq))),
@@ -598,7 +598,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       <div class="tscroll qtable pln" id="qtn"><table>${thead}<tbody>${rows}</tbody></table></div>
       <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
       ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${qs.length} quarters</button>` : ""}
-      <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, revenue = interest earned, financing profit = profit before provisions (after other income) and expenses = operating expenses. For NBFCs, other lenders and insurers, operating profit = profit before tax and other income (after interest cost)."}</div>`;
+      <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, revenue = interest earned, financing profit = profit before provisions (after other income) and expenses = operating expenses. For NBFCs and other lenders, financing profit = revenue minus interest and other expenses (before other income and depreciation). For insurers, operating profit = profit before tax and other income (after interest cost)."}</div>`;
   }
 
 
@@ -632,7 +632,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const span = a => a.length === 4 && (new Date(a[3].q) - new Date(a[0].q)) / 864e5 < 300;
     const agg = a => Object.fromEntries(["sales", "op", "pat", "eps", "oi", "fin", "dep", "pbt"].map(f => [f, a.some(x => x[f] == null) ? null : a.reduce((t, x) => t + x[f], 0)]));
     if (span(qq.slice(-4))) { const pr = qq.slice(-8, -4); per.push({ label: "TTM", ttm: 1, d: agg(qq.slice(-4)), yoy: span(pr) ? agg(pr) : null }); }
-    return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll qtable pln" id="ytab"><table><thead><tr><th>Financial Year</th>${per.map(p => `<th${p.ttm ? ' class="ttm"' : ""}>${p.label}</th>`).join("")}</tr></thead><tbody>${pnlBody(per, false, isBk)}</tbody></table></div>
+    return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll qtable pln" id="ytab"><table><thead><tr><th>Financial Year</th>${per.map(p => `<th${p.ttm ? ' class="ttm"' : ""}>${p.label}</th>`).join("")}</tr></thead><tbody>${pnlBody(per, false, isBk, !!h.lend)}</tbody></table></div>
       <div class="note">Full Apr–Mar years made by adding up the four quarterly filings; TTM = latest four quarters. Tax = profit before tax minus net profit. Tap the arrows to open more rows.</div>`;
   }
 
