@@ -218,7 +218,6 @@
     ["market/", "Market", "Market", I.mkt, "Is it a good time to buy? Safety light, breadth, indices, index valuation, your own index"],
     ["strength/", "Sector strength", "Strength", I.str, "Which industries and indices lead the market"],
     ["screener/?v=inst", "FII + DII buying", "FII + DII", I.scr, "Stocks institutions keep adding"],
-    ["ipo/", "IPO", "IPO", I.order, "Open, upcoming and listed IPOs, GMP, subscription"],
     ["about/", "About", "About", I.about, "Who we are, where the numbers come from"],
   ];
   // Earnings has 4 views; the full table (screener/) and heatmap (heatmap/) are their own pages but sit under Earnings
