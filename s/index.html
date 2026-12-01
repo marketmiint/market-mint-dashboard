@@ -123,7 +123,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=d0a6877a"></script>
+<script src="../assets/mm.js?v=d0a6877b"></script>
 <script src="../assets/mmchart.js?v=b79fc789"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
@@ -558,7 +558,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   }
 
   function quarterly(h) {
-    const qs = h.quarters || [];
+    let qs = h.quarters || [];
+    if (qs.length && qs[qs.length - 1].bk) qs = qs.filter(q => q.q >= "2017-12-31");   // banks: pre-2018 filings use a different format, so those quarters are left out
     if (!qs.length) return `<h2>Quarterly results</h2><div class="empty">No results history for this company yet.</div>`;
     const by = Object.fromEntries(qs.map(q => [q.q, q]));
     const yago = q => by[(+q.slice(0, 4) - 1) + q.slice(4)];
@@ -621,12 +622,12 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll"><table><thead><tr><th>Year</th><th>Revenue</th><th>EBITDA</th><th>Net profit</th><th>Margin</th></tr></thead><tbody>
         ${a.map(y => `<tr><td>FY${String(fyOf(y.d)).slice(2)}</td><td>${n1(y.rev)}</td><td>${n1(y.ebitda)}</td><td>${n1(y.pat)}</td><td>${y.rev && y.pat != null ? (y.pat / y.rev * 100).toFixed(1) + "%" : "–"}</td></tr>`).join("")}</tbody></table></div>`;
     }
-    const asc = (h.years || []).slice(), qq = h.quarters || [];
+    const qq = h.quarters || [], isBk = !!(qq[qq.length - 1] || {}).bk, asc = (h.years || []).filter(y => !isBk || y.fy >= 2019);
     const per = asc.map((y, i) => ({ label: "Mar " + y.fy, d: y, yoy: i && asc[i - 1].fy === y.fy - 1 ? asc[i - 1] : null, y3: i >= 3 && asc[i - 3].fy === y.fy - 3 ? asc[i - 3] : null }));
     const span = a => a.length === 4 && (new Date(a[3].q) - new Date(a[0].q)) / 864e5 < 300;
     const agg = a => Object.fromEntries(["sales", "op", "pat", "eps", "oi", "fin", "dep", "pbt"].map(f => [f, a.some(x => x[f] == null) ? null : a.reduce((t, x) => t + x[f], 0)]));
     if (span(qq.slice(-4))) { const pr = qq.slice(-8, -4); per.push({ label: "TTM", ttm: 1, d: agg(qq.slice(-4)), yoy: span(pr) ? agg(pr) : null }); }
-    return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll qtable pln" id="ytab"><table><thead><tr><th>Financial Year</th>${per.map(p => `<th${p.ttm ? ' class="ttm"' : ""}>${p.label}</th>`).join("")}</tr></thead><tbody>${pnlBody(per, false, !!(qq[qq.length - 1] || {}).bk)}</tbody></table></div>
+    return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll qtable pln" id="ytab"><table><thead><tr><th>Financial Year</th>${per.map(p => `<th${p.ttm ? ' class="ttm"' : ""}>${p.label}</th>`).join("")}</tr></thead><tbody>${pnlBody(per, false, isBk)}</tbody></table></div>
       <div class="note">Full Apr–Mar years made by adding up the four quarterly filings; TTM = latest four quarters. Tax = profit before tax minus net profit. Tap the arrows to open more rows.</div>`;
   }
 
