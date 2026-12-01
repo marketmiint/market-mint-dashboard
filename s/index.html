@@ -96,6 +96,9 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
 .pechips div{background:var(--soft);border-radius:10px;padding:8px 12px;min-width:92px}.pechips span{display:block;font-size:12px;color:var(--muted)}.pechips b{font-size:16px;font-variant-numeric:tabular-nums}
 .pesvg{padding:4px 12px 6px;position:relative}.pesvg svg{display:block;max-width:100%}
 .petip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
+.dh{font-size:14px;margin:14px 0 8px;color:var(--muted)}.arow{display:flex;flex-wrap:wrap;gap:8px}.achip{padding:6px 14px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink,inherit);text-decoration:none}.achip:hover,.db:hover{border-color:var(--mint-d);color:var(--mint-d)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.qc{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px}.qb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.db{display:block;text-align:center;padding:5px 6px;border:1px solid var(--line,#ddd);border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink,inherit)}.db.off0{opacity:.35;border-style:dashed}.mbtn{padding:7px 22px;border:1px solid var(--line,#ddd);border-radius:8px;background:none;font-weight:600;cursor:pointer;color:inherit}
 </style>
 </head>
 <body data-root="../">
@@ -588,8 +591,13 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
   let evP = null;
   function loadEvents(c) {
     if (evP) return; const sym = c.sym;
-    evP = fetch(MM.DATA + "events/" + encodeURIComponent(sym) + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(E => {
-      document.getElementById("ca").innerHTML = actions(E, c); document.getElementById("docs").innerHTML = docsHtml(E, c);
+    evP = fetch(MM.DATA + "events/" + encodeURIComponent(sym) + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(async E => {
+      const D = await fetch(MM.DATA + "docs/" + encodeURIComponent(sym) + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+      document.getElementById("ca").innerHTML = actions(E, c); document.getElementById("docs").innerHTML = docsHtml(E, D, c);
+      const dbox = document.getElementById("docs");
+      dbox.onclick = e => { const b = e.target.closest("[data-more]"); if (!b) return;
+        dbox.querySelectorAll(".qc.hid").forEach((x, i) => { if (i < 8) x.classList.remove("hid"); });
+        if (!dbox.querySelector(".qc.hid")) b.remove(); };
       const box = document.getElementById("ca");
       box.onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return;
         box.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b));
@@ -610,14 +618,22 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
         return `<div class="item" data-k="${kd[1]}"><div class="amt">${fmtDate(x.d)}</div><div class="main cav"><span class="k">${esc(label)}</span><span>${esc(kd[0] && x.tx && x.tx !== kd[0] ? x.tx.replace(/^(Dividend|Bonus|Split)\s*/i, "") || x.tx : kd[0] ? "" : "")}</span></div></div>`; }).join("")}
       <div class="note">From NSE corporate-action records (ex-dates). Older entries may lack the amount.</div>`;
   }
-  function docsHtml(E, c) {
-    const r = ((E && E.r) || []).filter(x => x.u && x.u !== "-").sort((x, y) => y.d < x.d ? -1 : 1);
-    const q = d => { const dt = new Date(d + "T12:00:00"); return dt.toLocaleDateString("en-IN", { month: "short", year: "numeric" }); };
-    if (!r.length) return `<h2>Documents</h2><div class="empty">No result filings found for this company.</div>`;
-    return `<h2>Documents <small>${r.length} result filings on NSE</small></h2>
-      <div class="tscroll"><table><thead><tr><th>Quarter</th><th>Filed on</th><th>Sales YoY</th><th>Profit YoY</th><th>Filing</th></tr></thead><tbody>
-      ${r.map(x => `<tr><td>${q(x.p)}</td><td>${fmtDate(x.d)}</td><td class="${cls(x.s)}">${x.s == null ? "–" : pct(x.s)}</td><td class="${cls(x.n)}">${x.n == null ? "–" : pct(x.n)}</td><td><a href="${esc(x.u)}" target="_blank" rel="noopener" style="color:var(--mint-d);font-weight:700;text-decoration:none">Open filing ↗</a></td></tr>`).join("")}
-      </tbody></table></div><div class="note">Links open the company's own results filing on NSE (PDF or XBRL). Investor presentations, call transcripts and annual reports are not available from free NSE data.</div>`;
+  function docsHtml(E, D, c) {
+    const rs = ((E && E.r) || []).filter(x => x.p), ar = (D && D.ar) || [];
+    const qm = {};
+    rs.forEach(x => { (qm[x.p] = qm[x.p] || { p: x.p }).res = x.u && x.u !== "-" ? x.u : null; });
+    ((D && D.q) || []).forEach(x => { Object.assign(qm[x.p] = qm[x.p] || { p: x.p }, { ppt: x.ppt, tr: x.tr }); });
+    (c.results || []).forEach(x => { if (x.period && x.url) (qm[x.period] = qm[x.period] || { p: x.period }).sum = x.url; });
+    const qs = Object.values(qm).sort((x, y) => y.p < x.p ? -1 : 1);
+    if (!qs.length && !ar.length) return `<h2>Documents</h2><div class="empty">No documents found on NSE for this company.</div>`;
+    const btn = (u, t) => u ? `<a class="db" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="db off0">${t}</span>`;
+    const ql = p => { const d = new Date(p + "T12:00:00"); return d.toLocaleDateString("en-IN", { month: "short" }) + " " + String(d.getFullYear()).slice(2); };
+    return `<h2>Documents</h2><div class="pad">
+      ${ar.length ? `<h3 class="dh">Annual Reports</h3><div class="arow">${ar.map(x => `<a class="achip" href="${esc(x.u)}" target="_blank" rel="noopener">FY${x.fy}</a>`).join("")}</div>` : ""}
+      ${qs.length ? `<h3 class="dh">Quarterly Reports</h3><div class="qgrid">${qs.map((x, i) => `<div class="qc${i >= 8 ? " hid" : ""}"><b>${ql(x.p)}</b>
+        <div class="qb">${btn(x.res, "Result")}${btn(x.ppt, "PPT")}${btn(x.tr, "Transcript")}${btn(x.sum, "Summary")}</div></div>`).join("")}</div>
+        ${qs.length > 8 ? `<div style="text-align:center;margin-top:12px"><button class="mbtn" data-more>Load More</button></div>` : ""}` : ""}
+      <div class="note">Every link opens the company's own file on NSE. Summary opens the Market Mint result post. Greyed = not filed or not on NSE.</div></div>`;
   }
 
   function holding(shp, pledge) {
