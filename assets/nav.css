@@ -131,6 +131,7 @@ footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 .mmh .tabs a.on:hover{background:#e7f6ee;color:#0f8f55}
 .mmh .tabs{flex:0 0 auto;overflow:visible}
 .mmh .hs{min-width:110px}
+@media (min-width:1040px) and (max-width:1279px){.mmh .mmlive{display:none}.mmh .hs{max-width:220px}}
 .mmh .hs{flex:0 1 240px;max-width:240px;margin-left:16px}
 }
 /* tablet: keep the header inside the screen (hide the live-price note, let search shrink) */

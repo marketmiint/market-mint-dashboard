@@ -7,7 +7,7 @@
   // big daily files live on the repo's "data" branch (force-pushed, so they never bloat the site)
   const DATA = ON_PAGES ? "https://raw.githubusercontent.com/marketmiint/market-mint-dashboard/data/" : ROOT + "_data/";
   const TG = "https://t.me/addlist/nbJ1it_56oo0MzM1";
-  if (!document.querySelector('link[href$="assets/nav.css"]')) {
+  if (!document.querySelector('link[href*="assets/nav.css"]')) {
     const l = document.createElement("link"); l.rel = "stylesheet"; l.href = ROOT + "assets/nav.css"; document.head.appendChild(l);
   }
 
