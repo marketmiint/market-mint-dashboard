@@ -12,23 +12,26 @@
 <link rel="stylesheet" href="../assets/nav.css?v=af98fdfa">
 <link rel="stylesheet" href="../assets/mm.css?v=9887086e">
 <style>
-.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;padding:20px 0 14px}
+.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;padding:20px 0 14px}
+.tl{display:flex;gap:14px;align-items:flex-start}.tr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.indl{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+#idxbtn{cursor:pointer;font:inherit;font-size:12px;font-weight:700;background:var(--card);color:var(--ink)}
 h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .weblink{color:inherit;text-decoration:none}.weblink:hover{text-decoration:underline}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted);align-items:center}
-.px{text-align:right}.px .p{font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.px .c{font-weight:700;font-variant-numeric:tabular-nums}.px small{display:block;color:var(--muted);font-size:12px}
+.px{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:8px}.px .p{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.px .c{font-weight:700;font-variant-numeric:tabular-nums}.px small{color:var(--muted);font-size:12px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .qtable td:first-child,.qtable th:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);font-weight:600}
 .qtable th:first-child{background:var(--soft)}
-.subnav{position:sticky;top:var(--hh,63px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:14px}
+.subnav{position:sticky;top:var(--hh,63px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow)}
 .off{display:none!important}
-.subnav .in.sub{padding-top:0;border-top:0}.subnav .in.sub a{font-size:13px;font-weight:500}
+.subnav .in.sub{border-top:1px solid var(--line)}.subnav .in.sub a{font-size:13px;font-weight:500;padding:10px 16px 8px}
 main#app{max-width:none!important;width:100%;padding-left:24px;padding-right:24px;box-sizing:border-box}
-.subnav .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
-.subnav a{flex:0 0 auto;text-decoration:none;font-size:13.5px;font-weight:600;color:var(--muted);padding:6px 11px;border-radius:8px}
-.subnav a.on,.subnav a:hover{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
-.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.subnav .in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 12px}
+.subnav a{flex:0 0 auto;text-decoration:none;font-size:14px;font-weight:600;color:var(--muted);padding:12px 22px 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.subnav a:hover{color:var(--ink)}.subnav a.on{color:var(--mint-d);border-bottom-color:var(--mint-d)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
 .chart{padding:8px 8px 2px}.chart svg{width:100%;height:auto;display:block}
 .crow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
@@ -42,7 +45,8 @@ main#app{max-width:none!important;width:100%;padding-left:24px;padding-right:24p
 .k4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .k4 div{border-right:1px solid var(--line)}.k4 div:nth-child(4n){border-right:0}
 @media (max-width:880px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.k4 div:nth-child(2n){border-right:0}}
-@media (max-width:520px){h1{font-size:23px}.px{text-align:left}.keys,.k4{grid-template-columns:1fr}.keys div,.k4 div{border-right:0!important}}
+@media (max-width:640px){.tr{align-items:flex-start}}
+@media (max-width:520px){h1{font-size:23px}.keys,.k4{grid-template-columns:1fr}.keys div,.k4 div{border-right:0!important}}
 .range{padding:12px 16px 14px;font-size:13px;color:var(--muted)}
 .range .track{position:relative;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--down),#d9a521,var(--up));margin:8px 0 4px;opacity:.85}
 .range .dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--ink);transform:translate(-50%,-50%)}
@@ -82,10 +86,11 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
 .cav{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.cav .k{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--soft);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .docs h3{font-size:14px;margin:0;padding:12px 16px 4px;color:var(--muted)}
 .idxw{position:relative;display:inline-block}
-.idxbox{position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:min(380px,86vw);max-height:340px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px 12px 10px;font-size:13px;white-space:normal}
+.idxbox{position:absolute;top:calc(100% + 6px);right:0;left:auto;z-index:60;width:min(380px,86vw);max-height:340px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px 12px 10px;font-size:13px;white-space:normal}
 .idxbox .g{margin:8px 0 0}.idxbox .g>b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .idxbox .g div{display:flex;flex-wrap:wrap;gap:5px}.idxbox a{background:var(--soft);color:var(--ink);text-decoration:none;border-radius:7px;padding:3px 8px;font-weight:600;font-size:12.5px}
 .idxbox a:hover{box-shadow:inset 0 0 0 1px var(--mint-d)}
+.mtop{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 0}
 .qq td,.qq th{font-variant-numeric:tabular-nums}.qq td:first-child{font-weight:600}.qq .sm{color:var(--muted);font-weight:500;font-size:12px}
 .pechips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 12px}
 .pechips div{background:var(--soft);border-radius:10px;padding:8px 12px;min-width:92px}.pechips span{display:block;font-size:12px;color:var(--muted)}.pechips b{font-size:16px;font-variant-numeric:tabular-nums}
@@ -133,8 +138,8 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     show();
   }
   // price box: live price in market hours (mm.js live prices), else the last close
-  const pxHtml = px => `<div class="p">${inr(px.last)}</div>
-          <div class="c ${cls(px.chg)}">${pct(px.chg, 2)} <span class="muted" style="font-weight:500">${px.live ? "today" : "on the day"}</span></div>
+  const pxHtml = px => `<span class="p">${inr(px.last)}</span>
+          <span class="c ${cls(px.chg)}">${pct(px.chg, 2)} <span class="muted" style="font-weight:500">${px.live ? "today" : "on the day"}</span></span>
           <small>${px.live ? `<span style="color:var(--up);font-weight:700">● Live</span> · ${px.live}` : "Close of " + fmtDate(px.d)}</small>`;
   function render(c) {
     MM.onLive(() => { const e = document.getElementById("pxb"); if (e && c.px) e.innerHTML = pxHtml(c.px); });
@@ -144,7 +149,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     const px = c.px || {}, k = c.key || {}, h = c.hist || {};
     const web = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(c.web || "") ? (/^http/.test(c.web) ? c.web : "https://" + c.web) : "";
     const TABS = [["overview", "Overview"], ["fin", "Financials"], ["shp", "Shareholding"], ["ca", "Corporate actions"], ["docs", "Documents"], ["orders", "Order wins"], ["peers", "Peers"]];
-    const SUBS = [["results", "Quarterly results"], ["pe", "P/E chart"], ["pl", "Profit & loss"], ["bs", "Balance sheet"], ["cf", "Cash flow"]];
+    const SUBS = [["results", "Quarterly results"], ["pl", "Profit & loss"], ["bs", "Balance sheet"], ["cf", "Cash flow"]];
     // numbers from our own quarterly filings (Yahoo's trailing numbers are blank or capped for newer listings)
     const hq = (h.quarters || []).slice().sort((a, b) => a.q < b.q ? -1 : 1), lq = hq[hq.length - 1];
     const l4 = hq.slice(-4), sum4 = f => l4.length === 4 && l4.every(q => q[f] != null) ? l4.reduce((a, q) => a + q[f], 0) : null;
@@ -158,29 +163,30 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     const bstage = c.bo && c.bo.stage ? c.bo : null;
     app.innerHTML = `
       <div class="top">
-        <div style="display:flex;gap:14px;align-items:flex-start">${web ? `<a href="${web}" target="_blank" rel="noopener" title="Company website">${MM.logo(c.sym, c.name, c.lg, "lgx")}</a>` : MM.logo(c.sym, c.name, c.lg, "lgx")}<div><h1>${web ? `<a class="weblink" href="${web}" target="_blank" rel="noopener" title="Open company website">${esc(c.name)}</a>` : esc(c.name)}</h1>
-          <div class="tags"><span class="tag">NSE: ${esc(c.sym)}</span>${c.cap ? `<span class="tag">${c.cap} cap</span>` : ""}
-            <span>${esc(c.yind || c.ind || "")}</span><span class="idxw"><button class="tag" id="idxbtn" type="button" hidden aria-haspopup="true" style="cursor:pointer;font:inherit;font-size:12px;font-weight:700;background:var(--card);color:var(--ink)"></button><div id="idxbox" class="idxbox" hidden></div></span>${c.next ? `<span class="tag" style="color:var(--teal)">Results ${fmtDate(c.next)}</span>` : ""}${bstage ? `<a class="tag bst bst-${bstage.stage}" href="../breakouts/" title="Breakout Desk: ${esc(bstage.screen || "")}${bstage.pivot ? " · pivot " + inr(bstage.pivot) : ""}">${esc({ forming: "Forming a base", fresh: "Fresh breakout", climbing: "Climbing", played: "Breakout played out" }[bstage.stage] || bstage.stage)}</a>` : ""}</div>
-          <div class="acts">
-            <button class="btn" id="star" type="button" aria-pressed="false">☆ Watchlist</button>
-            <button class="btn" id="fullc" type="button">Full chart ⤢</button>
-          </div></div></div>
-        <div class="px" id="pxb">${pxHtml(px)}</div>
+        <div class="tl">${web ? `<a href="${web}" target="_blank" rel="noopener" title="Company website">${MM.logo(c.sym, c.name, c.lg, "lgx")}</a>` : MM.logo(c.sym, c.name, c.lg, "lgx")}<div class="tn"><h1>${web ? `<a class="weblink" href="${web}" target="_blank" rel="noopener" title="Open company website">${esc(c.name)}</a>` : esc(c.name)}</h1>
+          <div class="tags"><span class="tag">NSE: ${esc(c.sym)}</span>${c.cap ? `<span class="tag">${c.cap} cap</span>` : ""}${c.next ? `<span class="tag" style="color:var(--teal)">Results ${fmtDate(c.next)}</span>` : ""}${bstage ? `<a class="tag bst bst-${bstage.stage}" href="../breakouts/" title="Breakout Desk: ${esc(bstage.screen || "")}${bstage.pivot ? " · pivot " + inr(bstage.pivot) : ""}">${esc({ forming: "Forming a base", fresh: "Fresh breakout", climbing: "Climbing", played: "Breakout played out" }[bstage.stage] || bstage.stage)}</a>` : ""}</div>
+          <div class="px" id="pxb">${pxHtml(px)}</div></div></div>
+        <div class="tr">
+          <div class="acts"><button class="btn" id="star" type="button" aria-pressed="false">☆ Watchlist</button><button class="btn" id="fullc" type="button">Full chart ⤢</button></div>
+          <div class="indl"><span>${esc(c.yind || c.ind || "")}</span><span class="idxw"><button class="tag" id="idxbtn" type="button" hidden aria-haspopup="true"></button><div id="idxbox" class="idxbox" hidden></div></span></div>
+        </div>
       </div>
       <nav class="subnav"><div class="in" id="tabs1">${TABS.map(s => `<a href="#${s[0]}" data-t="${s[0]}">${s[1]}</a>`).join("")}</div>
         <div class="in sub" id="tabs2">${SUBS.map(s => `<a href="#${s[0]}" data-t="${s[0]}">${s[1]}</a>`).join("")}</div></nav>
       <section id="overview" class="grid">
         <div>
-          <div class="panel"><div class="crow" id="pxhd" style="display:none"><b>Share price</b><div class="seg" id="rng">${["1M", "3M", "6M", "1Y"].map(r => `<button data-r="${r}" class="${r === "1Y" ? "on" : ""}">${r}</button>`).join("")}</div></div>
+          <div class="panel">${peShell(h) ? `<div class="mtop"><div class="seg" id="metric"><button data-m="px" class="on">Price</button><button data-m="pe">P/E ratio</button></div></div>` : ""}<div class="crow" id="pxhd" style="display:none"><b>Share price</b><div class="seg" id="rng">${["1M", "3M", "6M", "1Y"].map(r => `<button data-r="${r}" class="${r === "1Y" ? "on" : ""}">${r}</button>`).join("")}</div></div>
             <div id="mmchart"></div>
+            <div id="pewrap" class="off">${peShell(h)}</div>
             <div class="chart" id="chart" hidden></div>
             <div class="rets">${Object.entries(px.r || {}).map(([a, v]) => `<span>${a}<b class="${cls(v)}">${pct(v)}</b></span>`).join("")}
               <span class="muted" style="background:none" id="mklg"><b style="color:#1f6fd1;margin:0">●</b> order win &nbsp;<b style="color:#c98a0c;margin:0">●</b> result &nbsp;<b style="color:#7c3aed;margin:0">●</b> split / bonus</span></div></div>
           <div class="panel"><h2>Key numbers <small>trailing 12 months</small></h2>
-            <div class="keys">
+            <div class="keys k4">
               ${[["Market cap", crs(c.mcap)], ["P/E", peT(peNow)], ["P/B", x(k.pb)], ["EV/EBITDA", x(k.ev_ebitda)],
                  ["ROE", pct(k.roe, 1, false)], ["ROCE", pct(k.roce, 1, false)], ["Debt / equity", x(k.de, 2)], ["Dividend yield", pct(k.div, 2, false)],
                  ["Revenue (12 months)", crs(ttmS)], ["Net profit (12 months)", crs(ttmP)], ["Net margin", marg == null ? "–" : pct(marg, 1, false)], ["From 52-week high", pct(k.from_high)],
+                 ["1-year return", `<span class="${cls((px.r || {})["1Y"])}">${pct((px.r || {})["1Y"])}</span>`], ["Promoter holding", ((c.shp || [])[0] || {}).prom == null ? "–" : c.shp[0].prom.toFixed(2) + "%"],
                  ["Sales growth, last quarter YoY", `<span class="${cls(syoy)}">${pct(syoy)}</span>`], ["Profit growth, last quarter YoY", `<span class="${cls(pyoy)}">${pct(pyoy)}</span>`]]
                 .map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("")}
             </div>
@@ -195,7 +201,6 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       </section>
       <div id="qstrip" class="qstrip off"><div><span>P/E</span><b>${peT(peNow)}</b></div><div><span>P/E vs 5Y median</span><b id="qmed">–</b></div><div><span>ROE</span><b>${pct(k.roe, 1, false)}</b></div><div><span>ROCE</span><b>${pct(k.roce, 1, false)}</b></div><div><span>Debt / equity</span><b>${x(k.de, 2)}</b></div><div><span>OPM (last qtr)</span><b>${opmL == null ? "–" : opmL.toFixed(1) + "%"}</b></div><div><span>Net margin (12m)</span><b>${marg == null ? "–" : pct(marg, 1, false)}</b></div></div>
       <section id="results" class="panel">${quarterly(h)}${resultsPosted(c.results, c.next, c.name)}</section>
-      <section id="pe" class="panel">${peShell(h)}</section>
       <section id="pl" class="panel">${yearly(h, c.annual)}</section>
       <section id="bs" class="panel">${balance(c.annual)}</section>
       <section id="cf" class="panel">${cashflow(c.annual)}</section>
@@ -242,6 +247,12 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     const setHH = () => { const hd = document.querySelector("header.mmh"); if (hd) document.documentElement.style.setProperty("--hh", hd.getBoundingClientRect().height + "px"); };
     setHH(); addEventListener("resize", setHH); setTimeout(setHH, 600);
     indexTags(c.sym);
+    const mt = document.getElementById("metric");
+    if (mt) mt.onclick = e => { const b = e.target.closest("button"); if (!b) return;
+      mt.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); const pe = b.dataset.m === "pe";
+      ["mmchart", "chart", "pxhd"].forEach(i => { const el = document.getElementById(i); if (el) el.classList.toggle("off", pe); });
+      document.getElementById("pewrap").classList.toggle("off", !pe); const fc = document.getElementById("fullc"); if (fc) fc.classList.toggle("off", pe);
+      if (pe && peRedraw) peRedraw(); else dispatchEvent(new Event("resize")); };
     peInit(c);
 
     // show all quarters
@@ -258,10 +269,10 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     };
 
     // one section at a time, like tabs (hash = tab, so links and back button work)
-    const IDS = ["overview", "results", "pe", "pl", "bs", "cf", "shp", "ca", "docs", "orders", "peers"];
+    const IDS = ["overview", "results", "pl", "bs", "cf", "shp", "ca", "docs", "orders", "peers"];
     const showTab = (id, push) => {
       if (!IDS.includes(id)) id = "overview";
-      const fin = ["results", "pe", "pl", "bs", "cf"].includes(id), main = fin ? "fin" : id;
+      const fin = ["results", "pl", "bs", "cf"].includes(id), main = fin ? "fin" : id;
       document.getElementById("qstrip").classList.toggle("off", !fin);
       if (id === "ca" || id === "docs") loadEvents(c);
       IDS.forEach(i => document.getElementById(i).classList.toggle("off", i !== id));
@@ -290,9 +301,8 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       btn.hidden = false; btn.textContent = `In ${mine.length} indices ▾`; btn.title = main;
       box.innerHTML = keys.map(k => `<div class="g"><b>${esc(k)} · ${groups[k].length}</b><div>${groups[k].map(i => `<a href="../market/?i=${encodeURIComponent(i.id)}">${esc(i.name)}</a>`).join("")}</div></div>`).join("");
       const close = () => { box.hidden = true; btn.textContent = `In ${mine.length} indices ▾`; };
-      btn.onclick = e => { e.stopPropagation(); if (box.hidden) { box.hidden = false; btn.textContent = `In ${mine.length} indices ▴`; box.style.left = "0px";
-        const W = document.documentElement.clientWidth, r = box.getBoundingClientRect(); let dx = 0;
-        if (r.right > W - 10) dx = W - 10 - r.right; if (r.left + dx < 10) dx = 10 - r.left; box.style.left = dx + "px"; } else close(); };
+      btn.onclick = e => { e.stopPropagation(); if (box.hidden) { box.hidden = false; btn.textContent = `In ${mine.length} indices ▴`; box.style.right = "0px";
+        const r = box.getBoundingClientRect(); if (r.left < 10) box.style.right = (-(10 - r.left)) + "px"; } else close(); };
       document.addEventListener("click", e => { if (!box.hidden && !box.contains(e.target)) close(); });
       document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
     }).catch(() => {});
@@ -303,11 +313,12 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
   const dstr = n => new Date(n * 86400000).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
   function peShell(h) {
     const qs = (h && h.quarters) || [];
-    if (qs.filter(q => q.eps != null).length < 4) return `<h2>P/E chart</h2><div class="empty">Needs four quarters of EPS; not available for this company yet.</div>`;
+    if (qs.filter(q => q.eps != null).length < 4) return "";
     return `<div class="crow"><b>P/E ratio over time <span class="muted" style="font-weight:500;font-size:13px">price ÷ last-12-month EPS</span></b>
-      <div class="seg" id="perng">${["1Y", "3Y", "5Y", "Max"].map(r => `<button data-r="${r}" class="${r === "5Y" ? "on" : ""}">${r}</button>`).join("")}</div></div>
+      <div class="seg" id="perng">${["1Y", "3Y", "5Y", "10Y", "Max"].map(r => `<button data-r="${r}" class="${r === "Max" ? "on" : ""}">${r}</button>`).join("")}</div></div>
       <div class="pechips" id="pechips"></div><div class="pesvg" id="pesvg"><div class="empty">Loading…</div></div><div class="note" id="penote"></div>`;
   }
+  let peRedraw = null;
   async function peInit(c) {
     const host = document.getElementById("pesvg"); if (!host) return;
     const qs = ((c.hist || {}).quarters || []).slice().sort((a, b) => a.q < b.q ? -1 : 1);
@@ -321,6 +332,10 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       const w = qs.slice(i - 3, i + 1); if (w.some(q => q.eps == null)) continue;
       ttm.push({ t: dnum(qs[i].q) + 45, eps: w.reduce((a, q) => a + epsAdj(q), 0) });
     }
+    { const q0 = qs.find(q => q.eps > 0 && q.pat > 0), first = ttm.length ? ttm[0].t : 1e9;
+      if (q0) { const sh = q0.pat / epsAdj(q0);                          // shares (Cr) implied by a filed quarter
+        for (const y of c.annual || []) { if (y.pat == null || !(sh > 0) || !y.d) continue; const t = dnum(y.d) + 60; if (t < first) ttm.push({ t, eps: y.pat / sh, yr: 1 }); }
+        ttm.sort((a, b) => a.t - b.t); } }
     if (!ttm.length) return;
     let t = h && h.d ? h.d.t.slice() : [], cl = h && h.d ? h.d.c.slice() : [];
     const rec = r && r.s && r.s[c.sym]; if (rec) rec.t.forEach((x, i) => { if (!t.length || x > t[t.length - 1]) { t.push(x); cl.push(rec.c[i]); } });
@@ -331,10 +346,12 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       if (j >= 0 && ttm[j].eps > 0 && cl[i] != null) all.push({ t: t[i], pe: cl[i] / ttm[j].eps, px: cl[i], eps: ttm[j].eps });
     }
     if (all.length < 30) { host.innerHTML = `<div class="empty">Not enough price and EPS history to draw this.</div>`; return; }
-    let cur_rg = "5Y";
+    let cur_rg = "Max"; peRedraw = () => draw(cur_rg);
+    { const from5 = all[all.length - 1].t - 5 * 365, v5 = all.filter(p => p.t >= from5).map(p => p.pe).sort((a, b) => a - b), m5 = v5[Math.floor((v5.length - 1) / 2)], c5 = all[all.length - 1].pe, qm = document.getElementById("qmed");
+      if (qm && m5) qm.innerHTML = `<span class="${c5 > m5 ? "down" : "up"}">${pct((c5 / m5 - 1) * 100)}</span> <span class="muted" style="font-size:12px;font-weight:500">(median ${m5.toFixed(0)}×)</span>`; }
     const draw = rg => {
       cur_rg = rg;
-      const yrs = { "1Y": 1, "3Y": 3, "5Y": 5, "Max": 99 }[rg], from = all[all.length - 1].t - yrs * 365;
+      const yrs = { "1Y": 1, "3Y": 3, "5Y": 5, "10Y": 10, "Max": 99 }[rg], from = all[all.length - 1].t - yrs * 365;
       let pts = all.filter(p => p.t >= from); if (pts.length < 30) pts = all;
       const vals = pts.map(p => p.pe).sort((a, b) => a - b), q = f => vals[Math.min(vals.length - 1, Math.floor(f * (vals.length - 1)))];
       const med = q(.5), lo = vals[0], hi = vals[vals.length - 1], q1 = q(.25), q3 = q(.75), cur = pts[pts.length - 1].pe;
@@ -356,7 +373,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
         <path d="${line}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
         <circle cx="${X(X1).toFixed(1)}" cy="${Y(cur).toFixed(1)}" r="4.5" fill="var(--mint-d)" stroke="var(--card)" stroke-width="2"/>
         <line id="pecx" y1="${PT}" y2="${H - PB}" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/>${ticks}</svg><div class="petip" id="petip"></div>`;
-      document.getElementById("penote").innerHTML = `Trading at <b>${cur.toFixed(1)}×</b>, ${zone}: median ${med.toFixed(1)}×, range ${lo.toFixed(1)}–${hi.toFixed(1)}× over this period. Shaded top = most expensive quarter of days, bottom = cheapest quarter. EPS from quarterly filings is counted 45 days after each quarter ends; loss periods are skipped. Older EPS is scaled for splits and bonuses so it matches the price chart.`;
+      document.getElementById("penote").innerHTML = `Trading at <b>${cur.toFixed(1)}×</b>, ${zone}: median ${med.toFixed(1)}×, range ${lo.toFixed(1)}–${hi.toFixed(1)}× over this period. Shaded top = most expensive quarter of days, bottom = cheapest quarter. EPS from quarterly filings is counted 45 days after each quarter ends; loss periods are skipped. Older EPS is scaled for splits and bonuses so it matches the price chart. Before a company has four filed quarters, yearly profit ÷ share count is used.`;
       const sv = document.getElementById("pesv"), tip = document.getElementById("petip"), cx = document.getElementById("pecx");
       sv.onmousemove = ev => {
         const b = sv.getBoundingClientRect(), vx = (ev.clientX - b.left) / b.width * W;
@@ -368,11 +385,10 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       };
       sv.onmouseleave = () => { tip.style.display = "none"; cx.style.display = "none"; };
       document.querySelectorAll("#perng button").forEach(b => b.classList.toggle("on", b.dataset.r === rg));
-      if (rg === "5Y") { const qm = document.getElementById("qmed"); if (qm) qm.innerHTML = `<span class="${cur > med ? "down" : "up"}">${pct((cur / med - 1) * 100)}</span> <span class="muted" style="font-size:12px;font-weight:500">(median ${med.toFixed(0)}×)</span>`; }
     };
     addEventListener("resize", () => { if (host.offsetParent) draw(cur_rg); });
     document.getElementById("perng").addEventListener("click", e => { if (e.target.dataset.r) draw(e.target.dataset.r); });
-    draw("5Y");
+    draw("Max");
   }
 
   function mintPanel(m) {
@@ -418,7 +434,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       return w ? `<b class="${w[1]}" title="Growth per year can't be worked out when one end is a loss">${w[0]}</b>` : `<b>–</b>`; };
     const rows = [["Sales, 3 yr", g.sales_3y, "sales", 3], ["Profit, 3 yr", g.pat_3y, "pat", 3], ["Sales, 5 yr", g.sales_5y, "sales", 5], ["Profit, 5 yr", g.pat_5y, "pat", 5]];
     if (rows.every(r => r[1] == null && !why(r[2], r[3]))) return "";
-    return `<div class="panel"><h2>Growth <small>per year, compounded</small></h2><div class="keys">
+    return `<div class="panel"><h2>Growth <small>per year, compounded</small></h2><div class="keys k4">
       ${rows.map(([a, v, key, n]) => `<div><span>${a}</span>${cell(v, key, n)}</div>`).join("")}</div></div>`;
   }
 
