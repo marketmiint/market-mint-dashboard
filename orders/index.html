@@ -238,7 +238,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   const bars = (pts, w = 78, h = 28, n = 10, rr) => {
     const pp = pts.slice(-n), a = pp.map(p => p[1]); if (!a.length) return "";
     const hi = Math.max(...a), bw = w / a.length;
-    return `<svg class="bars" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` + a.map((v, i) => { const bh = Math.max(2, v / hi * (h - 1)); return `<rect class="${i === a.length - 1 ? "l" : ""}" x="${(i * bw + 1).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}"><title>${qlab(pp[i][0])} (as of ${fmtDate(pp[i][0])})\nOrder book: ${rr ? val(rr, v) : crs(v)}</title></rect>`; }).join("") + "</svg>";
+    return `<svg class="bars" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` + a.map((v, i) => { const bh = Math.max(2, v / hi * (h - 1)); return `<rect class="${i === a.length - 1 ? "l" : ""}" x="${(i * bw + 1).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${bh.toFixed(1)}">data-tp="${qlab(pp[i][0])} (as of ${fmtDate(pp[i][0])})&lt;br&gt;&lt;b&gt;Order book: ${rr ? val(rr, v) : crs(v)}&lt;/b&gt;"></rect>`; }).join("") + "</svg>";
   };
   const val = (r, v = r.v) => r.u === "MW" ? (v >= 1000 ? (v / 1000).toFixed(1) + "K MW" : Math.round(v) + " MW") : crs(v);
   const bad = r => !!r.chk || (r.u !== "MW" && r.br != null && (r.br < 0.05 || r.br > 8));  // flagged, or order book wildly out of line with revenue
@@ -300,6 +300,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 
   // ---- popup with the history chart
   const tip = $("tip");
+  document.addEventListener("mousemove", e => { const t = e.target.closest && e.target.closest("rect[data-tp]"); if (!t) { if (tip.dataset.b) { tip.hidden = true; tip.dataset.b = ""; } return; } tip.dataset.b = "1"; tip.hidden = false; tip.innerHTML = t.dataset.tp; tip.style.left = Math.min(innerWidth - 230, e.clientX + 12) + "px"; tip.style.top = (e.clientY + 16) + "px"; });
   const qo = q => { const e = new Date(q + "T12:00:00"), b = new Date(e); b.setMonth(b.getMonth() - 3); const a = (ORD || []).concat(OLD || []).filter(o => o.s === curSym && o.d > b.toISOString().slice(0, 10) && o.d <= q); const t = a.reduce((x, o) => x + o.v, 0); return a.length ? `<br>Orders announced: ${crs(t)} (${a.length})` : ""; };
   let curSym = "";
   async function open(sym) {
