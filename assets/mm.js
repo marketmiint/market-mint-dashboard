@@ -488,6 +488,106 @@
     });
     new MutationObserver(() => { clearTimeout(ft); ft = setTimeout(fsweep, 300); }).observe(document.documentElement, { childList: true, subtree: true });
   }
+  // ---------- explain every dash: any "–" shown as a missing value gets a hover reason (site rule, 1 Dec 2026).
+  // The reason comes from the column heading + row name (tables) or the label next to it (cards). A page can force its
+  // own wording with data-why="..." on the dash or any parent. Dashes that are symbols (flat arrow in .zone) are skipped.
+  { const RULES = [
+      [/orders since|new orders/, "No new order wins announced since the company's last results."],
+      [/m-?cap.*(÷|order)|mcap.*order/, "Not worked out: the market cap or the order book is missing, so the ratio cannot be calculated."],
+      [/^(?!.*growth).*(book ÷|book.*revenue|order book)/, "Not worked out: the company has not disclosed an order book, or there is no yearly revenue to compare it with."],
+      [/since results|day after/, "Not available yet: results are too recent, or the share has not traded since, so there is no price move to show."],
+      [/results day|result day/, "No price recorded on results day: the share did not trade that day, or the date is not known."],
+      [/grade/, "Not graded: a growth grade needs sales, operating profit and net profit for this quarter and the same quarter last year."],
+      [/last \d+ quarters|trend/, "Not drawn: a trend needs at least two quarters of results."],
+      [/debt.{0,4}\/.{0,4}equity|\bd\/e\b|debt to equity/, "Debt-to-equity is not shown: it is not used for banks and finance companies (borrowing is their business), or the balance sheet is missing."],
+      [/ev\/ebitda|ev \/ ebitda/, "EV/EBITDA is not shown: banks and finance companies have no EBITDA, or EBITDA is zero or negative."],
+      [/roce/, "ROCE is not shown: it is not used for banks and finance companies, or the company has no capital employed or profit to measure."],
+      [/inventor/, "No inventory reported: this type of company (a bank or a services business) does not hold stock."],
+      [/fcf ÷|fcf \/|fcf conversion/, "Not worked out: cash from operations is zero or negative (or missing), so free cash flow as a share of it has no meaning."],
+      [/cagr|\/yr|per year/, "CAGR is not shown: it needs several years of history and a positive figure at both ends (growth from or to a loss is not meaningful)."],
+      [/qoq/, "QoQ growth is not shown: the previous quarter is missing, was reported on a different basis, or was a loss (growth from a loss is not meaningful)."],
+      [/yoy|growth|\bchg\b|change|vs\.? last/, "YoY growth is not shown: the same period a year earlier is missing, was reported on a different basis, or was a loss (growth from a loss is not meaningful)."],
+      [/share of|pbt|tax rate|\btax\b/, "Not shown: profit before tax is zero, a loss, or missing for this period, so the share cannot be worked out."],
+      [/p\/e|\bpe\b/, "No P/E: the company made a loss (or has no earnings to divide by), so the ratio has no meaning."],
+      [/p\/b|\bpb\b|price.to.book/, "Price-to-book is not available: book value is missing or negative."],
+      [/yield|dividend|\bdy\b/, "No dividend yield: the company has not paid a dividend recently, or we have no dividend data."],
+      [/roe|roce|return on/, "Not available: needs positive profit and equity, or the company has not filed the figures."],
+      [/opm|margin/, "Margin is not shown: revenue or operating profit is missing for this period (banks and finance companies do not report an operating margin)."],
+      [/promoter|holding|shareholding|\bfii\b|\bdii\b|\bmf\b|mutual|public/, "Shareholding is not available: the company has not filed it for this quarter, or it has no identified promoter."],
+      [/order|backlog|book-to-bill|\bbr\b|annual value|duration|% of (yearly )?revenue|vs revenue|size/, "Not available: the company did not disclose the order value or period, or there is no yearly revenue to compare it with."],
+      [/market cap|m\.?cap|\bmcap\b|cap\b/, "Market cap is not available: the price or share count is missing."],
+      [/revenue|sales|income|profit|ebitda|\bpat\b|\beps\b|\bnp\b|expense|cost|tax|interest|depreciation|cash|fcf|capex|borrow|debt|equity|assets|liabilit|reserve|capital|payable|receivable|inventor|invest/, "The company's filing does not report this line for this period, or it does not apply to this type of company (for example banks have no EBITDA)."],
+      [/1y|1m|3m|6m|5y|return|r1y|52|high|low|since|day after|d1|performance/, "Not available yet: the share has not traded for long enough, or the price needed for this comparison is missing."],
+      [/rising|falling|advance|decline|breadth|above 50|above 200|adv\b|dec\b/, "Market breadth is not available yet: it is worked out after the market closes."],
+      [/price|₹|close|ltp|\bp\b|last|open|entry|pivot|\bday\b/, "Price is not available: the share has not traded recently or is not listed on this date."],
+      [/\brs\b|rank|rating|score|grade|stage|setup|breakout|strength|zone|signal/, "Not rated yet: needs about a year of price history, or fresh quarterly results."],
+      [/result|quarter|\bq[1-4]\b|\bfy\b|date|when|period|filed/, "The company has not reported this yet, or the filing date is not known."],
+      [/light|health|market/, "Not available yet: updated after the market closes."]
+    ];
+    const DEF = "Not available: the source did not have this figure for this company or period.";
+    const SKIP = /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE|BUTTON|INPUT|SELECT|NOSCRIPT)$/;
+    const clean = s => String(s || "").replace(/\s+/g, " ").trim().slice(0, 80).toLowerCase();
+    const label = sp => {                              // heading + row name for a table cell, or the label beside a card value
+      const td = sp.closest("td,th");
+      if (td && td.closest("table")) {
+        const t = td.closest("table"), row = td.parentElement; let col = 0;
+        for (const c of row.cells) { if (c === td) break; col += c.colSpan || 1; }
+        let h = "";
+        const hr = t.tHead && t.tHead.rows.length ? t.tHead.rows[t.tHead.rows.length - 1] : [...t.rows].find(r => r.cells.length > 1 && [...r.cells].every(c => c.tagName === "TH")); if (hr) { let a = 0; for (const c of hr.cells) { if (col < a + (c.colSpan || 1)) { h = c.textContent; break; } a += c.colSpan || 1; } }
+        const first = row.cells[0] && row.cells[0] !== td ? row.cells[0].textContent : "";
+        return [clean(h), clean(first)];
+      }
+      let n = sp.parentElement, s = "";
+      for (let i = 0; i < 3 && n && !s; i++, n = n.parentElement) {
+        const kids = [...n.children]; const idx = kids.findIndex(k => k === sp || k.contains(sp));
+        for (let j = idx - 1; j >= 0 && !s; j--) { const t = clean(kids[j].textContent); if (t && t !== "–") s = t; }
+        if (!s) { const l = n.querySelector("small,label,.k,.lbl"); if (l && !l.contains(sp)) s = clean(l.textContent); }
+      }
+      return [s];
+    };
+    const PERIOD = /^(q[1-4]|fy|h[12]|ttm|\d{4}|(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\b|\d{1,2} )/;
+    const why = sp => {
+      const o = sp.closest("[data-why]"); if (o) return o.dataset.why;
+      const [h, r] = label(sp);
+      const find = c => { for (const [re, w] of RULES) if (re.test(c)) return w; return null; };
+      if (r === undefined) return find(h) || DEF;                // card value: label beside it
+      if (h && !PERIOD.test(h)) return find(h) || DEF;           // normal table: the column heading says what it is
+      return find(r || "") || DEF;                               // line-item table: the row name says what it is
+    };
+    const mark = root => {
+      if (!root || root.nodeType !== 1 && root.nodeType !== 11) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.data.trim() === "–" ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT }), hit = [];
+      for (let n; (n = w.nextNode());) hit.push(n);
+      hit.forEach(n => {
+        const p = n.parentElement; if (!p || SKIP.test(p.tagName) || p.closest("svg,.zone,.mmlogo,[data-nodash],header,nav,.hs,.dsh")) return;
+        if (p.closest("[title]") && p.closest("[title]") !== p && !p.closest("td,th")) { /* a tip already explains the whole block */ if (p.title) return; }
+        if (p.title) return;
+        const sp = document.createElement("span"); sp.className = "dsh"; n.parentNode.replaceChild(sp, n); sp.appendChild(n);
+        sp.title = why(sp);
+      });
+    };
+    const st = document.createElement("style"); st.textContent = ".dsh{cursor:help;border-bottom:1px dotted currentColor;text-decoration:none}"; document.head.appendChild(st);
+    let q = new Set(), tm = 0;
+    const flush = () => { tm = 0; const l = [...q]; q = new Set(); l.forEach(r => { if (r.isConnected) mark(r); }); };
+    const go = () => { mark(document.body); new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(x => { if (x.nodeType === 1) q.add(x); else if (x.nodeType === 3 && x.parentElement) q.add(x.parentElement); }); if (!tm) tm = setTimeout(flush, 120); }).observe(document.body, { childList: true, subtree: true }); };
+    if (!/\/charts\/?$/.test(location.pathname)) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go(); }
+    // phones have no hover: tapping a dash opens the same reason in a small bubble
+    let bub = null, bt = 0;
+    document.addEventListener("click", e => {
+      const d = e.target.closest && e.target.closest(".dsh");
+      if (bub) { bub.remove(); bub = null; clearTimeout(bt); }
+      if (!d || !d.title) return;
+      e.stopPropagation();
+      bub = document.createElement("div"); bub.textContent = d.title;
+      bub.style.cssText = "position:fixed;z-index:99999;max-width:min(280px,86vw);background:#1b2430;color:#fff;font:500 12.5px/1.45 system-ui,sans-serif;padding:9px 12px;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.25);text-align:left;pointer-events:none";
+      document.body.appendChild(bub);
+      const r = d.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight;
+      bub.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+      bub.style.top = (r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8) + "px";
+      bt = setTimeout(() => { if (bub) { bub.remove(); bub = null; } }, 5000);
+    }, true);
+    window.MMdash = { mark, why };
+  }
   window.MM = { strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
                 TABS, svg, I, logo, co, STAGE, stagePill, stageOf, updated, earnViews,
                 live, applyLive, onLive, liveOpen, liveShown, _liveNow: () => liveD };

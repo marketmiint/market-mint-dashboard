@@ -44,6 +44,12 @@ h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .sg-t i.d{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 .sg-note{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
 .sg-bars text{font-size:10px;fill:var(--muted)}
+.sg-rank{margin:6px 0 4px}.sg-rk{display:grid;grid-template-columns:minmax(90px,170px) 1fr 78px 72px;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
+.sg-rk .nm{display:flex;align-items:center;gap:6px;min-width:0}.sg-rk .nm i{flex:none;width:9px;height:9px;border-radius:2px}.sg-rk .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-rk .tr{background:var(--soft);border-radius:4px;height:14px}.sg-rk .tr div{height:100%;border-radius:4px}
+.sg-rk .v{text-align:right;font-variant-numeric:tabular-nums}.sg-rk .y{text-align:center;font-size:12.5px;padding:2px 6px;border-radius:99px;background:var(--soft)}
+.sg-tot{font-size:12.5px;color:var(--muted);text-align:right}
+@media (max-width:640px){.sg-rk{grid-template-columns:minmax(80px,120px) 1fr 62px;gap:8px}.sg-rk .y{display:none}}
 @media (max-width:640px){.sg-top{grid-template-columns:minmax(0,1fr)}.sg-top>div:first-child{display:flex;justify-content:center}}
 .subnav{position:sticky;top:var(--hh,63px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow)}
 .hid{display:none!important}
@@ -146,7 +152,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=0b02eb6a"></script>
+<script src="../assets/mm.js?v=d3e3ca65"></script>
 <script src="../assets/mmchart.js?v=b79fc789"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
@@ -360,7 +366,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   const SEGCOL = ["#0f9d8a", "#3b6fd4", "#e08a1e", "#8e5bd1", "#d6456b", "#5c9e31", "#2aa7c9", "#a8793a", "#6b7685", "#c2b020"];
   function segments(sg) {
     const fm = v => v == null ? "–" : Math.round(v).toLocaleString("en-IN");
-    const pc = v => v == null ? `<span style="color:var(--muted)">–</span>` : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
+    const dash = (why) => `<span class="sg-dash" title="${esc(why)}" style="cursor:help;border-bottom:1px dotted currentColor">–</span>`;
+    const pc = (v, why) => v == null ? `<span style="color:var(--muted);cursor:help" title="${esc(why || "Growth is not shown: it needs the same period a year earlier (or the previous quarter) reported on the same basis.")}">–</span>` : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
     const qs = sg.quarters, last = sg.latest, N = qs.length;
     const rows = sg.quarterly.map((r, i) => { const m = {}; r.points.forEach(p => m[p.p] = p); return { name: r.segment, m, col: SEGCOL[i % SEGCOL.length], cur: m[last] }; });
     const tot = rows.reduce((a, r) => a + (r.cur && r.cur.rev > 0 ? r.cur.rev : 0), 0) || 1;
@@ -387,20 +394,31 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     // table: latest quarter with QoQ / YoY / 5-year CAGR / margin
     const cagr = r => { const pts = r.points.filter(p => p.rev > 0 && !p.bad); if (pts.length < 2) return null; const a = pts[0], b = pts[pts.length - 1];
       const yrs = (new Date(b.p) - new Date(a.p)) / 31557600000; return yrs >= 2 && b.p === last ? (Math.pow(b.rev / a.rev, 1 / yrs) - 1) * 100 : null; };
-    const trs = rows.map((r, i) => { const c0 = r.cur || {}, cg = cagr(sg.quarterly[i]);
+    const gone = rows.filter(r => !(r.cur && r.cur.rev > 0)).map(r => r.name);
+    const trs = rows.map((r, i) => { const c0 = r.cur || {}, cg = cagr(sg.quarterly[i]); if (!(c0.rev > 0)) return "";
       return `<tr><td><i class="d" style="background:${r.col}"></i>${esc(r.name)}</td><td>${c0.rev > 0 ? fm(c0.rev) : "–"}</td><td>${c0.rev > 0 ? (c0.rev / tot * 100).toFixed(1) + "%" : "–"}</td><td>${pc(c0.qoq)}</td><td>${pc(c0.yoy)}</td><td>${pc(cg == null ? null : +cg.toFixed(1))}</td><td>${c0.ebit != null && c0.rev > 0 ? (c0.ebit / c0.rev * 100).toFixed(1) + "%" : "–"}</td></tr>`; }).join("");
-    const table = `<div class="sg-w"><table class="sg-t"><thead><tr><th>Segment (₹ Cr, ${esc(qlabel(last))})</th><th>Revenue</th><th>Share</th><th>QoQ</th><th>YoY</th><th>CAGR</th><th>Margin</th></tr></thead><tbody>${trs}</tbody></table></div>`;
+    const table = `<div class="sg-w"><table class="sg-t"><thead><tr><th>Segment (₹ Cr, ${esc(qlabel(last))})</th><th>Revenue</th><th>Share</th><th>QoQ</th><th>YoY</th><th>CAGR</th><th>Margin</th></tr></thead><tbody>${trs}</tbody></table></div>${gone.length ? `<p class="sg-note" style="margin-top:8px">Not reported in ${esc(qlabel(last))}: ${gone.map(esc).join(", ")} (demerged, renamed or merged into another segment).</p>` : ""}`;
     // financial years
     const yrs = sg.years || [];
-    const atrs = sg.annual.map((r, i) => { const m = {}; r.points.forEach(p => m[p.p] = p);
-      return `<tr><td><i class="d" style="background:${SEGCOL[i % SEGCOL.length]}"></i>${esc(r.segment)}</td>${yrs.map(y => { const p = m[y]; return `<td>${p && p.rev != null ? fm(p.rev) + `<br><small>${pc(p.yoy)}</small>` : "–"}</td>`; }).join("")}</tr>`; }).join("");
+    const atrs = sg.annual.map((r, i) => { const m = {}; r.points.forEach(p => m[p.p] = p); if (!r.points.some(p => p.rev != null)) return "";
+      const have = r.points.filter(p => p.rev != null).map(p => yrs.indexOf(p.p)), qpts = sg.quarterly[i].points;
+      const why = y => { const yi = yrs.indexOf(y), yy = +y.slice(2);
+        if (Math.max(...have) < yi) return "This segment is no longer reported (demerged, renamed or merged into another segment).";
+        if (qpts.some(q => q.bad && q.p >= (yy - 1) + "-06-30" && q.p <= yy + "-03-31")) return "The company's own filing for a quarter in this year has figures that are clearly wrong (for example a segment shown at a tiny fraction of its size), so the year is left blank rather than show a wrong number.";
+        if (Math.min(...have) > yi) return "This segment was not reported on the same basis in this year (added, renamed or restated).";
+        return "The company did not report this segment on a comparable basis in this period."; };
+      return `<tr><td><i class="d" style="background:${SEGCOL[i % SEGCOL.length]}"></i>${esc(r.segment)}</td>${yrs.map((y, k) => { const p = m[y];
+        const gw = k && !(m[yrs[k - 1]] && m[yrs[k - 1]].rev != null) ? "Growth is not shown because " + yrs[k - 1] + " is blank for this segment (hover its dash for the reason)." : null;
+        return `<td>${p && p.rev != null ? fm(p.rev) + `<br><small>${pc(p.yoy, gw)}</small>` : dash(why(y))}</td>`; }).join("")}</tr>`; }).join("");
     const atable = `<div class="sg-w"><table class="sg-t"><thead><tr><th>Financial year (₹ Cr)</th>${yrs.map(y => `<th>${y}</th>`).join("")}</tr></thead><tbody>${atrs}</tbody></table></div>`;
     // fastest / slowest by YoY
     const g = rows.filter(r => r.cur && r.cur.yoy != null && r.cur.rev / tot >= 0.05).sort((a, b) => b.cur.yoy - a.cur.yoy);
     const chips = g.length >= 2 ? `<div class="sg-chips"><span>Fastest growing: <b>${esc(g[0].name)}</b> <span class="up">${g[0].cur.yoy > 0 ? "+" : ""}${g[0].cur.yoy.toFixed(1)}% YoY</span></span><span>Slowest: <b>${esc(g[g.length - 1].name)}</b> <span class="${cls(g[g.length - 1].cur.yoy)}">${g[g.length - 1].cur.yoy > 0 ? "+" : ""}${g[g.length - 1].cur.yoy.toFixed(1)}% YoY</span></span></div>` : "";
+    const rk = rows.filter(r => r.cur && r.cur.rev > 0).sort((a, b) => b.cur.rev - a.cur.rev), rmx = rk.length ? rk[0].cur.rev : 1;
+    const rank = `<div class="dsec"><h3>${esc(qlabel(last))} · ranked</h3><span class="dn">₹ Cr · YoY</span></div><div class="sg-rank">${rk.map(r => { const y = r.cur.yoy; return `<div class="sg-rk"><div class="nm"><i style="background:${r.col}"></i><span title="${esc(r.name)}">${esc(r.name)}</span></div><div class="tr"><div style="width:${Math.max(r.cur.rev / rmx * 100, 1.5).toFixed(1)}%;background:${r.col}"></div></div><div class="v">${fm(r.cur.rev)}</div><div class="y">${y == null ? "–" : `<span class="${cls(y)}">${y > 0 ? "▲" : "▼"} ${Math.abs(y).toFixed(1)}%</span>`}</div></div>`; }).join("")}<div class="sg-tot">Total ₹${fm(tot)} Cr</div></div>`;
     const gaps = sg.quarterly.some(r => r.points.some(p => p.rev == null || p.bad));
     return `<h2>Business segments <small>from the company's own filings</small></h2>
-      ${chips}<div class="sg-top"><div>${donut}</div><div><div class="dsec" style="margin-top:0"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}</div></div>${leg}
+      ${chips}${rank}<div class="dsec"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}${leg}
       <div class="dsec"><h3>Latest quarter</h3></div>${table}
       <div class="dsec"><h3>By financial year</h3></div>${atable}
       <p class="sg-note">Segment names are exactly as the company reports them, so they differ from company to company. Revenue is before inter-segment sales are removed, so shares are of the segment total.${gaps ? " A dash means the segment was not reported on the same basis in that period (added, renamed, merged or restated), so growth is not shown." : ""}</p>`;

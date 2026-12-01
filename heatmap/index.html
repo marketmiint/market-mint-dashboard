@@ -3,7 +3,7 @@
 <title>Results heatmap: share-price moves since results | Market Mint</title><meta name="description" content="Every NSE company&#x27;s share-price move since its quarterly results, by sector. Updated daily.">
 <link rel="icon" href="../logo.png"><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/nav.css"><link rel="stylesheet" href="../assets/mm.css">
+<link rel="stylesheet" href="../assets/nav.css?v=6aeec860"><link rel="stylesheet" href="../assets/mm.css?v=9887086e">
 <style>
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .tbl td:first-child,.tbl th:first-child{text-align:left}
@@ -56,7 +56,7 @@ dialog::backdrop{background:rgba(5,15,11,.6)}
 #iT td{white-space:nowrap}
 </style></head>
 <body data-root="../">
-<script src="../assets/mm.js"></script>
+<script src="../assets/mm.js?v=d3e3ca65"></script>
 <main class="wrap"><div class="top"><div><h1 class="pt">Earnings</h1><p class="lead" style="margin:0">How each stock has moved since its quarterly results · prices of <b id="asof">…</b></p></div><span class="seg2" aria-label="Earnings views"><a href="../earnings/" class="">Results</a><a href="../screener/" class="">Full table</a><a href="../heatmap/" class="on">Heatmap</a><a href="../earnings/?v=upcoming" class="">Upcoming</a></span></div><div style="height:14px"></div>
 <div class="ctl">
   <select id="season" aria-label="Quarter"></select>
@@ -160,7 +160,7 @@ function draw() {
     const m = rs.filter(r => r.move != null), a = m.length ? m.reduce((x, r) => x + r.move, 0) / m.length : null;
     rs.sort((x, y) => (y.mcap || 0) - (x.mcap || 0));
     return `<div class="panel sec"><h2>${esc(name)} <small>${rs.length} · avg <b class="avg ${cls(a)}">${pc(a)}</b></small></h2><div class="tiles">` +
-      rs.map(r => { const c = capOf(r.mcap); return `<div class="tile ${c === "Large" ? "L" : c === "Mid" ? "M" : ""}" style="background:${colour(r)}" data-s="${esc(r.sym)}" title="${esc(r.name)}"><b>${esc(r.sym)}</b><span>${pc(r.move)}</span></div>`; }).join("") + "</div></div>";
+      rs.map(r => { const c = capOf(r.mcap); return `<div class="tile ${c === "Large" ? "L" : c === "Mid" ? "M" : ""}" style="background:${colour(r)}" data-s="${esc(r.sym)}" title="${esc(r.name)}"><b>${esc(r.sym)}</b><span${r.move == null ? ' data-why="No price move to show: results are too recent, or the share has not traded since."' : ""}>${pc(r.move)}</span></div>`; }).join("") + "</div></div>";
   }).join("");
 }
 document.addEventListener("click", e => {
