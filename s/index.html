@@ -106,6 +106,11 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
 .pechips div{background:var(--soft);border-radius:10px;padding:8px 12px;min-width:92px}.pechips span{display:block;font-size:12px;color:var(--muted)}.pechips b{font-size:16px;font-variant-numeric:tabular-nums}
 .pesvg{padding:4px 12px 6px;position:relative}.pesvg svg{display:block;max-width:100%}
 .petip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
+.dsec{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}.dsec:first-child{margin-top:4px}.dsec h3{margin:0;font-size:15px;font-weight:700}.dsec .dn{font-size:12.5px;color:var(--muted)}
+.fysel{margin-left:auto;align-self:center;padding:6px 28px 6px 12px;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;font:600 13px inherit;font-family:inherit;color:inherit;cursor:pointer}
+.ayr{display:flex;flex-wrap:wrap;gap:6px}.ayr a,.ymore{padding:5px 12px;border:1px solid var(--line,#e3e6ea);border-radius:999px;font-size:13px;font-weight:600;color:var(--ink,inherit);text-decoration:none;background:none;font-family:inherit;cursor:pointer}.ayr a:hover,.ymore:hover{border-color:var(--mint-d);color:var(--mint-d)}.ymore{color:var(--muted);border-style:dashed}.ayr .hid{display:none}
+.qtab{border:1px solid var(--line,#e3e6ea);border-radius:10px;overflow:hidden}.qtab.hid{display:none}.qrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;flex-wrap:wrap}.qrow+.qrow{border-top:1px solid var(--line,#eef0f2)}.qrow b{font-size:14px;min-width:64px}.qrow>span{display:flex;gap:18px;flex-wrap:wrap}
+.tl{font-size:13px;font-weight:600;color:var(--mint-d);text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}.tl:hover{text-decoration:underline}.tl.na{color:#b5bcc4;cursor:default;font-weight:500}.tl.on{text-decoration:underline}
 .dh{font-size:14px;margin:14px 0 8px;color:var(--muted)}.aslide{display:flex;align-items:center;gap:6px}.arow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;flex:1}.arow::-webkit-scrollbar{display:none}.achip{flex:none;scroll-snap-align:start}.anav{flex:none;width:30px;height:30px;border:1px solid var(--line,#ddd);border-radius:50%;background:none;font-size:18px;line-height:1;cursor:pointer;color:inherit}.anav:hover{border-color:var(--mint-d);color:var(--mint-d)}.achip{padding:6px 14px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink,inherit);text-decoration:none}.achip:hover,.db:hover{border-color:var(--mint-d);color:var(--mint-d)}
 .cmore{display:block;margin:10px auto;background:none;border:1px solid var(--line,#ddd);border-radius:8px;padding:8px 20px;font:600 13.5px inherit;font-family:inherit;color:var(--mint-d);cursor:pointer}.cmore.hid{display:none!important}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.agrid .achip{text-align:center;padding:9px 6px;font-size:14px}
@@ -666,11 +671,13 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       document.getElementById("ca").innerHTML = actions(E, c); document.getElementById("docs").innerHTML = docsHtml(E, D, c);
       document.getElementById("orders").innerHTML = orders(c.orders, c.name, E);
       const dbox = document.getElementById("docs");
+      const fsel = dbox.querySelector("#fysel");
+      if (fsel) fsel.onchange = () => { dbox.querySelectorAll("[data-fyp]").forEach(x => x.classList.toggle("hid", x.dataset.fyp !== fsel.value)); dbox.querySelector("#qsum").innerHTML = ""; dbox.querySelectorAll("[data-sum]").forEach(x => x.classList.remove("on")); };
       dbox.onclick = e => { const sm = e.target.closest("[data-sum]"); if (sm) { const box = dbox.querySelector("#qsum"), on = sm.classList.contains("on");
         dbox.querySelectorAll("[data-sum]").forEach(x => x.classList.remove("on"));
         if (on) { box.innerHTML = ""; return; } sm.classList.add("on"); const r = (c.results || []).find(x => x.period === sm.dataset.sum);
         box.innerHTML = qSummary(c.hist, sm.dataset.sum, r && r.url); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
-      const fb = e.target.closest("[data-fy]"); if (fb) { dbox.querySelectorAll(".fyb").forEach(x => x.classList.toggle("on", x === fb)); dbox.querySelectorAll("[data-fyp]").forEach(x => x.classList.toggle("hid", x.dataset.fyp !== fb.dataset.fy)); dbox.querySelector("#qsum").innerHTML = ""; dbox.querySelectorAll("[data-sum]").forEach(x => x.classList.remove("on")); return; }
+      const am = e.target.closest("[data-aall]"); if (am) { dbox.querySelectorAll(".ayr .hid").forEach(x => x.classList.remove("hid")); am.remove(); return; }
       const sl = e.target.closest("[data-slide]"); if (sl) { const row = sl.parentElement.querySelector(".arow"); row.scrollBy({ left: +sl.dataset.slide * row.clientWidth * .8, behavior: "smooth" }); return; }
         const b = e.target.closest("[data-more]"); if (!b) return;
         dbox.querySelectorAll(".qc.hid").forEach((x, i) => { if (i < 8) x.classList.remove("hid"); });
@@ -741,16 +748,15 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const qs = Object.values(qm).sort((x, y) => y.p < x.p ? -1 : 1);
     if (!qs.length && !ar.length) return `<h2>Documents</h2><div class="empty">No documents found on NSE for this company.</div>`;
     const btn = (u, t) => u ? `<a class="db" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="db off0">${t}</span>`;
+    const lnk = (u, t) => u ? `<a class="tl" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="tl na">${t}</span>`;
     const ql = p => { const d = new Date(p + "T12:00:00"); return d.toLocaleDateString("en-IN", { month: "short" }) + " " + String(d.getFullYear()).slice(2); };
     const fyOf = p => { const d = new Date(p + "T12:00:00"); return d.getFullYear() + (d.getMonth() >= 3 ? 1 : 0); };
     const fys = [...new Set(qs.map(x => fyOf(x.p)))].sort((x, y) => y - x);
     return `<h2>Documents</h2><div class="pad">
-      ${ar.length ? `<h3 class="dh">Annual Reports <small class="muted">${ar.length} years · tap a year to open the report</small></h3><div class="agrid">${ar.map(x => `<a class="achip" href="${esc(x.u)}" target="_blank" rel="noopener">FY${x.fy}</a>`).join("")}</div>` : ""}
-      ${qs.length ? `<h3 class="dh">Quarterly Reports <small class="muted">${qs.length} quarters · pick a year</small></h3>
-        <div class="fyt">${fys.map((f, i) => `<button class="fyb${i ? "" : " on"}" data-fy="${f}">FY${f}</button>`).join("")}</div>
-        ${fys.map((f, i) => `<div class="qgrid2${i ? " hid" : ""}" data-fyp="${f}">${qs.filter(x => fyOf(x.p) === f).map(x => `<div class="qc"><b>${ql(x.p)}</b>
-        <div class="qb">${btn(x.res, "Result")}${btn(x.ppt, "PPT")}${btn(x.tr, "Transcript")}${x.hs ? `<button class="db" data-sum="${x.p}">Summary</button>` : btn(x.sum, "Summary")}</div></div>`).join("")}</div>`).join("")}` : ""}
-      <div id="qsum"></div><div class="note">Every link opens the company's own file on NSE. Summary shows a quick read of the numbers. Greyed = not filed or not on NSE.</div></div>`;
+      ${ar.length ? `<div class="dsec"><h3>Annual reports</h3><span class="dn">${ar.length} years</span></div><div class="ayr">${ar.map((x, i) => `<a${i >= 8 ? ' class="hid"' : ""} href="${esc(x.u)}" target="_blank" rel="noopener">FY${String(x.fy).slice(2)}</a>`).join("")}${ar.length > 8 ? `<button type="button" class="ymore" data-aall="1">+${ar.length - 8} older</button>` : ""}</div>` : ""}
+      ${qs.length ? `<div class="dsec"><h3>Quarterly reports</h3><span class="dn">${qs.length} quarters</span><select class="fysel" id="fysel" aria-label="Financial year">${fys.map(f => `<option value="${f}">FY${f}</option>`).join("")}</select></div>
+        ${fys.map((f, i) => `<div class="qtab${i ? " hid" : ""}" data-fyp="${f}">${qs.filter(x => fyOf(x.p) === f).map(x => `<div class="qrow"><b>${ql(x.p)}</b><span>${lnk(x.res, "Result")}${lnk(x.ppt, "Presentation")}${lnk(x.tr, "Transcript")}${x.hs ? `<button type="button" class="tl" data-sum="${x.p}">Summary</button>` : lnk(x.sum, "Summary")}</span></div>`).join("")}</div>`).join("")}` : ""}
+      <div id="qsum"></div><div class="note">Links open the company's own file on NSE. Greyed items were not filed or are not on NSE.</div></div>`;
   }
 
   function holding(shp, pledge) {
