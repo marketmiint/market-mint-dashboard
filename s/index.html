@@ -44,6 +44,9 @@ h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .sg-t i.d{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 .sg-note{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
 .sg-bars text{font-size:10px;fill:var(--muted)}
+.sg-b{cursor:pointer}.sg-bars.hv .sg-b{opacity:.45}.sg-bars.hv .sg-b.on{opacity:1}
+#sg-tip{position:fixed;z-index:50;pointer-events:none;background:#14201b;color:#fff;border-radius:8px;padding:8px 11px;font-size:12.5px;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:240px;display:none}
+#sg-tip b{display:flex;align-items:center;gap:6px;font-size:13px}#sg-tip i{width:10px;height:10px;border-radius:2px;flex:none}#sg-tip span{opacity:.75}
 .sg-rank{margin:6px 0 4px}.sg-rk{display:grid;grid-template-columns:minmax(90px,170px) 1fr 78px 72px;gap:10px;align-items:center;margin:7px 0;font-size:13.5px}
 .sg-rk .nm{display:flex;align-items:center;gap:6px;min-width:0}.sg-rk .nm i{flex:none;width:9px;height:9px;border-radius:2px}.sg-rk .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sg-rk .tr{background:var(--soft);border-radius:4px;height:14px}.sg-rk .tr div{height:100%;border-radius:4px}
@@ -387,7 +390,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     for (let g = 0; g <= 4; g++) { const v = mx * g / 4, y = T + (H - B - T) * (1 - g / 4); bars += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${fm(v)}</text>`; }
     qs.forEach((q, i) => { let y = H - B; const x0 = L + i * bw + bw * 0.14;
       rows.forEach(r => { const p = r.m[q]; if (!p || !(p.rev > 0) || p.bad) return; const h = p.rev / mx * (H - B - T); y -= h;
-        bars += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.72).toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" fill="${r.col}"><title>${esc(r.name)} · ${qlabel(q)}\n₹${fm(p.rev)} Cr\nQoQ ${p.qoq == null ? "–" : p.qoq + "%"} · YoY ${p.yoy == null ? "–" : p.yoy + "%"}</title></rect>`; });
+        bars += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.72).toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" fill="${r.col}" class="sg-b" data-n="${esc(r.name)}" data-q="${esc(qlabel(q))}" data-v="₹${fm(p.rev)} Cr" data-qoq="${p.qoq == null ? "–" : (p.qoq > 0 ? "+" : "") + p.qoq + "%"}" data-yoy="${p.yoy == null ? "–" : (p.yoy > 0 ? "+" : "") + p.yoy + "%"}" data-c="${r.col}"></rect>`; });
       if (i % 4 === (N - 1) % 4) bars += `<text x="${(x0 + bw * 0.36).toFixed(1)}" y="${H - 8}" text-anchor="middle">${qlabel(q).replace(" ", " '").replace(/ '20/, " '")}</text>`; });
     const chart = `<div class="sg-w"><svg class="sg-bars" viewBox="0 0 ${W} ${H}" style="min-width:560px;width:100%;display:block" role="img" aria-label="Segment revenue by quarter">${bars}</svg></div>`;
     const leg = `<div class="sg-leg">${rows.map(r => `<span><i style="background:${r.col}"></i>${esc(r.name)}</span>`).join("")}</div>`;
@@ -423,11 +426,27 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       <div class="dsec"><h3>By financial year</h3></div>${atable}
       <p class="sg-note">Segment names are exactly as the company reports them, so they differ from company to company. Revenue is before inter-segment sales are removed, so shares are of the segment total.${gaps ? " A dash means the segment was not reported on the same basis in that period (added, renamed, merged or restated), so growth is not shown." : ""}</p>`;
   }
+  // instant hover/tap tooltip on the stacked columns: which segment, which quarter, revenue, QoQ, YoY
+  function segTip(root) {
+    let tip = document.getElementById("sg-tip"); if (!tip) { tip = document.createElement("div"); tip.id = "sg-tip"; document.body.appendChild(tip); }
+    const svg = root.querySelector(".sg-bars"); if (!svg) return;
+    const show = (b, x, y) => { const d = b.dataset;
+      tip.innerHTML = `<b><i style="background:${d.c}"></i>${d.n}</b><span>${d.q}</span><br>${d.v}<br><span>QoQ</span> ${d.qoq} · <span>YoY</span> ${d.yoy}`;
+      tip.style.display = "block"; const w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, x + 14)) + "px"; tip.style.top = Math.max(6, y - h - 12 < 6 ? y + 16 : y - h - 12) + "px";
+      svg.classList.add("hv"); svg.querySelectorAll(".sg-b.on").forEach(e => e.classList.remove("on")); b.classList.add("on"); };
+    const hide = () => { tip.style.display = "none"; svg.classList.remove("hv"); svg.querySelectorAll(".sg-b.on").forEach(e => e.classList.remove("on")); };
+    svg.addEventListener("mousemove", e => { const b = e.target.closest(".sg-b"); b ? show(b, e.clientX, e.clientY) : hide(); });
+    svg.addEventListener("mouseleave", hide);
+    svg.addEventListener("click", e => { const b = e.target.closest(".sg-b"); b ? show(b, e.clientX, e.clientY) : hide(); });
+    document.addEventListener("scroll", hide, { passive: true });
+  }
   function loadSegments(sym) {
     MM.getJSON("seg/" + sym + ".json").then(sg => {
       if (!sg || !sg.quarterly || !sg.quarterly.length) return;
       const el = document.getElementById("seg"); if (!el) return;
       el.innerHTML = segments(sg); el.classList.remove("nodata"); el.querySelectorAll(".sg-w").forEach(w => { w.scrollLeft = w.scrollWidth; });
+      segTip(el);
       const t = document.querySelector('#tabs2 a[data-t="seg"]'); if (t) t.classList.remove("nodata");
     }).catch(() => {});
   }
