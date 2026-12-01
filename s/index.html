@@ -91,6 +91,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
 .bst{text-decoration:none;color:var(--mint-d)}.bst-forming{color:var(--amber)}.bst-played{color:var(--muted)}
 .qstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0 0 12px}
 .qstrip div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}.qstrip span{display:block;font-size:12px;color:var(--muted)}.qstrip b{font-size:15px;font-variant-numeric:tabular-nums}
+.gl{font-size:10px;font-weight:700;color:var(--mint-d);background:#e8f7f0;border-radius:4px;padding:1px 5px;margin-left:4px}
 .vsw{display:flex;gap:10px;align-items:center;padding:0 16px 8px;flex-wrap:wrap}
 .cav{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.cav .k{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--soft);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 .docs h3{font-size:14px;margin:0;padding:12px 16px 4px;color:var(--muted)}
@@ -521,16 +522,17 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const gr = (a, b) => a != null && b != null && b > 0 ? (a / b - 1) * 100 : null;
     const sb = (a, b) => a == null || b == null ? null : a - b;
     const rt = (a, b) => a == null || !b || b <= 0 ? null : a / b * 100;
-    const F = f => o => o.d[f], G = f => o => gr(o.d[f], o.yoy && o.yoy[f]);
+    const F = f => o => o.d[f], G = f => o => gr(o.d[f], o.yoy && o.yoy[f]), Q = f => o => gr(o.d[f], o.qoq && o.qoq[f]);
+    const qr = (t, f, par) => quarterly ? [[t, "%", Q(f), { sub: 1, col: 1, g: "q", ...(par ? { par } : {}) }]] : [];
     const tax = o => sb(o.d.pbt, o.d.pat);
     const lines = [
       ["Revenue", "Cr", F("sales"), { b: 1 }],
-      ["Revenue Growth", "%", G("sales"), { sub: 1, col: 1 }],
+      ["Revenue Growth", "%", G("sales"), { sub: 1, col: 1, g: "y" }], ...qr("Revenue Growth", "sales"),
       ...(L ? [["Interest Expended", "Cr", F("fin")], ["Expenses", "Cr", o => bank ? (o.d.sales == null || o.d.oi == null || o.d.fin == null || o.d.op == null ? null : o.d.sales + o.d.oi - o.d.fin - o.d.op) : sb(sb(o.d.sales, o.d.op), o.d.fin)],
                ["Financing Profit", "Cr", F("op"), { b: 1, kids: "op" }], ["FPM", "%", o => rt(o.d.op, o.d.sales), { sub: 1 }]]
             : [["Expenses", "Cr", o => sb(o.d.sales, o.d.op)], ["Operating Profit", "Cr", F("op"), { b: 1, kids: "op" }],
                ["OPM", "%", o => rt(o.d.op, o.d.sales), { sub: 1 }]]),
-      ["Profit Growth YoY", "%", G("op"), { sub: 1, par: "op", col: 1 }],
+      ["Profit Growth", "%", G("op"), { sub: 1, par: "op", col: 1, g: "y" }], ...qr("Profit Growth", "op", "op"),
       ["Other Income", "Cr", F("oi"), { kids: "oi" }],
       ["Share of PBT", "%", o => rt(o.d.oi, o.d.pbt), { sub: 1, par: "oi" }],
       ...(bank ? [] : [["Depreciation", "Cr", F("dep")]]),
@@ -540,12 +542,11 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       ["Tax", "Cr", tax, { kids: "tax" }],
       ["Tax Rate", "%", o => rt(tax(o), o.d.pbt), { sub: 1, par: "tax" }],
       ["PAT", "Cr", F("pat"), { b: 1, kids: "pat" }],
-      ["PAT Growth YoY", "%", G("pat"), { sub: 1, col: 1 }],
+      ["PAT Growth", "%", G("pat"), { sub: 1, col: 1, g: "y" }], ...qr("PAT Growth", "pat"),
       ["NPM", "%", o => rt(o.d.pat, o.d.sales), { sub: 1, col: 1 }],
-      quarterly ? ["PAT Growth QoQ", "%", o => gr(o.d.pat, o.qoq && o.qoq.pat), { sub: 1, par: "pat", col: 1 }]
-                : ["PAT 3-Year CAGR", "%", o => { const a = o.d.pat, b = o.y3 && o.y3.pat; return a > 0 && b > 0 ? ((a / b) ** (1 / 3) - 1) * 100 : null; }, { sub: 1, par: "pat", col: 1 }],
+      ...(quarterly ? [] : [["PAT 3-Year CAGR", "%", o => { const a = o.d.pat, b = o.y3 && o.y3.pat; return a > 0 && b > 0 ? ((a / b) ** (1 / 3) - 1) * 100 : null; }, { sub: 1, par: "pat", col: 1 }]]),
       ["EPS", "₹", F("eps"), { kids: "eps" }],
-      ["EPS Growth YoY", "%", G("eps"), { sub: 1, par: "eps", col: 1 }],
+      ["EPS Growth", "%", G("eps"), { sub: 1, par: "eps", col: 1, g: "y" }], ...qr("EPS Growth", "eps", "eps"),
     ];
     const chev = '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     return lines.map(([t, u, f, o]) => {
@@ -558,7 +559,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
         else h = u === "Cr" && Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-IN") : Number(v).toLocaleString("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: u === "₹" ? 2 : 1 });
         const c = (p.old ? "qold " : "") + (o.col && v != null ? cls(v) : "");
         return `<td${c ? ` class="${c.trim()}"` : ""}${p.old ? " hidden" : ""}>${h}</td>`; }).join("");
-      return `<tr class="${o.b ? "b " : ""}${o.sub ? "sub" : ""}"${o.par ? ` data-par="${o.par}" hidden` : ""}><td>${t} <u>${u}</u>${o.kids ? `<button class="chev" data-k="${o.kids}" aria-label="Show more rows">${chev}</button>` : ""}</td>${cells}</tr>`;
+      return `<tr class="${o.b ? "b " : ""}${o.sub ? "sub" : ""}${o.g ? " g" + o.g : ""}"${o.par ? ` data-par="${o.par}" hidden` : ""}><td>${t}${o.g && quarterly ? ` <span class="gl">${o.g === "y" ? "YoY" : "QoQ"}</span>` : ""} <u>${u}</u>${o.kids ? `<button class="chev" data-k="${o.kids}" aria-label="Show more rows">${chev}</button>` : ""}</td>${cells}</tr>`;
     }).join("");
   }
 
@@ -595,7 +596,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       <div class="vsw"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div></div>
       ${qoqBox(qs, by, yago)}
       <div class="qchart">${bars(qs, "sales", "Sales per quarter")}${bars(qs, "pat", "Net profit per quarter")}</div>
-      <div class="tscroll qtable pln" id="qtn"><table>${thead}<tbody>${rows}</tbody></table></div>
+      <div class="tscroll qtable pln" id="qtn" data-g="y"><table>${thead}<tbody>${rows}</tbody></table></div>
       <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
       ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${qs.length} quarters</button>` : ""}
       <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, revenue = interest earned, financing profit = profit before provisions (after other income) and expenses = operating expenses. For NBFCs and other lenders, financing profit = revenue minus interest and other expenses (before other income and depreciation). For insurers, operating profit = profit before tax and other income (after interest cost)."}</div>`;
