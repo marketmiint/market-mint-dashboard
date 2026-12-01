@@ -695,7 +695,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
       os.push({ date: x.d, client: "", work: x.tx || "Order win", value_cr: x.v, source: x.u && x.u !== "-" ? x.u : "" });
     });
     os.sort((x, y) => String(y.date) < String(x.date) ? -1 : 1);
-    if (!os.length) return `<h2>Order wins</h2><div class="empty">No order wins found in NSE filings. Companies that announce orders on NSE show up here.</div>`;
+    if (!os.length) return `<h2>Order wins</h2><div class="empty">NSE has no order announcements on record for this company, from 2005 to today. Only companies that announce orders to the exchange have entries here.</div>`;
     const tot = os.reduce((s, o) => s + (o.value_cr || 0), 0);
     return `<h2>Order wins <small>${os.length} since ${String(os[os.length - 1].date || "").slice(0, 4)} · ${crs(tot)} in all</small></h2>
       ${os.map(o => `<div class="item"><div class="amt">${o.value_cr == null ? "–" : crs(o.value_cr)}</div><div class="main">
