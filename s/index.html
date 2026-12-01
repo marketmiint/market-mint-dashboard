@@ -78,7 +78,7 @@ main#app{max-width:none!important;width:100%;padding-left:24px;padding-right:24p
 .nf h1{margin-bottom:8px}.nf .hs2{display:block;position:relative;margin-top:18px}
 .nf input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font:inherit;font-size:16px;outline:none}
 .nf input:focus{border-color:var(--mint-d)}
-section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
+section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
 .bst{text-decoration:none;color:var(--mint-d)}.bst-forming{color:var(--amber)}.bst-played{color:var(--muted)}
 .qstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0 0 12px}
 .qstrip div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}.qstrip span{display:block;font-size:12px;color:var(--muted)}.qstrip b{font-size:15px;font-variant-numeric:tabular-nums}
@@ -268,25 +268,38 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       const sc = document.querySelector("#results .qtable"); if (sc) sc.scrollLeft = sc.scrollWidth;
     };
 
-    // one section at a time, like tabs (hash = tab, so links and back button work)
-    const IDS = ["overview", "results", "pl", "bs", "cf", "shp", "ca", "docs", "orders", "peers"];
-    let lastFin = "overview";
-    const showTab = (id, push) => {
+    // Financials = one long page (Overview, Quarterly results, Profit & loss, Balance sheet, Cash flow, Shareholding): scroll through it,
+    // the sub-tabs jump to a part and follow where you are. The other main tabs show one section each.
+    const IDS = ["overview", "results", "pl", "bs", "cf", "shp", "ca", "docs", "orders", "peers"], FIN = ["overview", "results", "pl", "bs", "cf", "shp"];
+    let lastFin = "overview", inFin = false, jumping = 0;
+    const markSub = id => document.querySelectorAll("#tabs2 a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
+    const showTab = (id, push, jump) => {
       if (!IDS.includes(id)) id = "overview";
-      const fin = ["overview", "results", "pl", "bs", "cf", "shp"].includes(id), main = fin ? "fin" : id;
-      document.getElementById("qstrip").classList.toggle("hid", !["results", "pl", "bs", "cf"].includes(id));
+      const fin = FIN.includes(id), main = fin ? "fin" : id, was = inFin;
+      inFin = fin;
+      document.getElementById("qstrip").classList.toggle("hid", !fin);
       if (fin) lastFin = id;
       if (id === "ca" || id === "docs") loadEvents(c);
-      IDS.forEach(i => document.getElementById(i).classList.toggle("hid", i !== id));
+      IDS.forEach(i => document.getElementById(i).classList.toggle("hid", fin ? !FIN.includes(i) : i !== id));
       document.querySelectorAll("#tabs1 a").forEach(a => a.classList.toggle("on", a.dataset.t === main));
-      document.querySelectorAll("#tabs2 a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
+      markSub(id);
       document.getElementById("tabs2").classList.toggle("hid", !fin);
       if (push) history.replaceState(null, "", location.pathname + location.search + "#" + id);
       dispatchEvent(new Event("resize"));
-      if (id === "results") { const sc = document.querySelector("#results .qtable"); if (sc) sc.scrollLeft = sc.scrollWidth; }
+      if (fin && !was) { const sc = document.querySelector("#results .qtable:not(.hid)"); if (sc) sc.scrollLeft = sc.scrollWidth; }
+      if (jump) { jumping = Date.now(); const el = document.getElementById(id);
+        if (fin && id !== "overview") el.scrollIntoView({ behavior: "smooth", block: "start" }); else window.scrollTo({ top: 0, behavior: fin ? "smooth" : "auto" }); }
     };
-    document.querySelectorAll(".subnav a").forEach(a => a.onclick = e => { e.preventDefault(); let t = a.dataset.t; if (t === "fin") t = lastFin; showTab(t, true); window.scrollTo({ top: 0 }); });
-    const hv = location.hash.slice(1); showTab(hv === "fin" ? "overview" : hv);
+    document.querySelectorAll(".subnav a").forEach(a => a.onclick = e => { e.preventDefault(); let t = a.dataset.t; if (t === "fin") t = "overview"; showTab(t, true, true); });
+    // follow the scroll: highlight the part of the page you are reading
+    let tick = 0;
+    addEventListener("scroll", () => { if (!inFin || tick) return; tick = requestAnimationFrame(() => { tick = 0;
+      if (Date.now() - jumping < 900) return;
+      const line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh")) || 63) + 130;
+      let cur = "overview"; for (const i of FIN) { const r = document.getElementById(i).getBoundingClientRect(); if (r.top <= line) cur = i; }
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = "shp";
+      if (cur !== lastFin) { lastFin = cur; markSub(cur); history.replaceState(null, "", location.pathname + location.search + "#" + cur); } }); }, { passive: true });
+    const hv = location.hash.slice(1); showTab(hv === "fin" ? "overview" : hv, false, hv && hv !== "fin" && hv !== "overview" && FIN.includes(hv));
   }
 
 
