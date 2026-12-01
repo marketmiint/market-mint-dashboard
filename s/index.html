@@ -283,7 +283,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
       inFin = fin;
       document.getElementById("qstrip").classList.toggle("hid", !fin);
       if (fin) lastFin = id;
-      if (id === "ca" || id === "docs") loadEvents(c);
+      if (id === "ca" || id === "docs" || id === "orders") loadEvents(c);
       IDS.forEach(i => document.getElementById(i).classList.toggle("hid", fin ? !FIN.includes(i) : i !== id));
       document.querySelectorAll("#tabs1 a").forEach(a => a.classList.toggle("on", a.dataset.t === main));
       markSub(id);
@@ -595,6 +595,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
     evP = fetch(MM.DATA + "events/" + encodeURIComponent(sym) + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(async E => {
       const D = await fetch(MM.DATA + "docs/" + encodeURIComponent(sym) + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
       document.getElementById("ca").innerHTML = actions(E, c); document.getElementById("docs").innerHTML = docsHtml(E, D, c);
+      document.getElementById("orders").innerHTML = orders(c.orders, c.name, E);
       const dbox = document.getElementById("docs");
       dbox.onclick = e => { const sm = e.target.closest("[data-sum]"); if (sm) { const box = dbox.querySelector("#qsum"), on = sm.classList.contains("on");
         dbox.querySelectorAll("[data-sum]").forEach(x => x.classList.remove("on"));
@@ -682,11 +683,22 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
       </tbody></table></div><div class="note">From the company's NSE shareholding filings.</div>`;
   }
 
-  function orders(os, name) {
-    if (!(os && os.length)) return `<h2>Order wins</h2><div class="empty">No order wins found in NSE filings. Companies that announce orders on NSE show up here.</div>`;
+  function orders(os0, name, E) {
+    // our own order records first, then every order filing NSE has on record (back to 2005) that we do not already have
+    const os = (os0 || []).slice();
+    const have = new Set(os.map(o => String(o.source || "")).filter(Boolean)), days = {};
+    os.forEach(o => { (days[String(o.date).slice(0, 10)] = days[String(o.date).slice(0, 10)] || []).push(o.value_cr); });
+    ((E && E.o) || []).forEach(x => {
+      if (x.u && have.has(x.u)) return;
+      const same = days[x.d];
+      if (same && (x.v == null || same.some(v => v != null && Math.abs(v - x.v) <= Math.max(1, x.v * .02)) || same.length)) return;
+      os.push({ date: x.d, client: "", work: x.tx || "Order win", value_cr: x.v, source: x.u && x.u !== "-" ? x.u : "" });
+    });
+    os.sort((x, y) => String(y.date) < String(x.date) ? -1 : 1);
+    if (!os.length) return `<h2>Order wins</h2><div class="empty">No order wins found in NSE filings. Companies that announce orders on NSE show up here.</div>`;
     const tot = os.reduce((s, o) => s + (o.value_cr || 0), 0);
     return `<h2>Order wins <small>${os.length} since ${String(os[os.length - 1].date || "").slice(0, 4)} · ${crs(tot)} in all</small></h2>
-      ${os.map(o => `<div class="item"><div class="amt">${crs(o.value_cr)}</div><div class="main">
+      ${os.map(o => `<div class="item"><div class="amt">${o.value_cr == null ? "–" : crs(o.value_cr)}</div><div class="main">
         <b>${esc(o.client || "Order win")}</b>${o.work ? `<div class="sub">${esc(o.work)}</div>` : ""}
         <div class="meta"><span>${fmtDate(o.date)}</span>${o.pct != null ? `<span>${o.pct}% of yearly revenue</span>` : ""}
           ${o.source ? `<a href="${esc(o.source)}" target="_blank" rel="noopener">Filing</a>` : ""}
