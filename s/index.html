@@ -33,6 +33,18 @@ h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .pln button.chev svg{transition:transform .15s}.pln button.chev.open svg{transform:rotate(180deg)}
 .pln th.ttm{color:var(--ink)}
 @media (max-width:520px){.pln td:first-child{min-width:176px;font-size:13.5px}.pln td,.pln th{padding-left:10px;padding-right:10px}}
+.nodata{display:none!important}
+.sg-top{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:center;margin:6px 0 14px}
+.sg-top svg{display:block;max-width:100%}.sg-top>div{min-width:0;max-width:100%}
+.sg-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin:6px 0 2px}.sg-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sg-chips span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.sg-w{overflow-x:auto;-webkit-overflow-scrolling:touch}.sg-t{border-collapse:collapse;width:100%;font-size:13.5px;white-space:nowrap}
+.sg-t th,.sg-t td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line)}.sg-t th{color:var(--muted);font-weight:600;font-size:12.5px;background:var(--soft)}
+.sg-t th:first-child,.sg-t td:first-child{text-align:left;position:sticky;left:0;background:var(--card,#fff);font-weight:600;white-space:normal;min-width:150px;max-width:230px;z-index:1}.sg-t th:first-child{background:var(--soft)}
+.sg-t i.d{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.sg-note{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.sg-bars text{font-size:10px;fill:var(--muted)}
+@media (max-width:640px){.sg-top{grid-template-columns:minmax(0,1fr)}.sg-top>div:first-child{display:flex;justify-content:center}}
 .subnav{position:sticky;top:var(--hh,63px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow)}
 .hid{display:none!important}
 .subnav .in.sub{border-top:1px solid var(--line)}.subnav .in.sub a{font-size:13px;font-weight:500;padding:10px 16px 8px}
@@ -184,7 +196,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const px = c.px || {}, k = c.key || {}, h = c.hist || {};
     const web = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(c.web || "") ? (/^http/.test(c.web) ? c.web : "https://" + c.web) : "";
     const TABS = [["fin", "Financials"], ["docs", "Documents"], ["ca", "Corporate actions"], ["orders", "Order wins"], ["peers", "Peers"]];
-    const SUBS = [["overview", "Overview"], ["results", "Quarterly results"], ["pl", "Profit & loss"], ["bs", "Balance sheet"], ["cf", "Cash flow"], ["shp", "Shareholding"]];
+    const SUBS = [["overview", "Overview"], ["results", "Quarterly results"], ["pl", "Profit & loss"], ["seg", "Segments"], ["bs", "Balance sheet"], ["cf", "Cash flow"], ["shp", "Shareholding"]];
     // numbers from our own quarterly filings (Yahoo's trailing numbers are blank or capped for newer listings)
     const hq = (h.quarters || []).slice().sort((a, b) => a.q < b.q ? -1 : 1), lq = hq[hq.length - 1];
     const l4 = hq.slice(-4), sum4 = f => l4.length === 4 && l4.every(q => q[f] != null) ? l4.reduce((a, q) => a + q[f], 0) : null;
@@ -237,6 +249,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       <div id="qstrip" class="qstrip hid"><div><span>P/E</span><b>${peT(peNow)}</b></div><div><span>P/E vs 5Y median</span><b id="qmed">–</b></div><div><span>ROE</span><b>${pct(k.roe, 1, false)}</b></div><div><span>ROCE</span><b>${pct(k.roce, 1, false)}</b></div><div><span>Debt / equity</span><b>${x(k.de, 2)}</b></div><div><span>OPM (last qtr)</span><b>${opmL == null ? "–" : opmL.toFixed(1) + "%"}</b></div><div><span>Net margin (12m)</span><b>${marg == null ? "–" : pct(marg, 1, false)}</b></div></div>
       <section id="results" class="panel">${quarterly(h)}${resultsPosted(c.results, c.next, c.name)}</section>
       <section id="pl" class="panel">${yearly(h, c.annual)}</section>
+      <section id="seg" class="panel nodata"></section>
       <section id="bs" class="panel">${balance(c.annual)}</section>
       <section id="cf" class="panel">${cashflow(c.annual)}</section>
       <section id="ca" class="panel"><h2>Corporate actions</h2><div class="empty">Loading…</div></section>
@@ -308,7 +321,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
 
     // Financials = one long page (Overview, Quarterly results, Profit & loss, Balance sheet, Cash flow, Shareholding): scroll through it,
     // the sub-tabs jump to a part and follow where you are. The other main tabs show one section each.
-    const IDS = ["overview", "results", "pl", "bs", "cf", "shp", "ca", "docs", "orders", "peers"], FIN = ["overview", "results", "pl", "bs", "cf", "shp"];
+    const IDS = ["overview", "results", "pl", "seg", "bs", "cf", "shp", "ca", "docs", "orders", "peers"], FIN = ["overview", "results", "pl", "seg", "bs", "cf", "shp"];
     let lastFin = "overview", inFin = false, jumping = 0;
     const markSub = id => document.querySelectorAll("#tabs2 a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
     const showTab = (id, push, jump) => {
@@ -334,12 +347,72 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     addEventListener("scroll", () => { if (!inFin || tick) return; tick = requestAnimationFrame(() => { tick = 0;
       if (Date.now() - jumping < 900) return;
       const line = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh")) || 63) + 130;
-      let cur = "overview"; for (const i of FIN) { const r = document.getElementById(i).getBoundingClientRect(); if (r.top <= line) cur = i; }
+      let cur = "overview"; for (const i of FIN) { if (document.getElementById(i).classList.contains("nodata")) continue; const r = document.getElementById(i).getBoundingClientRect(); if (r.top <= line) cur = i; }
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = "shp";
       if (cur !== lastFin) { lastFin = cur; markSub(cur); history.replaceState(null, "", location.pathname + location.search + "#" + cur); } }); }, { passive: true });
+    document.querySelector('#tabs2 a[data-t="seg"]').classList.add("nodata"); loadSegments(c.sym);
     const hv = location.hash.slice(1); showTab(hv === "fin" ? "overview" : hv, false, hv && hv !== "fin" && hv !== "overview" && FIN.includes(hv));
   }
 
+
+
+  // ---- business segments: the company's own segment names, 20 quarters, QoQ + YoY (data built by site/segments.py)
+  const SEGCOL = ["#0f9d8a", "#3b6fd4", "#e08a1e", "#8e5bd1", "#d6456b", "#5c9e31", "#2aa7c9", "#a8793a", "#6b7685", "#c2b020"];
+  function segments(sg) {
+    const fm = v => v == null ? "–" : Math.round(v).toLocaleString("en-IN");
+    const pc = v => v == null ? `<span style="color:var(--muted)">–</span>` : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
+    const qs = sg.quarters, last = sg.latest, N = qs.length;
+    const rows = sg.quarterly.map((r, i) => { const m = {}; r.points.forEach(p => m[p.p] = p); return { name: r.segment, m, col: SEGCOL[i % SEGCOL.length], cur: m[last] }; });
+    const tot = rows.reduce((a, r) => a + (r.cur && r.cur.rev > 0 ? r.cur.rev : 0), 0) || 1;
+    // donut of the latest quarter
+    let ang = -Math.PI / 2, arcs = "";
+    rows.filter(r => r.cur && r.cur.rev > 0).forEach(r => {
+      const f = r.cur.rev / tot, a2 = ang + f * 2 * Math.PI, big = f > 0.5 ? 1 : 0, R = 90, r0 = 56, cx = 100, cy = 100;
+      const pt = (rad, a) => (cx + rad * Math.cos(a)).toFixed(2) + " " + (cy + rad * Math.sin(a)).toFixed(2);
+      arcs += f > 0.9995 ? `<circle cx="100" cy="100" r="73" fill="none" stroke="${r.col}" stroke-width="34"/>`
+        : `<path d="M${pt(R, ang)}A${R} ${R} 0 ${big} 1 ${pt(R, a2)}L${pt(r0, a2)}A${r0} ${r0} 0 ${big} 0 ${pt(r0, ang)}Z" fill="${r.col}"><title>${esc(r.name)}: ${(f * 100).toFixed(1)}%</title></path>`;
+      ang = a2; });
+    const donut = `<svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Revenue share by segment">${arcs}<text x="100" y="97" text-anchor="middle" style="font-size:11px;fill:var(--muted)">${esc(qlabel(last))}</text><text x="100" y="116" text-anchor="middle" style="font-size:15px;font-weight:800;fill:var(--ink)">₹${fm(tot)} Cr</text></svg>`;
+    // stacked bars, one per quarter
+    const W = 720, H = 230, L = 46, B = 26, T = 8, bw = (W - L - 6) / N;
+    const sums = qs.map(q => rows.reduce((a, r) => a + (r.m[q] && r.m[q].rev > 0 && !r.m[q].bad ? r.m[q].rev : 0), 0)), mx = Math.max(...sums, 1);
+    let bars = "";
+    for (let g = 0; g <= 4; g++) { const v = mx * g / 4, y = T + (H - B - T) * (1 - g / 4); bars += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${fm(v)}</text>`; }
+    qs.forEach((q, i) => { let y = H - B; const x0 = L + i * bw + bw * 0.14;
+      rows.forEach(r => { const p = r.m[q]; if (!p || !(p.rev > 0) || p.bad) return; const h = p.rev / mx * (H - B - T); y -= h;
+        bars += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.72).toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" fill="${r.col}"><title>${esc(r.name)} · ${qlabel(q)}\n₹${fm(p.rev)} Cr\nQoQ ${p.qoq == null ? "–" : p.qoq + "%"} · YoY ${p.yoy == null ? "–" : p.yoy + "%"}</title></rect>`; });
+      if (i % 4 === (N - 1) % 4) bars += `<text x="${(x0 + bw * 0.36).toFixed(1)}" y="${H - 8}" text-anchor="middle">${qlabel(q).replace(" ", " '").replace(/ '20/, " '")}</text>`; });
+    const chart = `<div class="sg-w"><svg class="sg-bars" viewBox="0 0 ${W} ${H}" style="min-width:560px;width:100%;display:block" role="img" aria-label="Segment revenue by quarter">${bars}</svg></div>`;
+    const leg = `<div class="sg-leg">${rows.map(r => `<span><i style="background:${r.col}"></i>${esc(r.name)}</span>`).join("")}</div>`;
+    // table: latest quarter with QoQ / YoY / 5-year CAGR / margin
+    const cagr = r => { const pts = r.points.filter(p => p.rev > 0 && !p.bad); if (pts.length < 2) return null; const a = pts[0], b = pts[pts.length - 1];
+      const yrs = (new Date(b.p) - new Date(a.p)) / 31557600000; return yrs >= 2 && b.p === last ? (Math.pow(b.rev / a.rev, 1 / yrs) - 1) * 100 : null; };
+    const trs = rows.map((r, i) => { const c0 = r.cur || {}, cg = cagr(sg.quarterly[i]);
+      return `<tr><td><i class="d" style="background:${r.col}"></i>${esc(r.name)}</td><td>${c0.rev > 0 ? fm(c0.rev) : "–"}</td><td>${c0.rev > 0 ? (c0.rev / tot * 100).toFixed(1) + "%" : "–"}</td><td>${pc(c0.qoq)}</td><td>${pc(c0.yoy)}</td><td>${pc(cg == null ? null : +cg.toFixed(1))}</td><td>${c0.ebit != null && c0.rev > 0 ? (c0.ebit / c0.rev * 100).toFixed(1) + "%" : "–"}</td></tr>`; }).join("");
+    const table = `<div class="sg-w"><table class="sg-t"><thead><tr><th>Segment (₹ Cr, ${esc(qlabel(last))})</th><th>Revenue</th><th>Share</th><th>QoQ</th><th>YoY</th><th>CAGR</th><th>Margin</th></tr></thead><tbody>${trs}</tbody></table></div>`;
+    // financial years
+    const yrs = sg.years || [];
+    const atrs = sg.annual.map((r, i) => { const m = {}; r.points.forEach(p => m[p.p] = p);
+      return `<tr><td><i class="d" style="background:${SEGCOL[i % SEGCOL.length]}"></i>${esc(r.segment)}</td>${yrs.map(y => { const p = m[y]; return `<td>${p && p.rev != null ? fm(p.rev) + `<br><small>${pc(p.yoy)}</small>` : "–"}</td>`; }).join("")}</tr>`; }).join("");
+    const atable = `<div class="sg-w"><table class="sg-t"><thead><tr><th>Financial year (₹ Cr)</th>${yrs.map(y => `<th>${y}</th>`).join("")}</tr></thead><tbody>${atrs}</tbody></table></div>`;
+    // fastest / slowest by YoY
+    const g = rows.filter(r => r.cur && r.cur.yoy != null && r.cur.rev / tot >= 0.05).sort((a, b) => b.cur.yoy - a.cur.yoy);
+    const chips = g.length >= 2 ? `<div class="sg-chips"><span>Fastest growing: <b>${esc(g[0].name)}</b> <span class="up">${g[0].cur.yoy > 0 ? "+" : ""}${g[0].cur.yoy.toFixed(1)}% YoY</span></span><span>Slowest: <b>${esc(g[g.length - 1].name)}</b> <span class="${cls(g[g.length - 1].cur.yoy)}">${g[g.length - 1].cur.yoy > 0 ? "+" : ""}${g[g.length - 1].cur.yoy.toFixed(1)}% YoY</span></span></div>` : "";
+    const gaps = sg.quarterly.some(r => r.points.some(p => p.rev == null || p.bad));
+    return `<h2>Business segments <small>from the company's own filings</small></h2>
+      ${chips}<div class="sg-top"><div>${donut}</div><div><div class="dsec" style="margin-top:0"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}</div></div>${leg}
+      <div class="dsec"><h3>Latest quarter</h3></div>${table}
+      <div class="dsec"><h3>By financial year</h3></div>${atable}
+      <p class="sg-note">Segment names are exactly as the company reports them, so they differ from company to company. Revenue is before inter-segment sales are removed, so shares are of the segment total.${gaps ? " A dash means the segment was not reported on the same basis in that period (added, renamed, merged or restated), so growth is not shown." : ""}</p>`;
+  }
+  function loadSegments(sym) {
+    MM.getJSON("seg/" + sym + ".json").then(sg => {
+      if (!sg || !sg.quarterly || !sg.quarterly.length) return;
+      const el = document.getElementById("seg"); if (!el) return;
+      el.innerHTML = segments(sg); el.classList.remove("nodata"); el.querySelectorAll(".sg-w").forEach(w => { w.scrollLeft = w.scrollWidth; });
+      const t = document.querySelector('#tabs2 a[data-t="seg"]'); if (t) t.classList.remove("nodata");
+    }).catch(() => {});
+  }
 
   // ---- which indices the stock is in
   function indexTags(sym) {
