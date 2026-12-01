@@ -366,8 +366,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   const SEGCOL = ["#0f9d8a", "#3b6fd4", "#e08a1e", "#8e5bd1", "#d6456b", "#5c9e31", "#2aa7c9", "#a8793a", "#6b7685", "#c2b020"];
   function segments(sg) {
     const fm = v => v == null ? "–" : Math.round(v).toLocaleString("en-IN");
-    const dash = (why) => `<span class="sg-dash" title="${esc(why)}" style="cursor:help;border-bottom:1px dotted currentColor">–</span>`;
-    const pc = (v, why) => v == null ? `<span style="color:var(--muted);cursor:help" title="${esc(why || "Growth is not shown: it needs the same period a year earlier (or the previous quarter) reported on the same basis.")}">–</span>` : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
+    const dash = (why) => `<span class="dsh sg-dash" title="${esc(why)}" style="cursor:help;border-bottom:1px dotted currentColor">–</span>`;
+    const pc = (v, why) => v == null ? `<span class="dsh" style="color:var(--muted)" title="${esc(why || "Growth is not shown: it needs the same period a year earlier (or the previous quarter) reported on the same basis.")}">–</span>` : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
     const qs = sg.quarters, last = sg.latest, N = qs.length;
     const rows = sg.quarterly.map((r, i) => { const m = {}; r.points.forEach(p => m[p.p] = p); return { name: r.segment, m, col: SEGCOL[i % SEGCOL.length], cur: m[last] }; });
     const tot = rows.reduce((a, r) => a + (r.cur && r.cur.rev > 0 ? r.cur.rev : 0), 0) || 1;
