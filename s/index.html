@@ -384,7 +384,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       ang = a2; });
     const donut = `<svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Revenue share by segment">${arcs}<text x="100" y="97" text-anchor="middle" style="font-size:11px;fill:var(--muted)">${esc(qlabel(last))}</text><text x="100" y="116" text-anchor="middle" style="font-size:15px;font-weight:800;fill:var(--ink)">₹${fm(tot)} Cr</text></svg>`;
     // stacked bars, one per quarter
-    const W = 720, H = 230, L = 46, B = 26, T = 8, bw = (W - L - 6) / N;
+    const W = 720, H = 230, L = 58, B = 26, T = 8, bw = (W - L - 6) / N;
     const sums = qs.map(q => rows.reduce((a, r) => a + (r.m[q] && r.m[q].rev > 0 && !r.m[q].bad ? r.m[q].rev : 0), 0)), mx = Math.max(...sums, 1);
     let bars = "";
     for (let g = 0; g <= 4; g++) { const v = mx * g / 4, y = T + (H - B - T) * (1 - g / 4); bars += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L - 6}" y="${y + 3}" text-anchor="end">${fm(v)}</text>`; }
@@ -421,10 +421,10 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const rank = `<div class="dsec"><h3>${esc(qlabel(last))} · ranked</h3><span class="dn">₹ Cr · YoY</span></div><div class="sg-rank">${rk.map(r => { const y = r.cur.yoy; return `<div class="sg-rk"><div class="nm"><i style="background:${r.col}"></i><span title="${esc(r.name)}">${esc(r.name)}</span></div><div class="tr"><div style="width:${Math.max(r.cur.rev / rmx * 100, 1.5).toFixed(1)}%;background:${r.col}"></div></div><div class="v">${fm(r.cur.rev)}</div><div class="y">${y == null ? "–" : `<span class="${cls(y)}">${y > 0 ? "▲" : "▼"} ${Math.abs(y).toFixed(1)}%</span>`}</div></div>`; }).join("")}<div class="sg-tot">Total ₹${fm(tot)} Cr</div></div>`;
     const gaps = sg.quarterly.some(r => r.points.some(p => p.rev == null || p.bad));
     return `<h2>Business segments <small>from the company's own filings</small></h2>
-      ${chips}${rank}<div class="dsec"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}${leg}
+      <div class="pad">${chips}${rank}<div class="dsec"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}${leg}
       <div class="dsec"><h3>Latest quarter</h3></div>${table}
       <div class="dsec"><h3>By financial year</h3></div>${atable}
-      <p class="sg-note">Segment names are exactly as the company reports them, so they differ from company to company. Revenue is before inter-segment sales are removed, so shares are of the segment total.${gaps ? " A dash means the segment was not reported on the same basis in that period (added, renamed, merged or restated), so growth is not shown." : ""}</p>`;
+      <p class="sg-note">Segment names are exactly as the company reports them, so they differ from company to company. Revenue is before inter-segment sales are removed, so shares are of the segment total.${gaps ? " A dash means the segment was not reported on the same basis in that period (added, renamed, merged or restated), so growth is not shown." : ""}</p></div>`;
   }
   // instant hover/tap tooltip on the stacked columns: which segment, which quarter, revenue, QoQ, YoY
   function segTip(root) {
