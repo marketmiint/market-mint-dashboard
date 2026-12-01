@@ -434,7 +434,7 @@
     };
     const STATE = {};
     function colTools(t, key) {
-      const head = t.tHead; if (!head || !head.rows.length) return;
+      const head = t.tHead; if (!head || !head.rows.length || t.closest(".pln")) return;   // P&L-style tables (rows are line items) are not sortable
       const hr = head.rows[0], n = hr.cells.length;
       if ([...hr.cells].some(c => c.colSpan > 1) || head.rows.length > 1 && !head.querySelector(".cfrow")) return;
       const S = STATE[key] = STATE[key] || { f: {}, sort: null };

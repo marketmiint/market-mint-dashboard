@@ -24,6 +24,15 @@ h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .qtable td:first-child,.qtable th:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);font-weight:600}
 .qtable th:first-child{background:var(--soft)}
+.pln td u{text-decoration:none;color:var(--muted);font-size:12px;font-weight:500;margin-left:4px}
+.pln tr.b td{font-weight:800}
+.pln tr.sub td{font-weight:500}.pln tr.sub td:first-child{padding-left:30px}
+.pln tr[data-par],.pln tr[data-par] td:first-child{background:var(--soft)}
+.pln td:first-child{min-width:190px;white-space:nowrap}
+.pln button.chev{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:0 0 0 6px;line-height:1;vertical-align:middle}
+.pln button.chev svg{transition:transform .15s}.pln button.chev.open svg{transform:rotate(180deg)}
+.pln th.ttm{color:var(--ink)}
+@media (max-width:520px){.pln td:first-child{min-width:176px;font-size:13.5px}.pln td,.pln th{padding-left:10px;padding-right:10px}}
 .subnav{position:sticky;top:var(--hh,63px);z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;box-shadow:var(--shadow)}
 .hid{display:none!important}
 .subnav .in.sub{border-top:1px solid var(--line)}.subnav .in.sub a{font-size:13px;font-weight:500;padding:10px 16px 8px}
@@ -114,7 +123,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=d0a68778"></script>
+<script src="../assets/mm.js?v=d0a68779"></script>
 <script src="../assets/mmchart.js?v=b79fc789"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
@@ -198,7 +207,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
               <span class="muted" style="background:none" id="mklg"><b style="color:#1f6fd1;margin:0">●</b> order win &nbsp;<b style="color:#c98a0c;margin:0">●</b> result &nbsp;<b style="color:#7c3aed;margin:0">●</b> split / bonus</span></div></div>
           <div class="panel"><h2>Key numbers <small>trailing 12 months</small></h2>
             <div class="keys k4">
-              ${[["Market cap", crs(c.mcap)], ["P/E", peT(peNow)], ["P/B", x(k.pb)], ["EV/EBITDA", x(k.ev_ebitda)],
+              ${[["Market cap", crs(c.mcap)], ["P/E", peT(peNow)], ["Industry P/E", k.ind_pe == null ? "–" : `<span title="Median P/E of ${k.ind_n} peers in ${esc(c.yind || c.ind || "the industry")}">${x(k.ind_pe)}</span>`], ["P/B", x(k.pb)], ["EV/EBITDA", x(k.ev_ebitda)],
                  ["ROE", pct(k.roe, 1, false)], ["ROCE", pct(k.roce, 1, false)], ["Debt / equity", x(k.de, 2)], ["Dividend yield", pct(k.div, 2, false)],
                  ["Revenue (12 months)", crs(ttmS)], ["Net profit (12 months)", crs(ttmP)], ["Net margin", marg == null ? "–" : pct(marg, 1, false)], ["From 52-week high", pct(k.from_high)],
                  ["1-year return", `<span class="${cls((px.r || {})["1Y"])}">${pct((px.r || {})["1Y"])}</span>`], ["Promoter holding", ((c.shp || [])[0] || {}).prom == null ? "–" : c.shp[0].prom.toFixed(2) + "%"],
@@ -270,6 +279,9 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       if (pe && peRedraw) peRedraw(); else dispatchEvent(new Event("resize")); };
     peInit(c);
 
+    if (!window.__chev) { window.__chev = 1; document.addEventListener("click", e => { const b = e.target.closest("button.chev"); if (!b) return;
+      const on = b.classList.toggle("open"); b.closest("table").querySelectorAll(`tr[data-par="${b.dataset.k}"]`).forEach(r => r.hidden = !on); }); }
+    const ysc = document.getElementById("ytab"); if (ysc) ysc.scrollLeft = ysc.scrollWidth;
     // show all quarters
     const qv = document.getElementById("qv");
     if (qv) qv.onclick = e => { const b = e.target.closest("button"); if (!b) return;
@@ -497,6 +509,52 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     return `<svg viewBox="0 0 ${W} ${H}">${out}</svg>`;
   }
 
+  // Screener-style P&L rows (oldest column first). per = [{label, d, yoy, qoq, y3, old}]; arrows open the extra rows under a line.
+  function pnlBody(per, quarterly) {
+    const last = per.length ? per[per.length - 1].d : {};
+    const L = last.fin != null && last.sales && last.fin >= 0.25 * Math.abs(last.sales);
+    const gr = (a, b) => a != null && b != null && b > 0 ? (a / b - 1) * 100 : null;
+    const sb = (a, b) => a == null || b == null ? null : a - b;
+    const rt = (a, b) => a == null || !b || b <= 0 ? null : a / b * 100;
+    const F = f => o => o.d[f], G = f => o => gr(o.d[f], o.yoy && o.yoy[f]);
+    const tax = o => sb(o.d.pbt, o.d.pat);
+    const lines = [
+      ["Revenue", "Cr", F("sales"), { b: 1 }],
+      ["Revenue Growth", "%", G("sales"), { sub: 1, col: 1 }],
+      ...(L ? [["Interest Expended", "Cr", F("fin")], ["Expenses", "Cr", o => sb(sb(o.d.sales, o.d.op), o.d.fin)],
+               ["Financing Profit", "Cr", F("op"), { b: 1, kids: "op" }], ["FPM", "%", o => rt(o.d.op, o.d.sales), { sub: 1 }]]
+            : [["Expenses", "Cr", o => sb(o.d.sales, o.d.op)], ["Operating Profit", "Cr", F("op"), { b: 1, kids: "op" }],
+               ["OPM", "%", o => rt(o.d.op, o.d.sales), { sub: 1 }]]),
+      ["Profit Growth YoY", "%", G("op"), { sub: 1, par: "op", col: 1 }],
+      ["Other Income", "Cr", F("oi"), { kids: "oi" }],
+      ["Share of PBT", "%", o => rt(o.d.oi, o.d.pbt), { sub: 1, par: "oi" }],
+      ["Depreciation", "Cr", F("dep")],
+      ...(L ? [] : [["Interest", "Cr", F("fin")]]),
+      ["PBT", "Cr", F("pbt")],
+      ["Tax", "Cr", tax, { kids: "tax" }],
+      ["Tax Rate", "%", o => rt(tax(o), o.d.pbt), { sub: 1, par: "tax" }],
+      ["PAT", "Cr", F("pat"), { b: 1, kids: "pat" }],
+      ["PAT Growth YoY", "%", G("pat"), { sub: 1, col: 1 }],
+      ["NPM", "%", o => rt(o.d.pat, o.d.sales), { sub: 1, col: 1 }],
+      quarterly ? ["PAT Growth QoQ", "%", o => gr(o.d.pat, o.qoq && o.qoq.pat), { sub: 1, par: "pat", col: 1 }]
+                : ["PAT 3-Year CAGR", "%", o => { const a = o.d.pat, b = o.y3 && o.y3.pat; return a > 0 && b > 0 ? ((a / b) ** (1 / 3) - 1) * 100 : null; }, { sub: 1, par: "pat", col: 1 }],
+      ["EPS", "₹", F("eps"), { kids: "eps" }],
+      ["EPS Growth YoY", "%", G("eps"), { sub: 1, par: "eps", col: 1 }],
+    ];
+    const chev = '<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return lines.map(([t, u, f, o]) => {
+      o = o || {}; const vals = per.map(f);
+      if (vals.every(v => v == null || Number.isNaN(v))) return "";
+      const cells = per.map((p, i) => { const v = vals[i]; let h;
+        if (v == null || Number.isNaN(v)) h = "–";
+        else if (u === "%") h = v.toFixed(1);
+        else h = u === "Cr" && Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-IN") : Number(v).toLocaleString("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: u === "₹" ? 2 : 1 });
+        const c = (p.old ? "qold " : "") + (o.col && v != null ? cls(v) : "");
+        return `<td${c ? ` class="${c.trim()}"` : ""}${p.old ? " hidden" : ""}>${h}</td>`; }).join("");
+      return `<tr class="${o.b ? "b " : ""}${o.sub ? "sub" : ""}"${o.par ? ` data-par="${o.par}" hidden` : ""}><td>${t} <u>${u}</u>${o.kids ? `<button class="chev" data-k="${o.kids}" aria-label="Show more rows">${chev}</button>` : ""}</td>${cells}</tr>`;
+    }).join("");
+  }
+
   function quarterly(h) {
     const qs = h.quarters || [];
     if (!qs.length) return `<h2>Quarterly results</h2><div class="empty">No results history for this company yet.</div>`;
@@ -516,18 +574,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const gr = (q, p, f) => p && p[f] != null && p[f] > 0 && q[f] != null ? (q[f] / p[f] - 1) * 100 : null;
     cols.forEach((c, i) => { const pv = i ? cols[i - 1].q : null, y = yago(c.q.q), q = c.q;
       c.oy = y ? gr(q, y, "op") : null; c.ey = y ? gr(q, y, "eps") : null; c.nm = q.pat != null && q.sales ? q.pat / q.sales * 100 : null; });
-    const rows = [
-      line("Sales", c => cell(c, n1(c.q.sales))),
-      line("QoQ", c => cell(c, pct(c.sq), cls(c.sq))),
-      line("YoY", c => cell(c, pct(c.sy), cls(c.sy))),
-      line("Op profit", c => cell(c, n1(c.q.op))),
-      line("QoQ", c => cell(c, pct(c.oq), cls(c.oq))),
-      line("OPM", c => cell(c, c.opm == null ? "–" : c.opm.toFixed(1) + "%")),
-      line("Net profit", c => cell(c, n1(c.q.pat))),
-      line("QoQ", c => cell(c, pct(c.pq), cls(c.pq))),
-      line("YoY", c => cell(c, pct(c.py), cls(c.py))),
-      line("EPS ₹", c => cell(c, c.q.eps == null ? "–" : Number(c.q.eps).toFixed(2))),
-    ].join("");
+    const rows = pnlBody(cols.map((c, i) => ({ label: qlabel(c.q.q), d: c.q, yoy: yago(c.q.q), qoq: i && (new Date(c.q.q) - new Date(cols[i - 1].q.q)) / 864e5 < 120 ? cols[i - 1].q : null, old: c.old })), true);
     const prows = [
       line("Sales growth YoY", c => cell(c, pct(c.sy), cls(c.sy))), line("Sales growth QoQ", c => cell(c, pct(c.sq), cls(c.sq))),
       line("Op profit growth YoY", c => cell(c, pct(c.oy), cls(c.oy))), line("Op profit growth QoQ", c => cell(c, pct(c.oq), cls(c.oq))),
@@ -540,7 +587,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       <div class="vsw"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div></div>
       ${qoqBox(qs, by, yago)}
       <div class="qchart">${bars(qs, "sales", "Sales per quarter")}${bars(qs, "pat", "Net profit per quarter")}</div>
-      <div class="tscroll qtable" id="qtn"><table>${thead}<tbody>${rows}</tbody></table></div>
+      <div class="tscroll qtable pln" id="qtn"><table>${thead}<tbody>${rows}</tbody></table></div>
       <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
       ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${qs.length} quarters</button>` : ""}
       <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, sales = interest earned and operating profit = profit before provisions. For NBFCs, other lenders and insurers, operating profit = profit before tax and other income (after interest cost)."}</div>`;
@@ -572,11 +619,13 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll"><table><thead><tr><th>Year</th><th>Revenue</th><th>EBITDA</th><th>Net profit</th><th>Margin</th></tr></thead><tbody>
         ${a.map(y => `<tr><td>FY${String(fyOf(y.d)).slice(2)}</td><td>${n1(y.rev)}</td><td>${n1(y.ebitda)}</td><td>${n1(y.pat)}</td><td>${y.rev && y.pat != null ? (y.pat / y.rev * 100).toFixed(1) + "%" : "–"}</td></tr>`).join("")}</tbody></table></div>`;
     }
-    const prev = i => ys[i + 1];
-    return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll"><table><thead><tr><th>Year</th><th>Sales</th><th>Growth</th><th>Op profit</th><th>Net profit</th><th>Growth</th><th>Net margin</th></tr></thead><tbody>
-      ${ys.map((y, i) => { const p = prev(i), sg = p && p.sales ? (y.sales / p.sales - 1) * 100 : null, pg = p && p.pat > 0 && y.pat != null ? (y.pat / p.pat - 1) * 100 : null;
-        return `<tr><td>FY${String(y.fy).slice(2)}</td><td>${n1(y.sales)}</td><td class="${cls(sg)}">${pct(sg)}</td><td>${n1(y.op)}</td><td>${n1(y.pat)}</td><td class="${cls(pg)}">${pct(pg)}</td><td>${y.sales && y.pat != null ? (y.pat / y.sales * 100).toFixed(1) + "%" : "–"}</td></tr>`; }).join("")}
-      </tbody></table></div><div class="note">Full Apr–Mar years made by adding up the four quarterly filings.</div>`;
+    const asc = (h.years || []).slice(), qq = h.quarters || [];
+    const per = asc.map((y, i) => ({ label: "Mar " + y.fy, d: y, yoy: i && asc[i - 1].fy === y.fy - 1 ? asc[i - 1] : null, y3: i >= 3 && asc[i - 3].fy === y.fy - 3 ? asc[i - 3] : null }));
+    const span = a => a.length === 4 && (new Date(a[3].q) - new Date(a[0].q)) / 864e5 < 300;
+    const agg = a => Object.fromEntries(["sales", "op", "pat", "eps", "oi", "fin", "dep", "pbt"].map(f => [f, a.some(x => x[f] == null) ? null : a.reduce((t, x) => t + x[f], 0)]));
+    if (span(qq.slice(-4))) { const pr = qq.slice(-8, -4); per.push({ label: "TTM", ttm: 1, d: agg(qq.slice(-4)), yoy: span(pr) ? agg(pr) : null }); }
+    return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll qtable pln" id="ytab"><table><thead><tr><th>Financial Year</th>${per.map(p => `<th${p.ttm ? ' class="ttm"' : ""}>${p.label}</th>`).join("")}</tr></thead><tbody>${pnlBody(per, false)}</tbody></table></div>
+      <div class="note">Full Apr–Mar years made by adding up the four quarterly filings; TTM = latest four quarters. Tax = profit before tax minus net profit. Tap the arrows to open more rows.</div>`;
   }
 
   function balance(a) {
