@@ -72,6 +72,7 @@ main#app{max-width:none!important;width:100%;padding-left:24px;padding-right:24p
 .keys div{padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:8px}
 .keys div:nth-child(odd){border-right:1px solid var(--line)}
 .keys span{color:var(--muted)}.keys b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gg{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}.gg>span{padding:11px 16px;font-size:14px;border-top:1px solid var(--line)}.gg>span:first-child{border-top:0}.gg .gg-h{border-top:0;text-align:right;font-size:12.5px;font-weight:600;color:var(--muted);padding-bottom:4px}.gg .gg-l{color:var(--muted)}.gg .gg-c{text-align:right}.gg .gg-c b{font-weight:700}@media (max-width:520px){.gg>span{padding:10px 10px}}
 .k4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .k4 div{border-right:1px solid var(--line)}.k4 div:nth-child(4n){border-right:0}
 @media (max-width:880px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.k4 div:nth-child(2n){border-right:0}}
@@ -618,12 +619,19 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       if (then <= 0) return ["Turned profitable", "up"];
       return null;
     };
+    const natOf = qe => { const t = new Set(); for (let i = 0; i < 4; i++) { const x = by[back(qe, i)]; t.add(x ? (x.nature || null) : "?"); } return t; };
+    // 1 year = last twelve months against the twelve months before (same method as 3 and 5 yr, just one step)
+    const one = key => { if (!end) return null; const e0 = back(end, 4) + "-01", a = ttm(end, key), b = ttm(e0, key), n1s = natOf(end), n0 = natOf(e0);
+      return a > 0 && b > 0 && n1s.size === 1 && n0.size === 1 && [...n1s][0] === [...n0][0] ? Math.round((a / b - 1) * 1000) / 10 : null; };
     const cell = (v, key, n) => { if (v != null) return `<b class="${cls(v)}">${pct(v)}</b>`; const w = why(key, n);
-      return w ? `<b class="${w[1]}" title="Growth per year can't be worked out when one end is a loss">${w[0]}</b>` : `<b>–</b>`; };
-    const rows = [["Sales, 3 yr", g.sales_3y, "sales", 3], ["Profit, 3 yr", g.pat_3y, "pat", 3], ["Sales, 5 yr", g.sales_5y, "sales", 5], ["Profit, 5 yr", g.pat_5y, "pat", 5]];
-    if (rows.every(r => r[1] == null && !why(r[2], r[3]))) return "";
-    return `<div class="panel"><h2>Growth <small>per year, compounded</small></h2><div class="keys k4">
-      ${rows.map(([a, v, key, n]) => `<div><span>${a}</span>${cell(v, key, n)}</div>`).join("")}</div></div>`;
+      return w ? `<b class="${w[1]}" title="Growth per year can't be worked out when one end is a loss">${w[0]}</b>`
+        : `<b class="dsh" style="color:var(--muted)" title="Not shown: needs ${n} full year${n > 1 ? "s" : ""} of quarterly results on the same basis (consolidated or standalone), and this company has fewer or mixed ones.">–</b>`; };
+    const data = [["Sales", "sales", [one("sales"), g.sales_3y, g.sales_5y]], ["Profit", "pat", [one("pat"), g.pat_3y, g.pat_5y]]];
+    const yrs = [1, 3, 5];
+    if (data.every(r => r[2].every((v, x) => v == null && !why(r[1], yrs[x])))) return "";
+    return `<div class="panel"><h2>Growth <small>per year · 3 and 5 yr compounded</small></h2><div class="gg">
+      <span></span>${yrs.map(n => `<span class="gg-h">${n} yr</span>`).join("")}
+      ${data.map(([a, key, vs]) => `<span class="gg-l">${a}</span>${vs.map((v, x) => `<span class="gg-c">${cell(v, key, yrs[x])}</span>`).join("")}`).join("")}</div></div>`;
   }
 
   function resultsPosted(rs, next, name) {
