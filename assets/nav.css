@@ -116,13 +116,21 @@ footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 @media (max-width:760px){.mmh .tmenu{grid-template-columns:1fr;width:260px;left:0;transform:none}.mmh .tbtn span,.mmh .tbtn i{display:none}}
 .mmh .join{order:5}
 /* final layout: all sections as inline tabs in the top bar (desktop); phone keeps the menu button */
-@media (min-width:761px) and (max-width:1139px){.mmh .tabs{display:none!important}.mmh .tools{display:block!important}.mmh .tmenu{transform:none;left:0}}
-@media (min-width:1140px){
+@media (min-width:761px) and (max-width:1039px){.mmh .tabs{display:none!important}.mmh .tools{display:block!important}.mmh .tmenu{transform:none;left:0}}
+@media (min-width:1040px){
 .mmh .tools{display:none!important}
 .mmh .tabs{display:flex!important;gap:2px;order:2;margin-left:10px}
 .mmh .tabs a{padding:8px 11px;border-radius:9px;font-size:14px;font-weight:600;white-space:nowrap}
 .mmh .tabs a.on{background:#e7f6ee;color:#0f8f55}
-.mmh .tabs a svg{display:none}
+.mmh .tabs a svg{display:block;width:21px;height:21px;flex:0 0 auto}
+.mmh .tabs a{display:flex;align-items:center;gap:8px;min-width:42px;height:40px;padding:0 10px;justify-content:center;border-radius:20px;color:#64748b}
+.mmh .tabs a span{display:none}
+.mmh .tabs a.on{padding:0 14px 0 12px}
+.mmh .tabs a.on span{display:inline}
+.mmh .tabs a:hover{background:#f1f5f9;color:#0f172a}
+.mmh .tabs a.on:hover{background:#e7f6ee;color:#0f8f55}
+.mmh .tabs{flex:0 0 auto;overflow:visible}
+.mmh .hs{min-width:110px}
 .mmh .hs{flex:0 1 240px;max-width:240px;margin-left:16px}
 }
 /* tablet: keep the header inside the screen (hide the live-price note, let search shrink) */
