@@ -106,6 +106,11 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
 .pesvg{padding:4px 12px 6px;position:relative}.pesvg svg{display:block;max-width:100%}
 .petip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
 .dh{font-size:14px;margin:14px 0 8px;color:var(--muted)}.aslide{display:flex;align-items:center;gap:6px}.arow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;flex:1}.arow::-webkit-scrollbar{display:none}.achip{flex:none;scroll-snap-align:start}.anav{flex:none;width:30px;height:30px;border:1px solid var(--line,#ddd);border-radius:50%;background:none;font-size:18px;line-height:1;cursor:pointer;color:inherit}.anav:hover{border-color:var(--mint-d);color:var(--mint-d)}.achip{padding:6px 14px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink,inherit);text-decoration:none}.achip:hover,.db:hover{border-color:var(--mint-d);color:var(--mint-d)}
+.cmore{display:block;margin:10px auto;background:none;border:1px solid var(--line,#ddd);border-radius:8px;padding:8px 20px;font:600 13.5px inherit;font-family:inherit;color:var(--mint-d);cursor:pointer}.cmore.hid{display:none!important}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.agrid .achip{text-align:center;padding:9px 6px;font-size:14px}
+.fyt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.fyb{padding:8px 14px;border:1px solid var(--line,#ddd);border-radius:8px;background:none;font:600 14px inherit;font-family:inherit;color:inherit;cursor:pointer}.fyb:hover{border-color:var(--mint-d);color:var(--mint-d)}.fyb.on{background:var(--mint-d);border-color:var(--mint-d);color:#fff}
+.qgrid2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.qgrid2 .qc{width:auto;padding:12px!important}.qgrid2 .qc>b{font-size:16px}.qgrid2 .db{padding:8px 4px!important;font-size:13.5px!important}
+@media(max-width:900px){.qgrid2{grid-template-columns:repeat(2,1fr)}}@media(max-width:420px){.agrid{grid-template-columns:repeat(3,1fr)}.qgrid2 .qc{padding:9px!important}}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.qc{flex:none;width:176px;scroll-snap-align:start;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px}.qb{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}.qc{padding:8px 9px!important}.db{padding:4px 2px!important;font-size:11.5px!important}
 .db{display:block;text-align:center;padding:5px 6px;border:1px solid var(--line,#ddd);border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink,inherit)}.db.off0{opacity:.35;border-style:dashed}.mbtn{padding:7px 22px;border:1px solid var(--line,#ddd);border-radius:8px;background:none;font-weight:600;cursor:pointer;color:inherit}
 .db{background:none;font:inherit;font-size:12px;font-weight:600;cursor:pointer;width:100%}.db.on{background:var(--mint-d);color:#fff;border-color:var(--mint-d)}.qsum{margin-top:14px;border:1px solid var(--line,#ddd);border-radius:10px;padding:12px 16px}.qsum h4{margin:0 0 6px;font-size:14px}.qsum ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.6}
@@ -664,14 +669,29 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
         dbox.querySelectorAll("[data-sum]").forEach(x => x.classList.remove("on"));
         if (on) { box.innerHTML = ""; return; } sm.classList.add("on"); const r = (c.results || []).find(x => x.period === sm.dataset.sum);
         box.innerHTML = qSummary(c.hist, sm.dataset.sum, r && r.url); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+      const fb = e.target.closest("[data-fy]"); if (fb) { dbox.querySelectorAll(".fyb").forEach(x => x.classList.toggle("on", x === fb)); dbox.querySelectorAll("[data-fyp]").forEach(x => x.classList.toggle("hid", x.dataset.fyp !== fb.dataset.fy)); dbox.querySelector("#qsum").innerHTML = ""; dbox.querySelectorAll("[data-sum]").forEach(x => x.classList.remove("on")); return; }
       const sl = e.target.closest("[data-slide]"); if (sl) { const row = sl.parentElement.querySelector(".arow"); row.scrollBy({ left: +sl.dataset.slide * row.clientWidth * .8, behavior: "smooth" }); return; }
         const b = e.target.closest("[data-more]"); if (!b) return;
         dbox.querySelectorAll(".qc.hid").forEach((x, i) => { if (i < 8) x.classList.remove("hid"); });
         if (!dbox.querySelector(".qc.hid")) b.remove(); };
       const box = document.getElementById("ca");
-      box.onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return;
-        box.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b));
-        box.querySelectorAll("[data-k]").forEach(r => r.hidden = b.dataset.f !== "all" && r.dataset.k !== b.dataset.f); };
+      const ob = document.getElementById("orders"); let oy = "all", omore = false;
+      const orApply = () => { const rows = [...ob.querySelectorAll(".item[data-oy]")].filter(r => oy === "all" || r.dataset.oy === oy);
+        ob.querySelectorAll(".item[data-oy]").forEach(r => r.classList.add("hid")); rows.forEach((r, i) => r.classList.toggle("hid", !omore && i >= 6));
+        const mb = ob.querySelector("[data-omore]"); if (mb) { mb.classList.toggle("hid", rows.length <= 6); mb.textContent = omore ? "Show fewer ▲" : `Show all ${rows.length} ▼`; } };
+      ob.onclick = e => { if (e.target.closest("[data-omore]")) { omore = !omore; orApply(); return; }
+        const b = e.target.closest("button[data-oy]"); if (!b) return; oy = b.dataset.oy; omore = false;
+        ob.querySelectorAll("button[data-oy]").forEach(x => x.classList.toggle("on", x === b)); orApply(); };
+      orApply();
+      const LIM = 6; let cf = "all", cmore = false;
+      const caApply = () => { const rows = [...box.querySelectorAll("[data-k]")].filter(r => cf === "all" || r.dataset.k === cf);
+        box.querySelectorAll("[data-k]").forEach(r => r.classList.add("hid"));
+        rows.forEach((r, i) => r.classList.toggle("hid", !cmore && i >= LIM));
+        const mb = box.querySelector("[data-cmore]"); if (mb) { mb.classList.toggle("hid", rows.length <= LIM); mb.textContent = cmore ? "Show fewer ▲" : `Show all ${rows.length} ▼`; } };
+      box.onclick = e => { const m = e.target.closest("[data-cmore]"); if (m) { cmore = !cmore; caApply(); return; }
+        const b = e.target.closest("[data-f]"); if (!b) return; cf = b.dataset.f; cmore = false;
+        box.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b)); caApply(); };
+      caApply();
     });
   }
   const KIND = { div: ["Dividend", "div"], split: ["Split", "split"], bonus: ["Bonus", "split"], rights: ["Rights issue", "other"], buyback: ["Buyback", "other"], other: ["", "other"] };
@@ -686,6 +706,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
         ${divs.length ? `<span class="muted" style="font-size:13px">Dividends in the last 12 months: <b>₹${+last12.toFixed(2)}</b> per share${px && last12 ? ` · yield ${(last12 / px * 100).toFixed(2)}%` : ""}</span>` : ""}</div>
       ${a.map(x => { const kd = KIND[x.k] || KIND.other, label = kd[0] || (x.tx || "Other");
         return `<div class="item" data-k="${kd[1]}"><div class="amt">${fmtDate(x.d)}</div><div class="main cav"><span class="k">${esc(label)}</span><span>${esc(kd[0] && x.tx && x.tx !== kd[0] ? x.tx.replace(/^(Dividend|Bonus|Split)\s*/i, "") || x.tx : kd[0] ? "" : "")}</span></div></div>`; }).join("")}
+      <button class="mbtn cmore" data-cmore>Show all</button>
       <div class="note">From NSE corporate-action records (ex-dates). Older entries may lack the amount.</div>`;
   }
   function qSummary(h, p, post) {
@@ -720,10 +741,14 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     if (!qs.length && !ar.length) return `<h2>Documents</h2><div class="empty">No documents found on NSE for this company.</div>`;
     const btn = (u, t) => u ? `<a class="db" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="db off0">${t}</span>`;
     const ql = p => { const d = new Date(p + "T12:00:00"); return d.toLocaleDateString("en-IN", { month: "short" }) + " " + String(d.getFullYear()).slice(2); };
+    const fyOf = p => { const d = new Date(p + "T12:00:00"); return d.getFullYear() + (d.getMonth() >= 3 ? 1 : 0); };
+    const fys = [...new Set(qs.map(x => fyOf(x.p)))].sort((x, y) => y - x);
     return `<h2>Documents</h2><div class="pad">
-      ${ar.length ? `<h3 class="dh">Annual Reports</h3><div class="aslide"><button class="anav" data-slide="-1" aria-label="Earlier">‹</button><div class="arow">${ar.map(x => `<a class="achip" href="${esc(x.u)}" target="_blank" rel="noopener">FY${x.fy}</a>`).join("")}</div><button class="anav" data-slide="1" aria-label="Later">›</button></div>` : ""}
-      ${qs.length ? `<h3 class="dh">Quarterly Reports <small class="muted">${qs.length} quarters · slide for older</small></h3><div class="aslide"><button class="anav" data-slide="-1" aria-label="Newer">‹</button><div class="arow qrow">${qs.map(x => `<div class="qc"><b>${ql(x.p)}</b>
-        <div class="qb">${btn(x.res, "Result")}${btn(x.ppt, "PPT")}${btn(x.tr, "Transcript")}${x.hs ? `<button class="db" data-sum="${x.p}">Summary</button>` : btn(x.sum, "Summary")}</div></div>`).join("")}</div><button class="anav" data-slide="1" aria-label="Older">›</button></div>` : ""}
+      ${ar.length ? `<h3 class="dh">Annual Reports <small class="muted">${ar.length} years · tap a year to open the report</small></h3><div class="agrid">${ar.map(x => `<a class="achip" href="${esc(x.u)}" target="_blank" rel="noopener">FY${x.fy}</a>`).join("")}</div>` : ""}
+      ${qs.length ? `<h3 class="dh">Quarterly Reports <small class="muted">${qs.length} quarters · pick a year</small></h3>
+        <div class="fyt">${fys.map((f, i) => `<button class="fyb${i ? "" : " on"}" data-fy="${f}">FY${f}</button>`).join("")}</div>
+        ${fys.map((f, i) => `<div class="qgrid2${i ? " hid" : ""}" data-fyp="${f}">${qs.filter(x => fyOf(x.p) === f).map(x => `<div class="qc"><b>${ql(x.p)}</b>
+        <div class="qb">${btn(x.res, "Result")}${btn(x.ppt, "PPT")}${btn(x.tr, "Transcript")}${x.hs ? `<button class="db" data-sum="${x.p}">Summary</button>` : btn(x.sum, "Summary")}</div></div>`).join("")}</div>`).join("")}` : ""}
       <div id="qsum"></div><div class="note">Every link opens the company's own file on NSE. Summary shows a quick read of the numbers. Greyed = not filed or not on NSE.</div></div>`;
   }
 
@@ -761,11 +786,13 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     if (!os.length) return `<h2>Order wins</h2><div class="empty">NSE has no order announcements on record for this company, from 2005 to today. Only companies that announce orders to the exchange have entries here.</div>`;
     const tot = os.reduce((s, o) => s + (o.value_cr || 0), 0);
     return `<h2>Order wins <small>${os.length} since ${String(os[os.length - 1].date || "").slice(0, 4)} · ${crs(tot)} in all</small></h2>
-      ${os.map(o => `<div class="item"><div class="amt">${o.value_cr == null ? "–" : crs(o.value_cr)}</div><div class="main">
+      ${(() => { const ys = [...new Set(os.map(o => String(o.date).slice(0, 4)))]; return ys.length > 1 ? `<div class="fyt" id="oyr"><button class="fyb on" data-oy="all">All ${os.length}</button>${ys.map(y => `<button class="fyb" data-oy="${y}">${y}</button>`).join("")}</div>` : ""; })()}
+      ${os.map(o => `<div class="item" data-oy="${String(o.date).slice(0, 4)}"><div class="amt">${o.value_cr == null ? "–" : crs(o.value_cr)}</div><div class="main">
         <b>${esc(o.client || "Order win")}</b>${o.work ? `<div class="sub">${esc(o.work)}</div>` : ""}
         <div class="meta"><span>${fmtDate(o.date)}</span>${o.pct != null ? `<span>${o.pct}% of yearly revenue</span>` : ""}
           ${o.source ? `<a href="${esc(o.source)}" target="_blank" rel="noopener">Filing</a>` : ""}
-          ${o.url ? MM.shareBtn(o.url, `${name || ""} wins ${crs(o.value_cr)} order${o.client ? " from " + o.client : ""} | Market Mint`, "Share") : ""}</div></div></div>`).join("")}`;
+          ${o.url ? MM.shareBtn(o.url, `${name || ""} wins ${crs(o.value_cr)} order${o.client ? " from " + o.client : ""} | Market Mint`, "Share") : ""}</div></div></div>`).join("")}
+      <button class="mbtn cmore" data-omore>Show all</button>`;
   }
 
   function peers(c) {
