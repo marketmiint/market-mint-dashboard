@@ -148,8 +148,8 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
     document.title = `${c.name} (${c.sym}) share price, results & analysis | Market Mint`;
     const px = c.px || {}, k = c.key || {}, h = c.hist || {};
     const web = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(c.web || "") ? (/^http/.test(c.web) ? c.web : "https://" + c.web) : "";
-    const TABS = [["overview", "Overview"], ["fin", "Financials"], ["shp", "Shareholding"], ["ca", "Corporate actions"], ["docs", "Documents"], ["orders", "Order wins"], ["peers", "Peers"]];
-    const SUBS = [["results", "Quarterly results"], ["pl", "Profit & loss"], ["bs", "Balance sheet"], ["cf", "Cash flow"]];
+    const TABS = [["fin", "Financials"], ["docs", "Documents"], ["ca", "Corporate actions"], ["orders", "Order wins"], ["peers", "Peers"]];
+    const SUBS = [["overview", "Overview"], ["results", "Quarterly results"], ["pl", "Profit & loss"], ["bs", "Balance sheet"], ["cf", "Cash flow"], ["shp", "Shareholding"]];
     // numbers from our own quarterly filings (Yahoo's trailing numbers are blank or capped for newer listings)
     const hq = (h.quarters || []).slice().sort((a, b) => a.q < b.q ? -1 : 1), lq = hq[hq.length - 1];
     const l4 = hq.slice(-4), sum4 = f => l4.length === 4 && l4.every(q => q[f] != null) ? l4.reduce((a, q) => a + q[f], 0) : null;
@@ -270,10 +270,12 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
 
     // one section at a time, like tabs (hash = tab, so links and back button work)
     const IDS = ["overview", "results", "pl", "bs", "cf", "shp", "ca", "docs", "orders", "peers"];
+    let lastFin = "overview";
     const showTab = (id, push) => {
       if (!IDS.includes(id)) id = "overview";
-      const fin = ["results", "pl", "bs", "cf"].includes(id), main = fin ? "fin" : id;
-      document.getElementById("qstrip").classList.toggle("off", !fin);
+      const fin = ["overview", "results", "pl", "bs", "cf", "shp"].includes(id), main = fin ? "fin" : id;
+      document.getElementById("qstrip").classList.toggle("off", !["results", "pl", "bs", "cf"].includes(id));
+      if (fin) lastFin = id;
       if (id === "ca" || id === "docs") loadEvents(c);
       IDS.forEach(i => document.getElementById(i).classList.toggle("off", i !== id));
       document.querySelectorAll("#tabs1 a").forEach(a => a.classList.toggle("on", a.dataset.t === main));
@@ -283,8 +285,8 @@ section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
       dispatchEvent(new Event("resize"));
       if (id === "results") { const sc = document.querySelector("#results .qtable"); if (sc) sc.scrollLeft = sc.scrollWidth; }
     };
-    document.querySelectorAll(".subnav a").forEach(a => a.onclick = e => { e.preventDefault(); let t = a.dataset.t; if (t === "fin") t = "results"; showTab(t, true); window.scrollTo({ top: 0 }); });
-    const hv = location.hash.slice(1); showTab(hv === "fin" ? "results" : hv);
+    document.querySelectorAll(".subnav a").forEach(a => a.onclick = e => { e.preventDefault(); let t = a.dataset.t; if (t === "fin") t = lastFin; showTab(t, true); window.scrollTo({ top: 0 }); });
+    const hv = location.hash.slice(1); showTab(hv === "fin" ? "overview" : hv);
   }
 
 
