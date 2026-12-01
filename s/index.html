@@ -21,13 +21,15 @@ h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .qtable td:first-child,.qtable th:first-child{position:sticky;left:0;z-index:1;background:var(--card,#fff);font-weight:600}
 .qtable th:first-child{background:var(--soft)}
-.subnav{position:sticky;top:108px;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:14px}
+.subnav{position:sticky;top:var(--hh,63px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:14px}
+.off{display:none!important}
+.subnav .in.sub{padding-top:0;border-top:0}.subnav .in.sub a{font-size:13px;font-weight:500}
+main#app{max-width:none!important;width:100%;padding-left:24px;padding-right:24px;box-sizing:border-box}
 .subnav .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0}
 .subnav a{flex:0 0 auto;text-decoration:none;font-size:13.5px;font-weight:600;color:var(--muted);padding:6px 11px;border-radius:8px}
 .subnav a.on,.subnav a:hover{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.subnav{top:110px}}
 .chart{padding:8px 8px 2px}.chart svg{width:100%;height:auto;display:block}
 .crow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
 .rets{display:flex;gap:6px;flex-wrap:wrap;padding:6px 16px 14px;font-size:13px}
@@ -72,12 +74,20 @@ h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .nf h1{margin-bottom:8px}.nf .hs2{display:block;position:relative;margin-top:18px}
 .nf input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font:inherit;font-size:16px;outline:none}
 .nf input:focus{border-color:var(--mint-d)}
-section{scroll-margin-top:170px}
+section{scroll-margin-top:calc(var(--hh,63px) + 62px)}
+.idxbox{margin-top:8px;max-width:640px;font-size:12.5px}.idxbox .g{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.idxbox .g>b{color:var(--muted);font-weight:600;min-width:64px}.idxbox a{background:var(--soft);color:var(--ink);text-decoration:none;border-radius:7px;padding:3px 8px;font-weight:600}
+.idxbox a:hover{background:var(--card);box-shadow:var(--shadow)}
+.qq td,.qq th{font-variant-numeric:tabular-nums}.qq td:first-child{font-weight:600}.qq .sm{color:var(--muted);font-weight:500;font-size:12px}
+.pechips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 12px}
+.pechips div{background:var(--soft);border-radius:10px;padding:8px 12px;min-width:92px}.pechips span{display:block;font-size:12px;color:var(--muted)}.pechips b{font-size:16px;font-variant-numeric:tabular-nums}
+.pesvg{padding:4px 12px 6px;position:relative}.pesvg svg{display:block;max-width:100%}
+.petip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
 </style>
 </head>
 <body data-root="../">
 <script src="../assets/mm.js?v=d0a68778"></script>
-<script src="../assets/mmchart.js?v=8e898464"></script>
+<script src="../assets/mmchart.js?v=b79fc789"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
 <script>
@@ -125,13 +135,14 @@ section{scroll-margin-top:170px}
     document.title = `${c.name} (${c.sym}) share price, results & analysis | Market Mint`;
     const px = c.px || {}, k = c.key || {}, h = c.hist || {};
     const web = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(c.web || "") ? (/^http/.test(c.web) ? c.web : "https://" + c.web) : "";
-    const secs = [["overview", "Overview"], ["results", "Quarterly results"], ["pl", "Profit & loss"], ["bs", "Balance sheet"],
-                  ["shp", "Shareholding"], ["orders", "Order wins"], ["peers", "Peers"]];
+    const TABS = [["overview", "Overview"], ["fin", "Financials"], ["shp", "Shareholding"], ["orders", "Order wins"], ["peers", "Peers"]];
+    const SUBS = [["results", "Quarterly results"], ["pe", "P/E chart"], ["pl", "Profit & loss"], ["bs", "Balance sheet & cash flow"]];
     app.innerHTML = `
       <div class="top">
         <div style="display:flex;gap:14px;align-items:flex-start">${web ? `<a href="${web}" target="_blank" rel="noopener" title="Company website">${MM.logo(c.sym, c.name, c.lg, "lgx")}</a>` : MM.logo(c.sym, c.name, c.lg, "lgx")}<div><h1>${web ? `<a class="weblink" href="${web}" target="_blank" rel="noopener" title="Open company website">${esc(c.name)}</a>` : esc(c.name)}</h1>
           <div class="tags"><span class="tag">NSE: ${esc(c.sym)}</span>${c.cap ? `<span class="tag">${c.cap} cap</span>` : ""}
-            <span>${esc(c.yind || c.ind || "")}</span>${c.next ? `<span class="tag" style="color:var(--teal)">Results ${fmtDate(c.next)}</span>` : ""}</div>
+            <span>${esc(c.yind || c.ind || "")}</span><button class="tag" id="idxbtn" type="button" hidden style="cursor:pointer;border:0;font:inherit"></button>${c.next ? `<span class="tag" style="color:var(--teal)">Results ${fmtDate(c.next)}</span>` : ""}</div>
+          <div id="idxbox" class="idxbox" hidden></div>
           <div class="acts">
             <button class="btn" id="star" type="button" aria-pressed="false">☆ Watchlist</button>
             <button class="btn" id="fullc" type="button">Full chart ⤢</button>
@@ -140,7 +151,8 @@ section{scroll-margin-top:170px}
           </div></div></div>
         <div class="px" id="pxb">${pxHtml(px)}</div>
       </div>
-      <nav class="subnav"><div class="in">${secs.map(s => `<a href="#${s[0]}">${s[1]}</a>`).join("")}</div></nav>
+      <nav class="subnav"><div class="in" id="tabs1">${TABS.map(s => `<a href="#${s[0]}" data-t="${s[0]}">${s[1]}</a>`).join("")}</div>
+        <div class="in sub" id="tabs2">${SUBS.map(s => `<a href="#${s[0]}" data-t="${s[0]}">${s[1]}</a>`).join("")}</div></nav>
       <section id="overview" class="grid">
         <div>
           <div class="panel"><div class="crow" id="pxhd" style="display:none"><b>Share price</b><div class="seg" id="rng">${["1M", "3M", "6M", "1Y"].map(r => `<button data-r="${r}" class="${r === "1Y" ? "on" : ""}">${r}</button>`).join("")}</div></div>
@@ -169,6 +181,7 @@ section{scroll-margin-top:170px}
         </div>
       </section>
       <section id="results" class="panel">${quarterly(h)}</section>
+      <section id="pe" class="panel">${peShell(h)}</section>
       <section id="pl" class="panel">${yearly(h, c.annual)}</section>
       <section id="bs" class="panel">${balance(c.annual)}</section>
       <section id="shp" class="panel">${holding(c.shp, c.pledge)}</section>
@@ -209,6 +222,11 @@ section{scroll-margin-top:170px}
       document.getElementById("fullc").onclick = () => MMChart.open(Object.assign({}, copt, { range: "1Y" }));
     } else fallback();
 
+    const setHH = () => { const hd = document.querySelector("header.mmh"); if (hd) document.documentElement.style.setProperty("--hh", hd.getBoundingClientRect().height + "px"); };
+    setHH(); addEventListener("resize", setHH); setTimeout(setHH, 600);
+    indexTags(c.sym);
+    peInit(c);
+
     // show all quarters
     const more = document.getElementById("qmore");
     const qsc = document.querySelector("#results .qtable"); if (qsc) qsc.scrollLeft = qsc.scrollWidth; // newest quarter in view
@@ -217,12 +235,111 @@ section{scroll-margin-top:170px}
       const sc = document.querySelector("#results .qtable"); if (sc) sc.scrollLeft = sc.scrollWidth;
     };
 
-    // highlight current section in the sub nav
-    const links = [...document.querySelectorAll(".subnav a")];
-    const obs = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
-    }), { rootMargin: "-130px 0px -60% 0px" });
-    document.querySelectorAll("main section[id]").forEach(s => obs.observe(s));
+    // one section at a time, like tabs (hash = tab, so links and back button work)
+    const IDS = ["overview", "results", "pe", "pl", "bs", "shp", "orders", "peers"];
+    const showTab = (id, push) => {
+      if (!IDS.includes(id)) id = "overview";
+      const fin = ["results", "pe", "pl", "bs"].includes(id), main = fin ? "fin" : id;
+      IDS.forEach(i => document.getElementById(i).classList.toggle("off", i !== id));
+      document.querySelectorAll("#tabs1 a").forEach(a => a.classList.toggle("on", a.dataset.t === main));
+      document.querySelectorAll("#tabs2 a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
+      document.getElementById("tabs2").classList.toggle("off", !fin);
+      if (push) history.replaceState(null, "", location.pathname + location.search + "#" + id);
+      dispatchEvent(new Event("resize"));
+      if (id === "results") { const sc = document.querySelector("#results .qtable"); if (sc) sc.scrollLeft = sc.scrollWidth; }
+    };
+    document.querySelectorAll(".subnav a").forEach(a => a.onclick = e => { e.preventDefault(); let t = a.dataset.t; if (t === "fin") t = "results"; showTab(t, true); window.scrollTo({ top: 0 }); });
+    const hv = location.hash.slice(1); showTab(hv === "fin" ? "results" : hv);
+  }
+
+
+  // ---- which indices the stock is in
+  function indexTags(sym) {
+    MM.getJSON("indices.json").then(d => {
+      const mine = (d.indices || []).filter(i => (i.syms || []).includes(sym));
+      const btn = document.getElementById("idxbtn"), box = document.getElementById("idxbox");
+      if (!btn || !mine.length) return;
+      const order = ["Broad", "Sector", "Thematic", "Strategy"], groups = {};
+      mine.forEach(i => (groups[i.group || "Other"] = groups[i.group || "Other"] || []).push(i));
+      const keys = Object.keys(groups).sort((a, b) => (order.indexOf(a) < 0 ? 9 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 9 : order.indexOf(b)));
+      const main = (groups.Broad || []).filter(i => /^nifty(50|100|200|500)$|next50|midcap|smallcap|msc|lmc/.test(i.id)).slice(0, 2).map(i => i.name).join(", ");
+      btn.hidden = false; btn.textContent = `In ${mine.length} indices ▾`; btn.title = main;
+      box.innerHTML = keys.map(k => `<div class="g"><b>${esc(k)}</b>${groups[k].map(i => `<a href="../market/?i=${encodeURIComponent(i.id)}">${esc(i.name)}</a>`).join("")}</div>`).join("");
+      btn.onclick = () => { box.hidden = !box.hidden; btn.textContent = `In ${mine.length} indices ${box.hidden ? "▾" : "▴"}`; };
+    }).catch(() => {});
+  }
+
+  // ---- P/E history: daily close ÷ trailing-12-month EPS (4 quarters, counted from 45 days after quarter end)
+  const dnum = iso => Math.round(new Date(iso.slice(0, 10) + "T00:00:00Z") / 86400000);
+  const dstr = n => new Date(n * 86400000).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
+  function peShell(h) {
+    const qs = (h && h.quarters) || [];
+    if (qs.filter(q => q.eps != null).length < 4) return `<h2>P/E chart</h2><div class="empty">Needs four quarters of EPS; not available for this company yet.</div>`;
+    return `<div class="crow"><b>P/E ratio over time <span class="muted" style="font-weight:500;font-size:13px">price ÷ last-12-month EPS</span></b>
+      <div class="seg" id="perng">${["1Y", "3Y", "5Y", "Max"].map(r => `<button data-r="${r}" class="${r === "5Y" ? "on" : ""}">${r}</button>`).join("")}</div></div>
+      <div class="pechips" id="pechips"></div><div class="pesvg" id="pesvg"><div class="empty">Loading…</div></div><div class="note" id="penote"></div>`;
+  }
+  async function peInit(c) {
+    const host = document.getElementById("pesvg"); if (!host) return;
+    const qs = ((c.hist || {}).quarters || []).slice().sort((a, b) => a.q < b.q ? -1 : 1);
+    const ttm = [];
+    for (let i = 3; i < qs.length; i++) {
+      const w = qs.slice(i - 3, i + 1); if (w.some(q => q.eps == null)) continue;
+      ttm.push({ t: dnum(qs[i].q) + 45, eps: w.reduce((a, q) => a + q.eps, 0) });
+    }
+    const L = Math.min; if (!ttm.length) return;
+    const get = u => fetch(MM.DATA + u, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const [h, r] = await Promise.all([get("charts/c/" + encodeURIComponent(c.sym) + ".json"), get("breakouts/all/r_" + encodeURIComponent(c.sym[0]) + ".json")]);
+    let t = h && h.d ? h.d.t.slice() : [], cl = h && h.d ? h.d.c.slice() : [];
+    const rec = r && r.s && r.s[c.sym]; if (rec) rec.t.forEach((x, i) => { if (!t.length || x > t[t.length - 1]) { t.push(x); cl.push(rec.c[i]); } });
+    const live = (px => px && px.last)(c.px); if (live && t.length) { const today = dnum(c.px.d || new Date().toISOString()); if (today > t[t.length - 1]) { t.push(today); cl.push(live); } else cl[cl.length - 1] = live; }
+    let j = -1; const all = [];
+    for (let i = 0; i < t.length; i++) {
+      while (j + 1 < ttm.length && ttm[j + 1].t <= t[i]) j++;
+      if (j >= 0 && ttm[j].eps > 0 && cl[i] != null) all.push({ t: t[i], pe: cl[i] / ttm[j].eps, px: cl[i], eps: ttm[j].eps });
+    }
+    if (all.length < 30) { host.innerHTML = `<div class="empty">Not enough price and EPS history to draw this.</div>`; return; }
+    let cur_rg = "5Y";
+    const draw = rg => {
+      cur_rg = rg;
+      const yrs = { "1Y": 1, "3Y": 3, "5Y": 5, "Max": 99 }[rg], from = all[all.length - 1].t - yrs * 365;
+      let pts = all.filter(p => p.t >= from); if (pts.length < 30) pts = all;
+      const vals = pts.map(p => p.pe).sort((a, b) => a - b), q = f => vals[Math.min(vals.length - 1, Math.floor(f * (vals.length - 1)))];
+      const med = q(.5), lo = vals[0], hi = vals[vals.length - 1], q1 = q(.25), q3 = q(.75), cur = pts[pts.length - 1].pe;
+      const pctile = Math.round(vals.filter(v => v <= cur).length / vals.length * 100);
+      const zone = cur >= q3 ? (cur >= hi * .95 ? "near its high end" : "in the expensive zone (upper quarter)") : cur <= q1 ? "in the cheap zone (lower quarter)" : cur > med ? "above its median" : "below its median";
+      document.getElementById("pechips").innerHTML = [["Current P/E", cur.toFixed(1)], ["Median", med.toFixed(1)], ["High", hi.toFixed(1)], ["Low", lo.toFixed(1)], ["vs median", `<span class="${cls(cur - med)}">${pct((cur / med - 1) * 100)}</span>`], ["Percentile", pctile + "%"]]
+        .map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("");
+      const W = Math.max(320, host.clientWidth - 24), H = W < 520 ? 260 : 330, PL = 8, PR = 96, PT = 14, PB = 24, X0 = pts[0].t, X1 = pts[pts.length - 1].t;
+      const ymax = hi * 1.06, ymin = Math.max(0, lo * .92);
+      const X = v => PL + (v - X0) / ((X1 - X0) || 1) * (W - PL - PR), Y = v => PT + (1 - (v - ymin) / ((ymax - ymin) || 1)) * (H - PT - PB);
+      const step = Math.max(1, Math.floor(pts.length / 500)), line = pts.filter((p, i) => i % step === 0 || i === pts.length - 1).map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.pe).toFixed(1)).join("");
+      const ref = (v, name, col, dash) => `<line x1="${PL}" x2="${W - PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${col}" stroke-width="1.3" ${dash ? 'stroke-dasharray="5 4"' : ""}/><text x="${W - PR + 4}" y="${(Y(v) + 4).toFixed(1)}" font-size="11" font-weight="700" fill="${col}">${name} ${v.toFixed(1)}</text>`;
+      let ticks = ""; for (let k = 0; k < 5; k++) { const tt = X0 + (X1 - X0) * k / 4; ticks += `<text x="${X(tt).toFixed(1)}" y="${H - 6}" font-size="10.5" fill="var(--muted)" text-anchor="${k === 0 ? "start" : k === 4 ? "end" : "middle"}">${dstr(tt)}</text>`; }
+      host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" id="pesv">
+        <rect x="${PL}" width="${W - PL - PR}" y="${Y(hi).toFixed(1)}" height="${(Y(q3) - Y(hi)).toFixed(1)}" fill="var(--down)" opacity=".10"/>
+        <rect x="${PL}" width="${W - PL - PR}" y="${Y(q1).toFixed(1)}" height="${(Y(lo) - Y(q1)).toFixed(1)}" fill="var(--up)" opacity=".10"/>
+        <rect x="${PL}" width="${W - PL - PR}" y="${Y(q3).toFixed(1)}" height="${(Y(q1) - Y(q3)).toFixed(1)}" fill="var(--soft)" opacity=".6"/>
+        ${ref(hi, "High", "var(--down)", 1)}${ref(med, "Median", "var(--amber)", 1)}${ref(lo, "Low", "var(--up)", 1)}
+        <path d="${line}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="${X(X1).toFixed(1)}" cy="${Y(cur).toFixed(1)}" r="4.5" fill="var(--mint-d)" stroke="var(--card)" stroke-width="2"/>
+        <line id="pecx" y1="${PT}" y2="${H - PB}" stroke="var(--muted)" stroke-dasharray="3 3" style="display:none"/>${ticks}</svg><div class="petip" id="petip"></div>`;
+      document.getElementById("penote").innerHTML = `Trading at <b>${cur.toFixed(1)}×</b>, ${zone}: median ${med.toFixed(1)}×, range ${lo.toFixed(1)}–${hi.toFixed(1)}× over this period. Shaded top = most expensive quarter of days, bottom = cheapest quarter. EPS from quarterly filings is counted 45 days after each quarter ends; loss periods are skipped. Past share splits and bonuses can bend older P/E values.`;
+      const sv = document.getElementById("pesv"), tip = document.getElementById("petip"), cx = document.getElementById("pecx");
+      sv.onmousemove = ev => {
+        const b = sv.getBoundingClientRect(), vx = (ev.clientX - b.left) / b.width * W;
+        const tt = X0 + (vx - PL) / (W - PL - PR) * (X1 - X0); let lo2 = 0, hi2 = pts.length - 1;
+        while (lo2 < hi2) { const m = (lo2 + hi2) >> 1; pts[m].t < tt ? lo2 = m + 1 : hi2 = m; }
+        const p = pts[lo2]; cx.style.display = ""; cx.setAttribute("x1", X(p.t)); cx.setAttribute("x2", X(p.t));
+        tip.style.display = "block"; tip.style.left = (X(p.t) / W * b.width + 12) + "px"; tip.style.top = (Y(p.pe) / H * b.height) + "px";
+        tip.textContent = `${fmtDate(new Date(p.t * 86400000).toISOString())} · P/E ${p.pe.toFixed(1)} · ₹${p.px.toFixed(0)}`;
+      };
+      sv.onmouseleave = () => { tip.style.display = "none"; cx.style.display = "none"; };
+      document.querySelectorAll("#perng button").forEach(b => b.classList.toggle("on", b.dataset.r === rg));
+    };
+    addEventListener("resize", () => { if (host.offsetParent) draw(cur_rg); });
+    document.getElementById("perng").addEventListener("click", e => { if (e.target.dataset.r) draw(e.target.dataset.r); });
+    draw("5Y");
   }
 
   function mintPanel(m) {
@@ -310,25 +427,49 @@ section{scroll-margin-top:170px}
     const cols = qs.map((q, i) => {
       const p = yago(q.q), sy = p && p.sales ? (q.sales / p.sales - 1) * 100 : null, py = p && p.pat && p.pat > 0 && q.pat != null ? (q.pat / p.pat - 1) * 100 : null;
       const opm = q.op != null && q.sales ? q.op / q.sales * 100 : null;
-      return { q, sy, py, opm, old: i < qs.length - 12 };
+      const pv = i ? qs[i - 1] : null, gap = pv && (new Date(q.q) - new Date(pv.q)) / 864e5 < 120;
+      const g = (a, b) => gap && b != null && b > 0 && a != null ? (a / b - 1) * 100 : null;
+      return { q, sy, py, opm, sq: pv ? g(q.sales, pv.sales) : null, oq: pv ? g(q.op, pv.op) : null, pq: pv ? g(q.pat, pv.pat) : null, old: i < qs.length - 12 };
     });
     const hid = c => c.old ? ` class="qold" hidden` : "";
     const cell = (c, v, k) => `<td${c.old ? " hidden" : ""} class="${c.old ? "qold " : ""}${k || ""}">${v}</td>`;
     const line = (title, f) => `<tr><td>${title}</td>${cols.map(c => f(c)).join("")}</tr>`;
     const rows = [
       line("Sales", c => cell(c, n1(c.q.sales))),
+      line("QoQ", c => cell(c, pct(c.sq), cls(c.sq))),
       line("YoY", c => cell(c, pct(c.sy), cls(c.sy))),
       line("Op profit", c => cell(c, n1(c.q.op))),
+      line("QoQ", c => cell(c, pct(c.oq), cls(c.oq))),
       line("OPM", c => cell(c, c.opm == null ? "–" : c.opm.toFixed(1) + "%")),
       line("Net profit", c => cell(c, n1(c.q.pat))),
+      line("QoQ", c => cell(c, pct(c.pq), cls(c.pq))),
       line("YoY", c => cell(c, pct(c.py), cls(c.py))),
       line("EPS ₹", c => cell(c, c.q.eps == null ? "–" : Number(c.q.eps).toFixed(2))),
     ].join("");
     return `<h2>Quarterly results <small>${qs.length} quarters · ₹ Cr</small></h2>
+      ${qoqBox(qs, by, yago)}
       <div class="qchart">${bars(qs, "sales", "Sales per quarter")}${bars(qs, "pat", "Net profit per quarter")}</div>
       <div class="tscroll qtable"><table><thead><tr><th>Quarter</th>${cols.map(c => `<th${hid(c)}>${qlabel(c.q.q)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
       ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${qs.length} quarters</button>` : ""}
       <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, sales = interest earned and operating profit = profit before provisions. For NBFCs, other lenders and insurers, operating profit = profit before tax and other income (after interest cost)."}</div>`;
+  }
+
+
+  // latest quarter side by side with the previous quarter and the same quarter last year
+  function qoqBox(qs, by, yago) {
+    if (qs.length < 2) return "";
+    const a = qs[qs.length - 1], b = qs[qs.length - 2], y = yago(a.q);
+    if (!((new Date(a.q) - new Date(b.q)) / 864e5 < 120)) return "";
+    const opm = q => q && q.op != null && q.sales ? q.op / q.sales * 100 : null;
+    const ch = (u, v) => u != null && v != null && v > 0 ? (u / v - 1) * 100 : null;
+    const row = (t, f, kind) => { const u = f(a), p = f(b), yy = y ? f(y) : null;
+      const d = kind === "pp" ? (v => v == null ? null : v) : null;
+      const q1 = kind === "pp" ? (u != null && p != null ? u - p : null) : ch(u, p), y1 = kind === "pp" ? (u != null && yy != null ? u - yy : null) : ch(u, yy);
+      const fm = v => v == null ? "–" : kind === "pp" ? v.toFixed(1) + "%" : kind === "eps" ? Number(v).toFixed(2) : n1(v);
+      const dm = v => v == null ? "–" : kind === "pp" ? (v > 0 ? "+" : "") + v.toFixed(1) + " pts" : pct(v);
+      return `<tr><td>${t}</td><td>${fm(u)}</td><td>${fm(p)}</td><td class="${cls(q1)}">${dm(q1)}</td><td>${fm(yy)}</td><td class="${cls(y1)}">${dm(y1)}</td></tr>`; };
+    return `<div class="tscroll qq"><table><thead><tr><th>Latest vs earlier</th><th>${qlabel(a.q)}</th><th>${qlabel(b.q)} <span class="sm">prev qtr</span></th><th>QoQ</th><th>${y ? qlabel(y.q) : "Year ago"} <span class="sm">year ago</span></th><th>YoY</th></tr></thead><tbody>
+      ${row("Sales", q => q.sales)}${row("Op profit", q => q.op)}${row("OPM", opm, "pp")}${row("Net profit", q => q.pat)}${row("EPS ₹", q => q.eps, "eps")}</tbody></table></div>`;
   }
 
   function yearly(h, annual) {

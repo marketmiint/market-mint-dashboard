@@ -291,7 +291,7 @@
         .sort((a, b) => a.time.localeCompare(b.time)) : [];
       if (markers) markers.setMarkers(mk); else markers = LW.createSeriesMarkers(cs, mk);
       head(L);
-      legend(rows[rows.length - 1]);
+      legend(null);
     };
     const snap = t => { if (!rows.length || t > rows[rows.length - 1].t || t < rows[0].t - 7) return null; let lo = 0, hi = rows.length - 1;
       while (lo < hi) { const m = (lo + hi) >> 1; if (rows[m].t < t) lo = m + 1; else hi = m; } return rows[lo].t; };
@@ -303,10 +303,19 @@
       q(".px").innerHTML = `<b>${inr(last.c)}</b> <span style="color:${ch >= 0 ? up : dn};font-weight:700">${ch == null ? "" : (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%"}</span>
         <small>${lv ? `<span style="color:${up};font-weight:700">● Live</span> · ${L.t.slice(11, 16)}` : "Close of " + fmtD(last.t)}</small>`;
     };
-    const legend = x => { if (!x) return;
-      q(".lg").innerHTML = `${fmtD(x.t)}${st.i === "w" ? " (week)" : ""} · O <b>${inr(x.o)}</b> H <b>${inr(x.h)}</b> L <b>${inr(x.l)}</b> C <b>${inr(x.c)}</b>
+    // no hover: show the whole selected range (first open, highest high, lowest low, last close, total volume); hover: that candle
+    const rangeAgg = () => {
+      let vr = null; try { vr = chart.timeScale().getVisibleRange(); } catch (e) {}
+      let a = 0, b = rows.length - 1;
+      if (vr && vr.from && vr.to) { const f = dayNum(vr.from), t = dayNum(vr.to); a = rows.findIndex(r => r.t >= f); if (a < 0) a = 0; b = rows.length - 1; while (b > a && rows[b].t > t) b--; }
+      const seg = rows.slice(a, b + 1); if (!seg.length) return null;
+      return { t: seg[seg.length - 1].t, t0: seg[0].t, o: seg[0].o, h: Math.max(...seg.map(r => r.h)), l: Math.min(...seg.map(r => r.l)), c: seg[seg.length - 1].c, v: seg.reduce((s, r) => s + (r.v || 0), 0), live: false, agg: true };
+    };
+    const legend = x0 => { const x = x0 || rangeAgg() || rows[rows.length - 1]; if (!x) return;
+      q(".lg").innerHTML = x.agg ? `<b>${st.r}</b> · ${fmtD(x.t0)} – ${fmtD(x.t)} · O <b>${inr(x.o)}</b> H <b>${inr(x.h)}</b> L <b>${inr(x.l)}</b> C <b>${inr(x.c)}</b>
+        <span style="color:${x.c >= x.o ? up : dn}">${x.o ? (x.c >= x.o ? "+" : "") + ((x.c / x.o - 1) * 100).toFixed(2) + "%" : ""}</span> · Vol <b>${vol(x.v)}</b>` : `${fmtD(x.t)}${st.i === "w" ? " (week)" : ""} · O <b>${inr(x.o)}</b> H <b>${inr(x.h)}</b> L <b>${inr(x.l)}</b> C <b>${inr(x.c)}</b>
         <span style="color:${x.c >= x.o ? up : dn}">${x.o ? ((x.c / x.o - 1) * 100).toFixed(2) + "%" : ""}</span> · Vol <b>${x.live ? "–" : vol(x.v)}</b>`
-        + (st.lv ? (opt.marks || []).filter(m => m.kind !== "up" && snap(dayNum(m.date)) === x.t)
+        + (x.agg ? "" : st.lv ? (opt.marks || []).filter(m => m.kind !== "up" && snap(dayNum(m.date)) === x.t)
           .map(m => ` · <b style="color:${m.kind === "order" ? "#1f6fd1" : m.kind === "split" ? "#7c3aed" : "#c98a0c"}">${esc(m.text || m.kind)}</b>`).join("") : ""); };
     // base boxes (drawn over the chart, follow zoom and scroll)
     // Breakout Desk sends bases cut to its ~150-day window: a base that began earlier starts at the window's first day while
@@ -338,6 +347,7 @@
         return `<div class="bb ${b.on ? "" : "old"}" style="left:${x1}px;top:${y1}px;width:${x2 - x1}px;height:${Math.max(2, y2 - y1)}px"><span>B${b.n}</span></div>`;
       }).join("");
     };
+    let hovering = false;
     const setRange = () => {
       const r = st.r, last = rows[rows.length - 1].t;
       if (r === "Max") { chart.timeScale().fitContent(); return; }
@@ -362,9 +372,9 @@
     q(".ii").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.i === st.i) return; st.i = b.dataset.i; fill(); btns(); setRange(); };
     q(".tb").onclick = e => { const b = e.target.closest(".tg"); if (!b) return;
       const k = b.dataset.m; if (k === "50") st.m50 = !st.m50; else if (k === "200") st.m200 = !st.m200; else st.lv = !st.lv; fill(); btns(); boxes(); };
-    chart.subscribeCrosshairMove(p => { if (!p || !p.time) { legend(rows[rows.length - 1]); return; }
-      const t = dayNum(p.time), x = rows.find(r => r.t === t); if (x) legend(x); });
-    chart.timeScale().subscribeVisibleLogicalRangeChange(() => requestAnimationFrame(boxes));
+    chart.subscribeCrosshairMove(p => { if (!p || !p.time) { hovering = false; legend(null); return; }
+      hovering = true; const t = dayNum(p.time), x = rows.find(r => r.t === t); if (x) legend(x); });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(() => { requestAnimationFrame(boxes); if (!hovering) legend(null); });
     let sized = box.clientWidth > 50;
     new ResizeObserver(() => { if (!sized && box.clientWidth > 50) { sized = true; setRange(); } requestAnimationFrame(boxes); }).observe(box);
     setTimeout(() => { setRange(); boxes(); }, 120);
