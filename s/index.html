@@ -134,7 +134,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=d0a6877c"></script>
+<script src="../assets/mm.js?v=d0a6877d"></script>
 <script src="../assets/mmchart.js?v=b79fc789"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
@@ -521,6 +521,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   }
 
   // Screener-style P&L rows (oldest column first). per = [{label, d, yoy, qoq, y3, old}]; arrows open the extra rows under a line.
+  const sameBasis = (a, b) => a && b && (a.nature || null) === (b.nature || null) ? b : null;   // growth is only worked out between filings of the same kind
   function pnlBody(per, quarterly, bank, lend) {
     const last = per.length ? per[per.length - 1].d : {};
     const L = bank || !!lend;   // lenders are flagged by the server (finance industries only), not guessed from interest cost
@@ -535,7 +536,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       ["Revenue Growth", "%", G("sales"), { sub: 1, col: 1, g: "y" }], ...qr("Revenue Growth", "sales"),
       ...(L ? [["Interest Expended", "Cr", F("fin")], ["Expenses", "Cr", o => bank ? (o.d.sales == null || o.d.oi == null || o.d.fin == null || o.d.op == null ? null : o.d.sales + o.d.oi - o.d.fin - o.d.op) : sb(sb(o.d.sales, o.d.op), o.d.fin)],
                ["Financing Profit", "Cr", F("op"), { b: 1, kids: "op" }], ["FPM", "%", o => rt(o.d.op, o.d.sales), { sub: 1 }]]
-            : [["Expenses", "Cr", o => sb(o.d.sales, o.d.op)], ["Operating Profit", "Cr", F("op"), { b: 1, kids: "op" }],
+            : [["Expenses", "Cr", o => { const v = sb(o.d.sales, o.d.op); return v != null && v < 0 ? null : v; }], ["Operating Profit", "Cr", F("op"), { b: 1, kids: "op" }],
                ["OPM", "%", o => rt(o.d.op, o.d.sales), { sub: 1 }]]),
       ["Profit Growth", "%", G("op"), { sub: 1, par: "op", col: 1, g: "y" }], ...qr("Profit Growth", "op", "op"),
       ["Other Income", "Cr", F("oi"), { kids: "oi" }],
@@ -576,9 +577,9 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const yago = q => by[(+q.slice(0, 4) - 1) + q.slice(4)];
     // quarters run left (oldest) to right (newest); only the latest 12 show until "Show all"
     const cols = qs.map((q, i) => {
-      const p = yago(q.q), sy = p && p.sales ? (q.sales / p.sales - 1) * 100 : null, py = p && p.pat && p.pat > 0 && q.pat != null ? (q.pat / p.pat - 1) * 100 : null;
+      const p = sameBasis(q, yago(q.q)), sy = p && p.sales ? (q.sales / p.sales - 1) * 100 : null, py = p && p.pat && p.pat > 0 && q.pat != null ? (q.pat / p.pat - 1) * 100 : null;
       const opm = q.op != null && q.sales ? q.op / q.sales * 100 : null;
-      const pv = i ? qs[i - 1] : null, gap = pv && (new Date(q.q) - new Date(pv.q)) / 864e5 < 120;
+      const pv = i && sameBasis(q, qs[i - 1]) ? qs[i - 1] : null, gap = pv && (new Date(q.q) - new Date(pv.q)) / 864e5 < 120;
       const g = (a, b) => gap && b != null && b > 0 && a != null ? (a / b - 1) * 100 : null;
       return { q, sy, py, opm, sq: pv ? g(q.sales, pv.sales) : null, oq: pv ? g(q.op, pv.op) : null, pq: pv ? g(q.pat, pv.pat) : null, old: i < qs.length - 12 };
     });
@@ -586,9 +587,9 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const cell = (c, v, k) => `<td${c.old ? " hidden" : ""} class="${c.old ? "qold " : ""}${k || ""}">${v}</td>`;
     const line = (title, f) => `<tr><td>${title}</td>${cols.map(c => f(c)).join("")}</tr>`;
     const gr = (q, p, f) => p && p[f] != null && p[f] > 0 && q[f] != null ? (q[f] / p[f] - 1) * 100 : null;
-    cols.forEach((c, i) => { const pv = i ? cols[i - 1].q : null, y = yago(c.q.q), q = c.q;
+    cols.forEach((c, i) => { const pv = i ? cols[i - 1].q : null, y = sameBasis(c.q, yago(c.q.q)), q = c.q;
       c.oy = y ? gr(q, y, "op") : null; c.ey = y ? gr(q, y, "eps") : null; c.nm = q.pat != null && q.sales ? q.pat / q.sales * 100 : null; });
-    const rows = pnlBody(cols.map((c, i) => ({ label: qlabel(c.q.q), d: c.q, yoy: yago(c.q.q), qoq: i && (new Date(c.q.q) - new Date(cols[i - 1].q.q)) / 864e5 < 120 ? cols[i - 1].q : null, old: c.old })), true, !!(qs[qs.length - 1] || {}).bk, !!h.lend);
+    const rows = pnlBody(cols.map((c, i) => ({ label: qlabel(c.q.q), d: c.q, yoy: sameBasis(c.q, yago(c.q.q)), qoq: i && (new Date(c.q.q) - new Date(cols[i - 1].q.q)) / 864e5 < 120 ? sameBasis(c.q, cols[i - 1].q) : null, old: c.old, nat: c.q.nature })), true, !!(qs[qs.length - 1] || {}).bk, !!h.lend);
     const prows = [
       line("Sales growth YoY", c => cell(c, pct(c.sy), cls(c.sy))), line("Sales growth QoQ", c => cell(c, pct(c.sq), cls(c.sq))),
       line("Op profit growth YoY", c => cell(c, pct(c.oy), cls(c.oy))), line("Op profit growth QoQ", c => cell(c, pct(c.oq), cls(c.oq))),
@@ -596,7 +597,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       line("Net profit growth YoY", c => cell(c, pct(c.py), cls(c.py))), line("Net profit growth QoQ", c => cell(c, pct(c.pq), cls(c.pq))),
       line("Net margin", c => cell(c, c.nm == null ? "–" : c.nm.toFixed(1) + "%")), line("EPS growth YoY", c => cell(c, pct(c.ey), cls(c.ey))),
     ].join("");
-    const thead = `<thead><tr><th>Quarter</th>${cols.map(c => `<th${hid(c)}>${qlabel(c.q.q)}</th>`).join("")}</tr></thead>`;
+    const mixed = new Set(qs.map(x => x.nature || null)).size > 1, tg = n => mixed && n === "stan" ? `<sup title="Standalone figures">S</sup>` : "";
+    const thead = `<thead><tr><th>Quarter</th>${cols.map(c => `<th${hid(c)}>${qlabel(c.q.q)}${tg(c.q.nature)}</th>`).join("")}</tr></thead>`;
     return `<h2>Quarterly results <small>${qs.length} quarters · ₹ Cr</small></h2>
       <div class="vsw"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div></div>
       ${qoqBox(qs, by, yago)}
@@ -611,7 +613,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   // latest quarter side by side with the previous quarter and the same quarter last year
   function qoqBox(qs, by, yago) {
     if (qs.length < 2) return "";
-    const a = qs[qs.length - 1], b = qs[qs.length - 2], y = yago(a.q);
+    const a = qs[qs.length - 1], b = qs[qs.length - 2], y = sameBasis(a, yago(a.q));
+    if (!sameBasis(a, b)) return "";
     if (!((new Date(a.q) - new Date(b.q)) / 864e5 < 120)) return "";
     const opm = q => q && q.op != null && q.sales ? q.op / q.sales * 100 : null;
     const ch = (u, v) => u != null && v != null && v > 0 ? (u / v - 1) * 100 : null;
@@ -634,12 +637,14 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
         ${a.map(y => `<tr><td>FY${String(fyOf(y.d)).slice(2)}</td><td>${n1(y.rev)}</td><td>${n1(y.ebitda)}</td><td>${n1(y.pat)}</td><td>${y.rev && y.pat != null ? (y.pat / y.rev * 100).toFixed(1) + "%" : "–"}</td></tr>`).join("")}</tbody></table></div>`;
     }
     const qq = h.quarters || [], isBk = !!(qq[qq.length - 1] || {}).bk, asc = (h.years || []).filter(y => !isBk || y.fy >= 2019);
-    const per = asc.map((y, i) => ({ label: "Mar " + y.fy, d: y, yoy: i && asc[i - 1].fy === y.fy - 1 ? asc[i - 1] : null, y3: i >= 3 && asc[i - 3].fy === y.fy - 3 ? asc[i - 3] : null }));
+    const per = asc.map((y, i) => ({ label: "Mar " + y.fy, d: y, yoy: i && asc[i - 1].fy === y.fy - 1 ? sameBasis(y, asc[i - 1]) : null, y3: i >= 3 && asc[i - 3].fy === y.fy - 3 ? sameBasis(y, asc[i - 3]) : null, nat: y.nature }));
     const span = a => a.length === 4 && (new Date(a[3].q) - new Date(a[0].q)) / 864e5 < 300;
     const agg = a => Object.fromEntries(["sales", "op", "pat", "eps", "oi", "fin", "dep", "pbt"].map(f => [f, a.some(x => x[f] == null) ? null : a.reduce((t, x) => t + x[f], 0)]));
-    if (span(qq.slice(-4))) { const pr = qq.slice(-8, -4); per.push({ label: "TTM", ttm: 1, d: agg(qq.slice(-4)), yoy: span(pr) ? agg(pr) : null }); }
-    return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll qtable pln" id="ytab"><table><thead><tr><th>Financial Year</th>${per.map(p => `<th${p.ttm ? ' class="ttm"' : ""}>${p.label}</th>`).join("")}</tr></thead><tbody>${pnlBody(per, false, isBk, !!h.lend)}</tbody></table></div>
-      <div class="note">Full Apr–Mar years made by adding up the four quarterly filings; TTM = latest four quarters. Tax = profit before tax minus net profit. Tap the arrows to open more rows.</div>`;
+    const mixedY = new Set(per.map(p => p.nat || null)).size > 1;
+    const one = a => new Set(a.map(x => x.nature || null)).size === 1;
+    if (span(qq.slice(-4)) && one(qq.slice(-4))) { const pr = qq.slice(-8, -4), nt = qq[qq.length - 1].nature; per.push({ label: "TTM", ttm: 1, nat: nt, d: { ...agg(qq.slice(-4)), nature: nt }, yoy: span(pr) && one(pr) && (pr[0].nature || null) === (nt || null) ? { ...agg(pr), nature: nt } : null }); }
+    return `<h2>Profit &amp; loss <small>₹ Cr, Apr–Mar years</small></h2><div class="tscroll qtable pln" id="ytab"><table><thead><tr><th>Financial Year</th>${per.map(p => `<th${p.ttm ? ' class="ttm"' : ""}>${p.label}${mixedY && p.nat === "stan" ? `<sup title="Standalone figures">S</sup>` : ""}</th>`).join("")}</tr></thead><tbody>${pnlBody(per, false, isBk, !!h.lend)}</tbody></table></div>
+      <div class="note">Full Apr–Mar years made by adding up the four quarterly filings; TTM = latest four quarters. Tax = profit before tax minus net profit. S = standalone figures (shown only where the company has no consolidated filing for that period); growth is left blank where a column and the one it is compared with are not the same kind. Tap the arrows to open more rows.</div>`;
   }
 
   function balance(a) {
