@@ -768,7 +768,6 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const thead = `<thead><tr><th>Quarter</th>${cols.map(c => `<th${hid(c)}>${qlabel(c.q.q)}${tg(c.q.nature)}</th>`).join("")}</tr></thead>`;
     return `<h2>Quarterly results <small>${qs.length} quarters · ₹ Cr</small></h2>
       <div class="vsw"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div></div>
-      ${qoqBox(qs, by, yago)}
       <div class="qchart" id="qchart">${qcInner(qs)}</div>
       <div class="tscroll qtable pln" id="qtn" data-g="y"><table>${thead}<tbody>${rows}</tbody></table></div>
       <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
