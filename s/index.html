@@ -471,9 +471,9 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   function loadSegments(c) {
     const el = document.getElementById("seg"), t = document.querySelector('#tabs2 a[data-t="seg"]'); if (!el) return;
     const put = html => { el.innerHTML = html; el.classList.remove("nodata"); if (t) t.classList.remove("nodata"); el.querySelectorAll(".sg-w").forEach(w => { w.scrollLeft = w.scrollWidth; }); segTip(el); };
-    MM.getJSON("seg/" + c.sym + ".json").then(sg => { if (sg && sg.single && !(sg.quarterly && sg.quarterly.length)) return;   // single business: no Segments section
-      put(sg && sg.quarterly && sg.quarterly.length ? segments(sg) : segFallback(c, sg)); })
-      .catch(() => put(segFallback(c, null)));
+    // only companies with a real segment split get the section (single-segment / no NSE segment data: hidden; segFallback() above is kept in case we want it back)
+    MM.getJSON("seg/" + c.sym + ".json").then(sg => { if (sg && sg.quarterly && sg.quarterly.length) put(segments(sg)); })
+      .catch(() => {});
   }
 
   // ---- which indices the stock is in
