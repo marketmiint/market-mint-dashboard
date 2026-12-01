@@ -97,7 +97,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
 .pesvg{padding:4px 12px 6px;position:relative}.pesvg svg{display:block;max-width:100%}
 .petip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;transform:translate(-50%,-110%)}
 .dh{font-size:14px;margin:14px 0 8px;color:var(--muted)}.aslide{display:flex;align-items:center;gap:6px}.arow{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;flex:1}.arow::-webkit-scrollbar{display:none}.achip{flex:none;scroll-snap-align:start}.anav{flex:none;width:30px;height:30px;border:1px solid var(--line,#ddd);border-radius:50%;background:none;font-size:18px;line-height:1;cursor:pointer;color:inherit}.anav:hover{border-color:var(--mint-d);color:var(--mint-d)}.achip{padding:6px 14px;border:1px solid var(--line,#ddd);border-radius:8px;font-size:13px;font-weight:600;color:var(--ink,inherit);text-decoration:none}.achip:hover,.db:hover{border-color:var(--mint-d);color:var(--mint-d)}
-.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.qc{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px}.qb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.qc{flex:none;width:215px;scroll-snap-align:start;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px}.qb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .db{display:block;text-align:center;padding:5px 6px;border:1px solid var(--line,#ddd);border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--ink,inherit)}.db.off0{opacity:.35;border-style:dashed}.mbtn{padding:7px 22px;border:1px solid var(--line,#ddd);border-radius:8px;background:none;font-weight:600;cursor:pointer;color:inherit}
 </style>
 </head>
@@ -595,7 +595,7 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
       const D = await fetch(MM.DATA + "docs/" + encodeURIComponent(sym) + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
       document.getElementById("ca").innerHTML = actions(E, c); document.getElementById("docs").innerHTML = docsHtml(E, D, c);
       const dbox = document.getElementById("docs");
-      dbox.onclick = e => { const sl = e.target.closest("[data-slide]"); if (sl) { const row = dbox.querySelector(".arow"); row.scrollBy({ left: +sl.dataset.slide * row.clientWidth * .8, behavior: "smooth" }); return; }
+      dbox.onclick = e => { const sl = e.target.closest("[data-slide]"); if (sl) { const row = sl.parentElement.querySelector(".arow"); row.scrollBy({ left: +sl.dataset.slide * row.clientWidth * .8, behavior: "smooth" }); return; }
         const b = e.target.closest("[data-more]"); if (!b) return;
         dbox.querySelectorAll(".qc.hid").forEach((x, i) => { if (i < 8) x.classList.remove("hid"); });
         if (!dbox.querySelector(".qc.hid")) b.remove(); };
@@ -631,9 +631,8 @@ section{scroll-margin-top:calc(var(--hh,63px) + 112px)}
     const ql = p => { const d = new Date(p + "T12:00:00"); return d.toLocaleDateString("en-IN", { month: "short" }) + " " + String(d.getFullYear()).slice(2); };
     return `<h2>Documents</h2><div class="pad">
       ${ar.length ? `<h3 class="dh">Annual Reports</h3><div class="aslide"><button class="anav" data-slide="-1" aria-label="Earlier">‹</button><div class="arow">${ar.map(x => `<a class="achip" href="${esc(x.u)}" target="_blank" rel="noopener">FY${x.fy}</a>`).join("")}</div><button class="anav" data-slide="1" aria-label="Later">›</button></div>` : ""}
-      ${qs.length ? `<h3 class="dh">Quarterly Reports</h3><div class="qgrid">${qs.map((x, i) => `<div class="qc${i >= 8 ? " hid" : ""}"><b>${ql(x.p)}</b>
-        <div class="qb">${btn(x.res, "Result")}${btn(x.ppt, "PPT")}${btn(x.tr, "Transcript")}${btn(x.sum, "Summary")}</div></div>`).join("")}</div>
-        ${qs.length > 8 ? `<div style="text-align:center;margin-top:12px"><button class="mbtn" data-more>Load More</button></div>` : ""}` : ""}
+      ${qs.length ? `<h3 class="dh">Quarterly Reports <small class="muted">${qs.length} quarters · slide for older</small></h3><div class="aslide"><button class="anav" data-slide="-1" aria-label="Newer">‹</button><div class="arow qrow">${qs.map(x => `<div class="qc"><b>${ql(x.p)}</b>
+        <div class="qb">${btn(x.res, "Result")}${btn(x.ppt, "PPT")}${btn(x.tr, "Transcript")}${btn(x.sum, "Summary")}</div></div>`).join("")}</div><button class="anav" data-slide="1" aria-label="Older">›</button></div>` : ""}
       <div class="note">Every link opens the company's own file on NSE. Summary opens the Market Mint result post. Greyed = not filed or not on NSE.</div></div>`;
   }
 
