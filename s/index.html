@@ -91,6 +91,7 @@ main#app{max-width:none!important;width:100%;padding-left:24px;padding-right:24p
 .stage{display:flex;gap:12px;align-items:center;padding:14px 16px}
 .stage .st{font-weight:800;font-size:13px;padding:5px 10px;border-radius:8px;color:#fff;text-transform:uppercase;letter-spacing:.04em}
 .st-fresh{background:var(--up)}.st-climbing{background:var(--mint-d)}.st-forming{background:var(--amber)}.st-played{background:var(--muted)}
+.qh{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.qh .seg button{padding:3px 9px;font-size:12px}
 .qchart{padding:12px 12px 4px}.qchart svg{width:100%;height:auto;display:block}
 .qc-top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:0 4px 8px}.qc-st{display:flex;flex-wrap:wrap;gap:4px 22px;font-variant-numeric:tabular-nums}.qc-st b{display:block;font-size:17px}.qc-st span{font-size:12px;color:var(--muted)}.qc-t{font-size:12px;font-weight:700;margin:8px 4px 0;color:var(--ink)}.qc-w{overflow-x:auto}.qc-w svg{min-width:600px}.qc-n{font-size:11.5px;color:var(--muted);padding:2px 4px 6px}
 .hbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 12px}
@@ -766,8 +767,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     ].join("");
     const mixed = new Set(qs.map(x => x.nature || null)).size > 1, tg = n => mixed && n === "stan" ? `<sup title="Standalone figures">S</sup>` : "";
     const thead = `<thead><tr><th>Quarter</th>${cols.map(c => `<th${hid(c)}>${qlabel(c.q.q)}${tg(c.q.nature)}</th>`).join("")}</tr></thead>`;
-    return `<h2>Quarterly results <small>${qs.length} quarters · ₹ Cr</small></h2>
-      <div class="vsw"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div></div>
+    return `<h2>Quarterly results <span class="qh"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div> <small>${qs.length} quarters · ₹ Cr</small></span></h2>
       <div class="qchart" id="qchart">${qcInner(qs)}</div>
       <div class="tscroll qtable pln" id="qtn" data-g="y"><table>${thead}<tbody>${rows}</tbody></table></div>
       <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
