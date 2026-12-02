@@ -9,7 +9,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/nav.css?v=6aeec860">
+<link rel="stylesheet" href="../assets/nav.css?v=1e07fcd4">
 <link rel="stylesheet" href="../assets/mm.css?v=9887086e">
 <style>
 /* Charts page: full-height app under the site header. Library: KLineChart v10 (Apache-2.0, assets/klc.js). */
@@ -280,6 +280,14 @@ body.popped #po{display:none}
 .imp .fr{display:flex;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);align-items:center;font-size:13px;cursor:pointer}
 .imp .fr span{flex:1;min-width:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.imp .fr em{font-style:normal;font-size:11px;color:#b45309}
 .imp .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.imp .row select{padding:6px 8px;font:inherit;font-size:13px}
+.imp .how{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.imp .how button{flex:1 1 180px;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.imp .how button:hover{border-color:#2563eb}.imp .how b{display:block;margin-bottom:4px}.imp .how span{color:var(--muted);font-size:12.5px;line-height:1.4}
+.imp .found .fr{flex-wrap:wrap;cursor:default}.imp .fr label{display:flex;flex:1;min-width:0;gap:8px;align-items:center;cursor:pointer}
+.imp .fp,.imp .mrow input{box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);min-width:0}
+.imp .fp{width:96px;text-align:right}.imp .alt{width:100%;font-size:11px;color:var(--muted)}.imp .alt button{margin-left:5px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:inherit;cursor:pointer}
+.imp .mrow{display:flex;gap:8px;margin:8px 0}.imp .mrow .ms{flex:1}.imp .mrow .mp{width:110px}
+.wpadd{width:100%;margin-top:6px;padding:7px;border:1.5px dashed var(--line);border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.wbp{display:block;font-size:11px;color:var(--muted)}.wbp i{font-style:normal;font-weight:700}.wbp i.up{color:var(--up)}.wbp i.down{color:var(--down)}
 .imp .pri{background:#2f7a40;color:#fff;border-color:#2f7a40;font-weight:700}
 .nnew{width:7px;height:7px;border-radius:50%;background:#2563eb;display:inline-block;margin-left:6px;vertical-align:middle}
 .erow .up{font-size:10.5px;font-weight:700;color:#2563eb;margin-left:6px}
@@ -352,8 +360,8 @@ body.popped #po{display:none}
 </head>
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
-<script src="../assets/mm.js?v=d3e3ca65"></script>
-<script src="../assets/mmsync.js?v=eac76f7a"></script>
+<script src="../assets/mm.js?v=fd263522"></script>
+<script src="../assets/mmsync.js?v=f53d1f72"></script>
 <script src="../assets/mmchart.js?v=b79fc789"></script>
 <script src="../assets/klc.js"></script>
 <main class="cp" id="cp">
@@ -388,7 +396,7 @@ body.popped #po{display:none}
     <aside class="cside" id="side" aria-label="Watchlists and events"><div class="rsz" id="rsz" title="Drag to make the panel wider or narrower"></div>
       <section id="pwl">
         <div class="wlh"><select class="bt" id="wsel" aria-label="Pick a watchlist"></select><button class="bt" id="wpick" aria-haspopup="listbox" title="Pick a list (your lists, IPOs, Breakout Desk, indices…)"><span>My watchlist</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><button class="bt" id="wadd" title="Add a stock to this list (Alt+W adds the chart's stock)" aria-expanded="false">+</button><button class="bt" id="wmb" title="Watchlist menu" aria-label="Watchlist menu">⋯</button><button class="bt" data-close title="Close panel" aria-label="Close panel">×</button></div>
-        <div class="wladd" hidden><input id="wq" type="search" placeholder="Add a stock to this list…" autocomplete="off" aria-label="Add a stock to this list"></div>
+        <div class="wladd" hidden><input id="wq" type="search" placeholder="Add a stock to this list…" autocomplete="off" aria-label="Add a stock to this list"><button type="button" class="wpadd" id="wpadd">＋ Add with price: screenshot or manual</button></div>
         <div class="wfl" id="wfl"></div>
         <div class="wlist" id="wlist"></div>
       </section>
@@ -1386,7 +1394,7 @@ body.popped #po{display:none}
   if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "chg", lists: [] };      // new visitors: best % change first in every list
   if (W.sort === "px") W.sort = "chg"; else if (W.sort === "pxup") W.sort = "chgup";
   if (!W.lists.find(l => l.id === "main")) W.lists.unshift({ id: "main", name: "My watchlist" });
-  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
+  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
   const wlCur = () => W.lists.find(l => l.id === W.cur) || RLB[W.cur] || W.lists[0];
   const wlOwn = () => { const l = wlCur(); return l.ro ? (W.lists.find(x => x.id === W.own) || W.lists[0]) : l; };   // where + / ★ / Alt+W add to
   const wlSyms = l => { if (l.ro) return l.syms; if (l.id === "main") { try { const a = JSON.parse(localStorage.getItem(MAIN) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return l.syms || (l.syms = []); };
@@ -1437,6 +1445,8 @@ body.popped #po{display:none}
     else if (so === "chg" || so === "px") by(retOf); else if (so === "chgup" || so === "pxup") by(retOf, true);      // px / pxup = old saved names
     else if (so === "hi") by(x => (BY[x] || {}).fh); else if (so === "cap") by(x => (BY[x] || {}).m);
     return s; };
+  function bpTag(s, now) { const b = W.bp && W.bp[s]; if (!b) return ""; const g = now != null ? (now / b - 1) * 100 : null;
+    return `<span class="wbp" title="Your buy price, and the gain or loss at the latest price">Buy ₹${b.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>`; }
   function wlDraw() {
     const l = wlCur(), syms = wlShown(), own = wlOwn(), inOwn = new Set(wlSyms(own));
     wfDraw(syms.length, wlSyms(l).length);
@@ -1449,11 +1459,11 @@ body.popped #po{display:none}
       <span>Auto-updated daily</span><button class="bt" data-copyall>Copy to my lists</button></div>` : "";
     $("#wlist").innerHTML = ro + (syms.length ? syms.map(s => { const r = BY[s] || {}, x = pxOf(s), note = l.ro && l.x && l.x[s];
       const inN = W.lists.filter(o => wlSyms(o).includes(s)).length;
-      return `<div class="wrow ${l.ro ? "" : "two"} ${s === SYM ? "on" : ""}" data-s="${esc(s)}" draggable="${W.sort || l.ro || wfOn() ? "false" : "true"}"><span><b>${esc(s)}</b>${BOS[s] ? `<em class="wbo" title="On Breakout Desk">${BO_ST[BOS[s]]}</em>` : ""}<small title="${esc(r.n || "")}">${esc(note || r.n || "")}</small></span>
+      return `<div class="wrow ${l.ro ? "" : "two"} ${s === SYM ? "on" : ""}" data-s="${esc(s)}" draggable="${W.sort || l.ro || wfOn() ? "false" : "true"}"><span><b>${esc(s)}</b>${BOS[s] ? `<em class="wbo" title="On Breakout Desk">${BO_ST[BOS[s]]}</em>` : ""}${l.ro ? "" : bpTag(s, x.p)}<small title="${esc(r.n || "")}">${esc(note || r.n || "")}</small></span>
         <span class="p">${x.p != null ? num(x.p) : "–"}</span>${(rv => `<span class="c ${MM.cls(rv)}">${rv != null ? sgn(rv, P.wper === "1D" ? 2 : 1) : ""}</span>`)(retOf(s))}
         <button class="wcp ${(l.ro ? inN : inN > 1) ? "in" : ""}" data-cp="${esc(s)}" title="Add to / move to my other lists${inN ? ` (in ${inN} of my lists)` : ""}" aria-label="Choose lists for ${esc(s)}">${(l.ro ? inN : inN > 1) ? "✓" : "+"}</button>
         ${l.ro ? "" : `<button class="rm" data-rm="${esc(s)}" title="Remove from this list" aria-label="Remove ${esc(s)}">×</button>`}</div>`; }).join("")
-      : wfOn() && wlSyms(l).length ? `<div class="wempty">No stock in this list matches the filters. <a href="#" data-clr2>Clear filters</a></div>` : `<div class="wempty">No stocks yet. Use the box above, <b>Alt+W</b>, or <b>⋯</b> → Add from screenshot / file.</div>`);
+      : wfOn() && wlSyms(l).length ? `<div class="wempty">No stock in this list matches the filters. <a href="#" data-clr2>Clear filters</a></div>` : `<div class="wempty">No stocks yet. Use the box above, <b>Alt+W</b>, or <b>⋯</b> → Add with price.</div>`);
     const inL = SYM && inOwn.has(SYM);
     $("#wst").textContent = inL ? "★" : "☆"; $("#wst").classList.toggle("on", !!inL);
     const nIn = SYM ? W.lists.filter(o => wlSyms(o).includes(SYM)).length : 0;
@@ -1557,13 +1567,16 @@ body.popped #po{display:none}
   document.addEventListener("click", e => { if (!e.target.closest("#wpk")) $("#wpk").hidden = true; });
   $("#wsel").onchange = async () => { if ($("#wsel").value === "+new") { const n = (await ask("Name for your new list:", "List " + W.lists.length) || "").trim(); if (n) { wlNew(n, []); hint("Created " + n + ". Add stocks with the box above or + on any list"); } wlDraw(); return; }
     W.cur = $("#wsel").value; if (!RLB[W.cur]) W.own = W.cur; wlSave(); wlDraw(); $("#wlist").scrollTop = 0; };
+  $("#wpadd").onclick = e => { e.stopPropagation(); impOpen("add"); };
   $("#wadd").onclick = () => { const b = $(".wladd"); b.hidden = !b.hidden; $("#wadd").classList.toggle("on", !b.hidden); $("#wadd").setAttribute("aria-expanded", !b.hidden); if (!b.hidden) $("#wq").focus(); };
   $("#wq").addEventListener("keydown", e => { if (e.key === "Escape" && !$("#wq").value) { $(".wladd").hidden = true; $("#wadd").classList.remove("on"); } });
   $("#wst").onclick = e => { e.stopPropagation(); lpOpen(SYM, $("#wst")); };
   MM.attachSearch($("#wq"), r => { const l = wlOwn(); if (!wlSyms(l).includes(r.s)) { wlSet(l, wlSyms(l).concat(r.s)); hint(`Added ${r.s} to ${l.name}`); } wlDraw(); });
   $("#wlist").addEventListener("click", e => { if (e.target.closest("[data-clr2]")) { e.preventDefault(); P.wf = { d: "", bo: 0, hi: 0, cap: "" }; save(); wlDraw(); } });
   $("#wlist").onclick = async e => { const rm = e.target.closest("[data-rm]"), cp = e.target.closest("[data-cp]");
-    if (rm) { e.stopPropagation(); const l = wlCur(); wlSet(l, wlSyms(l).filter(x => x !== rm.dataset.rm)); wlDraw(); return; }
+    if (rm) { e.stopPropagation(); const l = wlCur(); wlSet(l, wlSyms(l).filter(x => x !== rm.dataset.rm));
+      if (W.bp && !W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { delete W.bp[rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price
+      wlDraw(); return; }
     if (cp) { e.stopPropagation(); lpOpen(cp.dataset.cp, cp); return; }
     if (e.target.closest("[data-copyall]")) { const l = wlCur(), n = (await ask("Name for your copy:", l.name.replace(/^Breakout Desk · /, "")) || "").trim(); if (!n) return;
       wlNew(n, wlShown()); wlDraw(); hint(`Copied ${wlShown().length} stocks to your list “${n}”`); return; }
@@ -1611,7 +1624,7 @@ body.popped #po{display:none}
       + `<hr><div class="lab">Another browser or device</div><button data-a="bk">Back up all my lists + alerts (file)</button><button data-a="rs">Restore from a backup file</button>`;
     m.innerHTML = l.ro ? `<button data-a="copyto">Copy to a new list of mine</button><button data-a="addall">Add all to “${esc(own.name)}”</button><button data-a="new">＋ New empty list</button><hr>${out}`
       : `<button data-a="new">＋ New list</button><button data-a="ren">Rename “${esc(l.name)}”</button>${l.id !== "main" ? `<button data-a="del">Delete “${esc(l.name)}”</button>` : ""}
-      <hr><div class="lab">Add many at once</div><button data-a="shot">Add from screenshot</button><button data-a="file">Import a file (Zerodha, Fyers, Groww, TradingView)</button><button data-a="paste">Paste symbols or names</button>
+      <hr><div class="lab">Add many at once</div><button data-a="add">Add with price (screenshot or manual)</button><button data-a="shot">Add from screenshot</button><button data-a="file">Import a file (Zerodha, Fyers, Groww, TradingView)</button><button data-a="paste">Paste symbols or names</button>
       <hr>${out}<button data-a="clear">Empty this list</button>`;
     m.hidden = false; const r = $("#wmb").getBoundingClientRect(), base = $("#cp").getBoundingClientRect();
     m.style.left = Math.max(6, r.right - base.left - m.offsetWidth) + "px"; m.style.top = (r.bottom - base.top + 6) + "px"; };
@@ -1634,7 +1647,7 @@ body.popped #po{display:none}
     else if (a === "copy") { const t = wlShown().join(", "); try { await navigator.clipboard.writeText(t); hint("Copied " + wlShown().length + " symbols"); } catch (err) { await ask("Copy these symbols:", t); } }
     else if (a === "tv") { dl(fnm(l.name) + ".txt", wlShown().map(tvSym).join(","), "text/plain"); hint("Downloaded. In TradingView: watchlist menu → Import list", 4000); }
     else if (a === "csv") { dl(fnm(l.name) + ".csv", "Symbol,Company,Sector,Price,Change %\n" + wlShown().map(s => { const r = BY[s] || {}, x = pxOf(s); return [s, r.n || "", r.i || "", x.p ?? "", x.c != null ? x.c.toFixed(2) : ""].map(csvQ).join(","); }).join("\n"), "text/csv"); }
-    else if (a === "shot" || a === "file" || a === "paste") impOpen(a);
+    else if (a === "add" || a === "shot" || a === "file" || a === "paste") impOpen(a);
     else if (a === "bk") { const g = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (er) { return null; } };
       dl("market-mint-backup.json", JSON.stringify({ mm: "backup", v: 1, made: new Date().toISOString().slice(0, 10), wl: g(WK), main: g(MAIN), alerts: g(ALK) }), "application/json");
       hint("Downloaded. In the other browser: list menu ⋯ → Restore from a backup file", 5000); }
@@ -1646,6 +1659,7 @@ body.popped #po{display:none}
           W.lists = W.lists.filter(y => y.id !== x.id); W.lists.push({ id: String(x.id), name: String(x.name || "List").slice(0, 40), syms: Array.isArray(x.syms) ? x.syms.map(String) : [] }); nl++; }
         if (Array.isArray(j.main) && j.main.length) wlSet(W.lists.find(l => l.id === "main"), wlSyms(W.lists.find(l => l.id === "main")).concat(j.main.map(String)));
         if (j.wl && j.wl.cur && W.lists.find(l => l.id === j.wl.cur)) W.cur = j.wl.cur;
+        if (j.wl && j.wl.bp) W.bp = Object.assign({}, W.bp, j.wl.bp);
         wlSave();
         if (j.alerts && Array.isArray(j.alerts.list)) { try { localStorage.setItem(ALK, JSON.stringify(j.alerts)); na = j.alerts.list.length; } catch (er) {} }
         wlDraw(); drawAL(); hint(`Restored ${nl} lists${na ? " and " + na + " alerts" : ""}`, 5000); };
@@ -1674,7 +1688,7 @@ body.popped #po{display:none}
     for (const line of String(text).split(/\r?\n/)) for (const cell of line.split(/[,;\t|]+/)) {
       const c = cell.trim(); if (!c) continue;
       const ex = symOf(c); if (ex && !NSTOP.has(ex)) { add(ex, pic && ex.length < 3 ? 1 : 2); continue; }
-      for (const t of c.toUpperCase().split(/\s+/)) { const s = symOf(t); if (s && !NSTOP.has(s) && !/^\d+$/.test(s)) add(s, s.length >= 4 && (pic || /^[A-Z0-9&_.:-]+$/.test(t)) ? (pic ? 2 : 1) : 1); }
+      for (const [wi, t] of c.toUpperCase().split(/\s+/).entries()) { const s = symOf(t); if (s && !NSTOP.has(s) && !/^\d+$/.test(s)) add(s, (s.length >= 4 || (pic && !wi && s.length === 3 && /\s\d/.test(c))) && (pic || /^[A-Z0-9&_.:-]+$/.test(t)) ? (pic ? 2 : 1) : 1); }
       if (!ni) continue;
       const w = nrm(c.replace(/[\d.,%₹+()-]+/g, " ")).split(" ").filter(Boolean);
       if (ni.full.get(w.join(" "))) { add(ni.full.get(w.join(" ")), 2); continue; }
@@ -1683,10 +1697,71 @@ body.popped #po{display:none}
     return [...got].map(([s, st]) => ({ s, st }));
   }
   let IMPF = [], IMPSRC = "";
+  const toPx = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[₹,\s]/g, "")); return n > 0 && isFinite(n) ? Math.round(n * 100) / 100 : null; };
+  // numbers that could be the price of each found stock: from its line and up to 2 lines below it (until the next stock)
+  function readPrices(text, found) {
+    const lines = String(text).split(/\r?\n/).filter(x => x.trim()), hits = lines.map(x => matchText(x, IMPSRC === "pic").map(f => f.s));
+    const head = (lines[0] || "").split(/[,;\t|]/).map(x => x.replace(/"/g, "").trim().toLowerCase());
+    let col = -1; for (const re of [/avg|average|buy ?(price|avg|rate)/, /^(price|rate)$/, /ltp|last|close|cmp|price/]) { col = head.findIndex(h => re.test(h)); if (col >= 0) break; }
+    for (const f of found) {
+      f.px = null; f.opts = []; const i = hits.findIndex(h => h.includes(f.s)); if (i < 0) continue;
+      if (IMPSRC === "file" && col >= 0) { f.px = toPx((lines[i].match(/("[^"]*"|[^,;\t|]*)([,;\t|]|$)/g) || []).map(c => c.replace(/[,;\t|]$/, "").replace(/"/g, ""))[col]); continue; }
+      let block = lines[i]; for (let j = i + 1; j <= i + 2 && j < lines.length && !hits[j].length; j++) block += "\n" + lines[j];
+      const all = []; for (const m of block.matchAll(/(^|[\s₹:(])(\d[\d,]*(?:\.\d{1,2})?)(?![\d%.,]*%)(?=$|[\s)])/g)) { const v = toPx(m[2]); if (v != null) all.push({ v, dec: m[2].includes(".") }); }
+      const now = (BY[f.s] || {}).p, near = all.filter(a => !now || (a.v > now / 5 && a.v < now * 5));
+      f.opts = [...new Set(near.map(a => a.v))].slice(0, 4);
+      const avg = block.match(/(?:avg|average|buy)[^\d\n]{0,8}(\d[\d,]*(?:\.\d+)?)/i), d = near.find(a => a.dec);
+      f.px = avg ? toPx(avg[1]) : d ? d.v : near.length === 1 ? near[0].v : null;
+    }
+    return found;
+  }
+  const tgtRow = tg => `<div class="row">Add to <select id="itgt">${W.lists.map(x => `<option value="${esc(x.id)}" ${x.id === tg ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="+new">＋ A new list…</option></select>`;
+  async function addPicked(pick, tg, newName) {           // pick = [[symbol, price or null]]
+    let L = W.lists.find(x => x.id === tg);
+    if (!L) { const n = (await ask("Name for the new list:", newName) || "").trim(); if (!n) return; L = wlNew(n, []); }
+    W.bp = W.bp || {}; for (const [s, px] of pick) if (px != null) W.bp[s] = px;
+    wlSet(L, wlSyms(L).concat(pick.map(x => x[0]))); W.cur = W.own = L.id; wlSave(); impClose(); openSide("wl"); wlDraw(); hint(`Saved ${pick.length} stock${pick.length > 1 ? "s" : ""} to ${L.name}`, 3500);
+  }
+  function impChoose() {
+    const m = $("#imp");
+    m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Add stocks with price</h3>
+      <div class="sub">How do you want to add your stocks?</div>
+      <div class="how"><button type="button" id="hshot"><b>Screenshot / file</b><span>Upload a picture of your holdings. Names and prices are read for you to check.</span></button>
+      <button type="button" id="hman"><b>Type manually</b><span>Pick each stock and enter its price yourself.</span></button></div>`;
+    m.hidden = false; $("#imback").hidden = false; $("#hshot").focus();
+    $("#hshot").onclick = e => { e.stopPropagation(); impOpen("shot"); };
+    $("#hman").onclick = e => { e.stopPropagation(); impManual(); };
+  }
+  function impManual() {
+    const m = $("#imp"), tg = wlOwn().id;
+    m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Type your stocks</h3>
+      <div class="sub">Enter the symbol or company name, and your buy price (price can be left empty).</div>
+      <datalist id="isyms">${((IDX && IDX.list) || []).map(r => `<option value="${esc(r.s)}">${esc(r.n || "")}</option>`).join("")}</datalist>
+      <div id="imrows"></div><button type="button" class="bt" id="imore">＋ Another stock</button>
+      <div class="stat" id="istat"></div>${tgtRow(tg)}<button class="bt pri" id="igo">Save</button><button class="bt" id="iback">Back</button></div>`;
+    const more = () => { $("#imrows").insertAdjacentHTML("beforeend", `<div class="mrow"><input class="ms" list="isyms" placeholder="Stock, e.g. TCS" autocomplete="off" aria-label="Stock"><input class="mp" inputmode="decimal" placeholder="Price ₹" aria-label="Price in rupees"></div>`); };
+    more(); more(); more(); $("#imrows .ms").focus();
+    $("#imore").onclick = () => { more(); $("#imrows").lastElementChild.querySelector(".ms").focus(); };
+    $("#iback").onclick = e => { e.stopPropagation(); impChoose(); };
+    $("#igo").onclick = async () => {
+      const pick = [], bad = [];
+      for (const r of $("#imrows").children) {
+        const a = r.querySelector(".ms").value.trim(), b = r.querySelector(".mp").value.trim(); if (!a && !b) continue;
+        const g = symOf(a) ? [{ s: symOf(a), st: 2 }] : matchText(a, false).filter(f => f.st >= 2);
+        if (g.length !== 1) { bad.push(a ? `“${a}” is not a clear NSE stock` : "a price has no stock"); continue; }
+        if (b && toPx(b) == null) { bad.push(`“${b}” is not a price`); continue; }
+        pick.push([g[0].s, toPx(b)]);
+      }
+      if (bad.length) { istat("Please fix: " + bad.join("; ") + "."); return; }
+      if (!pick.length) { istat("Type at least one stock."); return; }
+      addPicked(pick, $("#itgt").value, "My portfolio");
+    };
+  }
   const istat = (t, p) => { $("#istat").innerHTML = esc(t) + (p != null ? `<div class="bar"><i style="width:${Math.round(p * 100)}%"></i></div>` : ""); };
   function impOpen(mode) {
     const m = $("#imp"); IMPF = []; IMPSRC = "";
-    m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Add many stocks to a list</h3>
+    if (mode === "add") return impChoose();
+    m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Add stocks from a screenshot or file</h3>
       <div class="sub">From a screenshot of any app (Fyers, Zerodha, Groww, Stock Scans…), a file you downloaded from your broker, or pasted text. It all happens inside your browser: nothing is uploaded.</div>
       <div class="drop" id="idrop" tabindex="0"><b>${mode === "file" ? "Choose or drop a file" : "Choose or drop a screenshot or file"}</b><br>or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste a screenshot<br>
         <small>Pictures: PNG / JPG of a watchlist or holdings screen. Files: CSV or Excel (holdings / watchlist download), TradingView watchlist (.txt)</small></div>
@@ -1701,7 +1776,7 @@ body.popped #po{display:none}
     const dz = $("#idrop");
     dz.ondragover = e => { e.preventDefault(); dz.classList.add("over"); }; dz.ondragleave = () => dz.classList.remove("over");
     dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) impFile(f); };
-    let tt; $("#itxt").oninput = () => { clearTimeout(tt); tt = setTimeout(() => { const v = $("#itxt").value; if (v.trim()) { IMPSRC = "text"; IMPF = matchText(v, false); impShow(); } else { $("#ifound").innerHTML = ""; } }, 350); };
+    let tt; $("#itxt").oninput = () => { clearTimeout(tt); tt = setTimeout(() => { const v = $("#itxt").value; if (v.trim()) { IMPSRC = "text"; IMPF = readPrices(v, matchText(v, false)); impShow(); } else { $("#ifound").innerHTML = ""; } }, 350); };
   }
   const impClose = () => { $("#imp").hidden = true; $("#imback").hidden = true; };
   $("#imback").onclick = impClose;
@@ -1724,24 +1799,25 @@ body.popped #po{display:none}
         const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
         text = wb.SheetNames.map(n => XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n");
       } else text = await f.text();
-      IMPSRC = pic ? "pic" : "file"; IMPF = matchText(text, pic); istat(""); impShow();
+      IMPSRC = pic ? "pic" : "file"; IMPF = readPrices(text, matchText(text, pic)); istat(""); impShow();
     } catch (err) { istat("Could not read that " + (/image/.test(f.type) ? "picture" : "file") + ". " + (err && err.message ? err.message : "") + " Check your internet connection, or paste the names in the box above."); }
   }
   function impShow() {
     const tg = $("#itgt") ? $("#itgt").value : (wlOwn().id), T = W.lists.find(x => x.id === tg), have = new Set(T ? wlSyms(T) : []);
     if (!IMPF.length) { $("#ifound").innerHTML = `<div class="stat">No NSE stocks found${IMPSRC === "pic" ? " in the picture. Try a sharper screenshot, crop it to just the list, or type the names in the box above." : "."}</div>`; return; }
-    const weak = IMPF.filter(f => f.st < 2 && !have.has(f.s)).length, fresh = IMPF.filter(f => !have.has(f.s)).length;
-    $("#ifound").innerHTML = `<div class="stat">Found <b>${IMPF.length}</b> stock${IMPF.length > 1 ? "s" : ""}${weak ? ` · ${weak} unsure (not ticked)` : ""}. Untick any that are wrong.</div>
-      <div class="found">${IMPF.map(f => { const h = have.has(f.s); return `<label class="fr"><input type="checkbox" data-s="${esc(f.s)}" ${f.st >= 2 && !h ? "checked" : ""} ${h ? "disabled" : ""}><b>${esc(f.s)}</b><span>${esc((BY[f.s] || {}).n || "")}</span>${h ? "<em>already in list</em>" : f.st < 2 ? "<em>unsure</em>" : ""}</label>`; }).join("")}</div>
-      <div class="row">Add to <select id="itgt">${W.lists.map(x => `<option value="${esc(x.id)}" ${x.id === tg ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="+new">＋ A new list…</option></select>
-        <button class="bt pri" id="igo">Add ticked</button><button class="bt" id="iall">Tick all</button></div>`;
-    $("#itgt").onchange = () => { if ($("#itgt").value !== "+new") impShow(); };
-    $("#iall").onclick = () => $("#ifound").querySelectorAll("input:not(:disabled)").forEach(x => x.checked = true);
-    $("#igo").onclick = async () => {
-      const pick = [...$("#ifound").querySelectorAll("input:checked")].map(x => x.dataset.s); if (!pick.length) { istat("Tick at least one stock."); return; }
-      let L = W.lists.find(x => x.id === $("#itgt").value);
-      if (!L) { const n = (await ask("Name for the new list:", IMPSRC === "pic" ? "From screenshot" : IMPSRC === "file" ? "Imported" : "List " + W.lists.length) || "").trim(); if (!n) return; L = wlNew(n, []); }
-      wlSet(L, wlSyms(L).concat(pick)); W.cur = W.own = L.id; wlSave(); impClose(); openSide("wl"); wlDraw(); hint(`Added ${pick.length} stocks to ${L.name}`, 3500);
+    const weak = IMPF.filter(f => f.st < 2 && !have.has(f.s)).length;
+    $("#ifound").innerHTML = `<div class="stat">Found <b>${IMPF.length}</b> stock${IMPF.length > 1 ? "s" : ""}${weak ? ` · ${weak} unsure (not ticked)` : ""}. <b>Check every price</b> and correct it if needed.</div>
+      <div class="found">${IMPF.map(f => { const h = have.has(f.s); return `<div class="fr"><label><input type="checkbox" data-s="${esc(f.s)}" ${f.st >= 2 && (!h || (f.px != null && !(W.bp || {})[f.s])) ? "checked" : ""}><b>${esc(f.s)}</b><span>${esc((BY[f.s] || {}).n || "")}</span>${h ? "<em>in list</em>" : f.st < 2 ? "<em>unsure</em>" : ""}</label>
+        <input class="fp" inputmode="decimal" value="${f.px != null ? f.px : ""}" placeholder="Price ₹" aria-label="Price for ${esc(f.s)}">${f.opts && f.opts.length > 1 ? `<div class="alt">Other numbers seen: ${f.opts.map(v => `<button type="button" data-v="${v}">${v}</button>`).join("")}</div>` : ""}</div>`; }).join("")}</div>
+      ${tgtRow(tg)}<button class="bt pri" id="igo">Save ticked</button><button class="bt" id="iall">Tick all</button></div>`;
+    const keep = () => $("#ifound").querySelectorAll(".fr").forEach((r, i) => { IMPF[i].px = toPx(r.querySelector(".fp").value); });
+    $("#itgt").onchange = () => { if ($("#itgt").value !== "+new") { keep(); impShow(); } };
+    $("#ifound").querySelectorAll(".alt button").forEach(x => x.onclick = () => { const r = x.closest(".fr"); r.querySelector(".fp").value = x.dataset.v; r.querySelector("input[type=checkbox]").checked = true; });
+    $("#iall").onclick = () => $("#ifound").querySelectorAll("input[type=checkbox]").forEach(x => x.checked = true);
+    $("#igo").onclick = () => {
+      const pick = [...$("#ifound").querySelectorAll("input:checked")].map(x => [x.dataset.s, toPx(x.closest(".fr").querySelector(".fp").value)]);
+      if (!pick.length) { istat("Tick at least one stock."); return; }
+      addPicked(pick, $("#itgt").value, IMPSRC === "pic" ? "From screenshot" : IMPSRC === "file" ? "Imported" : "My portfolio");
     };
   }
   $("#imp").addEventListener("click", e => { if (e.target.closest("[data-ix]")) impClose(); });
