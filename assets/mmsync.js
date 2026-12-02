@@ -20,7 +20,8 @@
   // Telegram alerts (alerts/tg_alerts.py on the server). Hidden until the bot exists; test with ?tg=1 before customers see it.
   const TG_BOT = "MarketMintAlertsBot";   // bot username without @
   const TG_FOR_ALL = false;
-  try { if (/[?&]tg=1\b/.test(location.search)) localStorage.setItem("mmtg_show", "1"); } catch (e) {}
+  // the chart rewrites its address to ?SYMBOL, so also look at the address the page was opened with
+  try { const first = (performance.getEntriesByType("navigation")[0] || {}).name || ""; if (/[?&]tg=1\b/.test(location.search + " " + first)) localStorage.setItem("mmtg_show", "1"); } catch (e) {}
   const TK = "mmsync_t", UK = "mmsync_uid", PK = "mmsync_p";   // key -> change time · last account this browser synced with · last server time seen
   const ls = window.localStorage, SP = Storage.prototype, rawSet = SP.setItem, rawDel = SP.removeItem;
   const jget = (k, d) => { try { return JSON.parse(ls.getItem(k) || "null") ?? d; } catch (e) { return d; } };
