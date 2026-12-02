@@ -550,10 +550,16 @@ body.popped #po{display:none}
     } });
   // Breakout Desk levels (locked, not saved): a full-width line with a label, and base boxes
   K.registerOverlay({ name: "mmLevel", totalStep: 2, needDefaultPointFigure: false,
-    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length) return []; const x = o.extendData || {};
-      return [...(x.noLine ? [] : [{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [6, 4] }, ignoreEvent: true }]),
+    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length) return []; const x = o.extendData || {}; if (x.noLine) return [];      // Entry: right scale only
+      return [...([{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [6, 4] }, ignoreEvent: true }]),
         { type: "text", attrs: { x: b.width - 8, y: c[0].y - 3, text: x.t + " ₹" + num(o.points[0].value), align: "right", baseline: "bottom" },
-          styles: { color: x.c, backgroundColor: DARKBG ? "rgba(17,20,24,.85)" : "rgba(255,255,255,.85)", borderColor: "transparent", paddingLeft: 4, paddingRight: 4, paddingTop: 1, paddingBottom: 1, size: 11, weight: 700 }, ignoreEvent: true }]; } });
+          styles: { color: x.c, backgroundColor: DARKBG ? "rgba(17,20,24,.85)" : "rgba(255,255,255,.85)", borderColor: "transparent", paddingLeft: 4, paddingRight: 4, paddingTop: 1, paddingBottom: 1, size: 11, weight: 700 }, ignoreEvent: true }]; },
+    // your Entry price is only a tag on the right price scale; it steps aside if the live price tag is in the same spot
+    createYAxisFigures: ({ chart: ch, coordinates: c, overlay: o, yAxis }) => { const x = o.extendData || {}; if (!x.noLine || !c.length || !yAxis) return [];
+      const L = ch.getDataList(), k = L[L.length - 1], H = 19; let y = c[0].y;
+      if (k) { const ly = yAxis.convertToPixel(k.close); if (Math.abs(y - ly) < H) y = ly + (o.points[0].value > k.close ? -H : H); }
+      return [{ type: "text", attrs: { x: 2, y, text: "E " + num(o.points[0].value), align: "left", baseline: "middle" },
+        styles: { color: "#fff", backgroundColor: x.c, borderColor: "transparent", borderRadius: 3, paddingLeft: 4, paddingRight: 4, paddingTop: 3, paddingBottom: 3, size: 11, weight: 700 }, ignoreEvent: true }]; } });
   K.registerOverlay({ name: "mmBase", totalStep: 3, needDefaultPointFigure: false,
     createPointFigures: ({ coordinates: c, overlay: o }) => { if (c.length < 2) return []; const x = o.extendData || {}, col = x.on ? "#3b8a4c" : "#9ca3af";
       return [{ type: "polygon", attrs: { coordinates: [c[0], { x: c[1].x, y: c[0].y }, c[1], { x: c[0].x, y: c[1].y }] },
@@ -1285,7 +1291,7 @@ body.popped #po{display:none}
     chart.setPeriod(period());
     afterData(); segOn(); zoomDefault();
   }
-  // your buy price from the watchlist: a text label (no line) on that stock's chart (locked, not saved as a drawing)
+  // your buy price from the watchlist: an "E" tag on the price scale of that stock's chart (locked, not saved as a drawing)
   function drawEntry() {
     if (!chart) return; chart.removeOverlay({ groupId: "entry" });
     const v = SYM && W.bp && W.bp[SYM]; if (!v || !BARS.length) return;
