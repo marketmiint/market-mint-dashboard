@@ -363,7 +363,7 @@ body.popped #po{display:none}
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
 <script src="../assets/mm.js?v=028d7a3e"></script>
 <script src="../assets/mmsync.js?v=22ff2c9d"></script>
-<script src="../assets/mmchart.js?v=b79fc789"></script>
+<script src="../assets/mmchart.js?v=a0e67ba6"></script>
 <script src="../assets/klc.js"></script>
 <main class="cp" id="cp">
   <div class="ctop">
@@ -799,8 +799,13 @@ body.popped #po{display:none}
     const L = MM._liveNow && MM._liveNow(), ix = MMChart.INDICES[SYM], lv = L && ((L.s && L.s[SYM]) || (ix && ix[1] && L.i && L.i[ix[1]])); if (!lv || !D || !D.d.length) return false;
     const t = Math.round(Date.parse(L.t.slice(0, 10) + "T00:00:00Z") / DAY), p = lv[0], last = D.d[D.d.length - 1];
     if (t < last.t || !p) return false;
-    if (t === last.t) { if (last.c === p) return false; last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
-    else D.d.push({ t, o: last.c, h: Math.max(last.c, p), l: Math.min(last.c, p), c: p, v: 0, live: true });
+    // real day candle from the live file: [open, high, low, volume]
+    const q = (L.o && L.o[SYM]) || (ix && ix[1] && L.io && L.io[ix[1]]);
+    const day = q ? { o: q[0], h: Math.max(q[1], p), l: Math.min(q[2], p), c: p, v: q[3] || 0, live: true } : null;
+    if (t === last.t) {
+      if (day && last.live) { if (last.c === p && last.v === day.v && last.h === day.h && last.l === day.l) return false; Object.assign(last, day); }
+      else { if (last.c === p) return false; last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
+    } else D.d.push(Object.assign({ t }, day || { o: last.c, h: Math.max(last.c, p), l: Math.min(last.c, p), c: p, v: 0, live: true }));
     return true;
   }
   let barCb = null;
@@ -899,7 +904,7 @@ body.popped #po{display:none}
     const prev = L[i - 1], c = k.real ?? k.close, ch = prev ? (c / (prev.real ?? prev.close) - 1) * 100 : null;
     const evs = (EVB[i] || []);
     $("#clg").innerHTML = `${fmtD(k.timestamp)}${SPAN > 1 ? ` (${tfName(PER, SPAN).toLowerCase()} candle)` : PER === "w" ? " (week)" : PER === "m" ? " (month)" : ""} · O <b>${num(k.open)}</b> H <b>${num(k.high)}</b> L <b>${num(k.low)}</b> C <b>${num(c)}</b>
-      <span class="${MM.cls(ch)}">${ch == null ? "" : sgn(ch, 2)}</span> · Vol <b${k.volume ? "" : ' title="Today\'s volume is not in the live price feed. It appears after the market closes."'}>${vol(k.volume)}</b>`
+      <span class="${MM.cls(ch)}">${ch == null ? "" : sgn(ch, 2)}</span> · Vol <b${k.volume ? "" : ' title="Volume for this candle is not available yet."'}>${vol(k.volume)}</b>`
       + (BOTXT ? `<span class="boinfo" title="From Breakout Desk">${BOTXT}<button class="bx" data-bohide="1" title="Hide Breakout Desk levels">×</button></span>` : "")
       + (evs.length ? `<span class="ev">${evs.slice(0, 4).map(e => `<span data-ts="${e.ts}" style="border-color:${EK[e.k].color}"><span class="dot" style="background:${EK[e.k].color};width:13px;height:13px;font-size:8px;margin:0 4px 0 0;padding:0;border:0">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : EK[e.k].letter}</span>${esc(e.title)}${e.k === "r" && e.tx ? " · " + esc(e.tx) : ""}</span>`).join("")}${evs.length > 4 ? ` +${evs.length - 4} more` : ""}</span>` : "");
     indLegend(i);

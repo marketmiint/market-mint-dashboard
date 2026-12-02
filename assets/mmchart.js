@@ -115,8 +115,10 @@
     if (!lv) return null;
     const t = dayNum(L.t.slice(0, 10)), [p] = lv, last = D.d[D.d.length - 1];
     if (!last || t < last.t) return null;
-    if (t === last.t) { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); }
-    else D.d.push({ t, o: last.c, h: Math.max(last.c, p), l: Math.min(last.c, p), c: p, v: 0, live: true });
+    const q = (L.o && L.o[sym]) || (INDICES[sym] && INDICES[sym][1] && L.io && L.io[INDICES[sym][1]]);   // [open, high, low, volume]
+    const day = q ? { o: q[0], h: Math.max(q[1], p), l: Math.min(q[2], p), c: p, v: q[3] || 0, live: true } : null;
+    if (t === last.t) { if (day && last.live) Object.assign(last, day); else { last.c = p; last.h = Math.max(last.h, p); last.l = Math.min(last.l, p); } }
+    else D.d.push(Object.assign({ t }, day || { o: last.c, h: Math.max(last.c, p), l: Math.min(last.c, p), c: p, v: 0, live: true }));
     return L;
   }
 
