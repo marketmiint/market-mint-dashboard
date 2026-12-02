@@ -164,7 +164,7 @@
         <span class="seg ii"><button data-i="d">Daily</button><button data-i="w">Weekly</button></span>
         <button class="tg" data-m="50"><i style="background:#2563eb"></i><span>50-day</span></button>
         <button class="tg" data-m="200"><i style="background:#d97706"></i><span>200-day</span></button>
-        <button class="tg" data-m="lv"><i style="background:#3b8a4c"></i>Levels</button>XP</div>
+        <button class="tg" data-m="lv"><i style="background:#3b8a4c"></i>Events</button>XP</div>
       <div class="lg"></div>
       <div class="cv"><div class="ov"></div><div class="msg">Loading chart…</div></div>`;
   const prefs = () => { let p = {}; try { p = JSON.parse(localStorage.getItem("mmc") || "{}"); } catch (e) {} delete p.i;

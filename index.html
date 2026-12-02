@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Market Mint | Scan any NSE stock</title>
-<meta name="description" content="Scan any NSE stock: price, results since 2019, key numbers, shareholding, order wins and breakout status. Plus live earnings, order wins, indices and breakouts.">
+<meta name="description" content="Scan any NSE stock: price, results since 2019, key numbers, shareholding and order wins. Plus live earnings, order wins and indices.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -52,12 +52,12 @@
 .mood .bar{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0 6px;background:var(--soft)}
 .mood .bar i{display:block;height:100%}
 .mood .lg{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-.idxrow{display:grid;grid-template-columns:minmax(0,1.6fr) 74px 74px minmax(96px,auto);gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);text-decoration:none;font-size:14px}
+.idxrow{display:grid;grid-template-columns:minmax(0,1.6fr) 74px 74px;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);text-decoration:none;font-size:14px}
 .idxrow:hover{background:var(--soft)}
 .idxrow .r{text-align:right;font-variant-numeric:tabular-nums}
 .idxhead{font-size:12px;color:var(--muted);font-weight:600;background:var(--soft)}
 .idxhead:hover{background:var(--soft)}
-@media (max-width:560px){.idxrow{grid-template-columns:minmax(0,1.4fr) 70px 70px}.idxrow .hm{display:none}}
+@media (max-width:560px){.idxrow{grid-template-columns:minmax(0,1.4fr) 70px 70px}}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ctl select{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 8px;font:inherit;font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 14px}
@@ -66,13 +66,13 @@
 </style>
 </head>
 <body data-root="./">
-<script src="assets/mm.js?v=8f6b230a"></script>
+<script src="assets/mm.js?v=62001dac"></script>
 <main class="wrap">
 <div class="lay">
   <div>
     <section class="find" id="findp">
       <h1>Scan any NSE stock</h1>
-      <p>Price, results since 2019, key numbers, shareholding, order wins and breakout stage for about 2,800 companies. Use the search at the top, or start here:</p>
+      <p>Price, results since 2019, key numbers, shareholding and order wins for about 2,800 companies. Use the search at the top, or start here:</p>
       <div class="try" id="try">Popular:</div>
     </section>
 
@@ -80,7 +80,7 @@
       <h2><span>Top movers</span>
         <span class="ctl"><select id="uni" aria-label="Universe"></select>
           <select id="hcap" aria-label="Size"><option value="">All sizes</option><option>Large</option><option>Mid</option><option>Small</option><option>Micro</option></select>
-          <span class="seg2" id="mv"><button data-k="g" class="on">Gainers</button><button data-k="l">Losers</button><button data-k="h">Near high</button><button data-k="b">Breakouts</button></span></span></h2>
+          <span class="seg2" id="mv"><button data-k="g" class="on">Gainers</button><button data-k="l">Losers</button><button data-k="h">Near high</button></span></span></h2>
       <div class="rank" id="movers"></div>
       <div class="pager"><span id="pg"></span><span><button id="pv" aria-label="Previous">‹</button> <button id="nx" aria-label="Next">›</button></span></div>
     </section>
@@ -92,7 +92,7 @@
 
     <section class="panel" id="idxp">
       <h2><span>Indices</span><span class="ctl"><span class="seg2" id="ig"><button data-g="Broad" class="on">Broad</button><button data-g="Sector">Sector</button><button data-g="Theme">Theme</button></span><a href="market/#indices">All 40 →</a></span></h2>
-      <div class="idxrow idxhead"><span>Index</span><span class="r">1D</span><span class="r">1Y</span><span class="r hm">Stage</span></div>
+      <div class="idxrow idxhead"><span>Index</span><span class="r">1D</span><span class="r">1Y</span></div>
       <div id="idx"></div>
     </section>
 
@@ -130,7 +130,7 @@
 
 <script>
 (async () => {
-  const { esc, inr, crs, pct, cls, stockUrl, fmtDate, fmtShort, TABS, svg, logo, co, stagePill } = MM;
+  const { esc, inr, crs, pct, cls, stockUrl, fmtDate, fmtShort, TABS, svg, logo, co } = MM;
   const empty = '<div class="empty">Nothing yet.</div>';
   const chg = v => `<span class="${cls(v)}"><span class="tri">${v > 0 ? "▲" : v < 0 ? "▼" : ""}</span>${v == null ? "–" : Math.abs(v).toFixed(2) + "%"}</span>`;
 
@@ -155,16 +155,15 @@
     L = L.filter(r => r.p != null && r.c != null && Math.abs(r.c) < 25 && (!hc || MM.capOf(r.m) === hc));       // >25% = split or bonus
     if (st.k === "g") return L.sort((a, b) => b.c - a.c);
     if (st.k === "l") return L.sort((a, b) => a.c - b.c);
-    if (st.k === "h") return L.filter(r => r.fh != null && r.fh > -3).sort((a, b) => b.fh - a.fh || (b.m || 0) - (a.m || 0));
-    return L.filter(r => r.bo === "fresh" || r.bo === "climbing").sort((a, b) => (a.bo === "fresh" ? -1 : 0) - (b.bo === "fresh" ? -1 : 0) || (b.m || 0) - (a.m || 0));
+    return L.filter(r => r.fh != null && r.fh > -3).sort((a, b) => b.fh - a.fh || (b.m || 0) - (a.m || 0));
   }
   function drawMovers() {
     const rs = moverRows(), per = 5, pages = Math.max(1, Math.ceil(Math.min(rs.length, 50) / per));
     st.page = Math.min(st.page, pages - 1);
     const part = rs.slice(st.page * per, st.page * per + per);
     document.getElementById("movers").innerHTML = part.map((r, i) => `<a href="${stockUrl(r.s)}"><span class="no">${st.page * per + i + 1}</span>
-        ${co(r.s, r.n, r.lg, esc(r.s) + (st.k === "b" ? "" : " · " + crs(r.m)), false)}
-        <span class="rt">${st.k === "b" ? stagePill(r.bo) : `<b>${inr(r.p)}</b>${st.k === "h" ? `<span class="muted">${r.fh > -0.05 ? "at 52w high" : pct(r.fh) + " off high"}</span>` : chg(r.c)}`}</span></a>`).join("") || empty;
+        ${co(r.s, r.n, r.lg, esc(r.s) + " · " + crs(r.m), false)}
+        <span class="rt">${`<b>${inr(r.p)}</b>${st.k === "h" ? `<span class="muted">${r.fh > -0.05 ? "at 52w high" : pct(r.fh) + " off high"}</span>` : chg(r.c)}`}</span></a>`).join("") || empty;
     document.getElementById("pg").textContent = `Page ${st.page + 1} of ${pages}`;
     document.getElementById("pv").disabled = st.page === 0;
     document.getElementById("nx").disabled = st.page >= pages - 1;
@@ -180,9 +179,9 @@
   function drawIdx(g) {
     if (!ix) { document.getElementById("idx").innerHTML = empty; return; }
     document.getElementById("idx").innerHTML = ix.indices.filter(x => x.group === g || (g === "Theme" && x.group === "Strategy")).slice(0, 5).map(x => {
-      const o = x.official, stg = (o && o.stage && MM.STAGE[o.stage]) ? o.stage : (x.stage || {}).stage;
+      const o = x.official;
       return `<a class="idxrow" href="market/?i=${x.id}#indices"><span><b style="font-weight:600">${esc(x.name)}</b><small class="muted" style="display:block;font-size:12px">${x.n} stocks</small></span>
-        <span class="r">${chg(o ? o.chg : x.r["1D"])}</span><span class="r ${cls(x.r["1Y"])}">${pct(x.r["1Y"])}</span><span class="r hm">${stagePill(stg)}</span></a>`;
+        <span class="r">${chg(o ? o.chg : x.r["1D"])}</span><span class="r ${cls(x.r["1Y"])}">${pct(x.r["1Y"])}</span></a>`;
     }).join("");
   }
   document.getElementById("ig").onclick = e => { const b = e.target.closest("button"); if (!b) return; document.querySelectorAll("#ig button").forEach(x => x.classList.toggle("on", x === b)); drawIdx(b.dataset.g); };
@@ -191,7 +190,7 @@
   // ---- market mood
   const m = d.market || {};
   if (m.light) {
-    const word = { green: "Green · good for breakouts", amber: "Amber · mixed, be choosy", red: "Red · weak, protect capital" }[m.light];
+    const word = { green: "Green · strong market", amber: "Amber · mixed, be choosy", red: "Red · weak, protect capital" }[m.light];
     const tot = (m.adv || 0) + (m.dec || 0) || 1;
     document.getElementById("moodp").hidden = false;
     document.getElementById("mood").innerHTML = `<span class="light l-${m.light}"><i></i>${word}</span>
@@ -243,7 +242,7 @@
         <span class="s">${crs(o.v)} · ${fmtShort(o.d)}${who(o) ? " · " + esc(who(o)) : ""}</span></a>`).join("");
     }
   }
-  // ---- watchlist (★ on stock pages and the Breakout Desk)
+  // ---- watchlist (★ on stock pages )
   let wl = [];
   try { wl = JSON.parse(localStorage.getItem("bo_watch") || "[]").filter(s => by[s]); } catch (e) {}
   function drawWl() {

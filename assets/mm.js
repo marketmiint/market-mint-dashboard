@@ -104,7 +104,7 @@
     e.hidden = false;
     e.className = "mmlive" + (op ? " on" : "");
     e.innerHTML = op ? `<i></i>Live prices · ${hm}` : liveD.open ? `Prices as of ${hm}, ${fmtDate(liveD.t.slice(0, 10))}` : `Closing prices · ${fmtDate(liveD.t.slice(0, 10))}`;
-    e.title = "Prices from NSE, a few minutes behind. Breakout stages and charts update after the close.";
+    e.title = "Prices from NSE, a few minutes behind. Charts update after the close.";
   }
   // while the market is open, fetch again every minute and tell the page (MM.onLive(fn)) to redraw
   function startPoll() {

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Stock scan | Market Mint</title>
-<meta name="description" content="Price, results since 2019, key numbers, shareholding, order wins and breakout stage for any NSE stock.">
+<meta name="description" content="Price, results since 2019, key numbers, shareholding and order wins for any NSE stock.">
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -158,8 +158,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=8f6b230a"></script>
-<script src="../assets/mmchart.js?v=a0e67ba6"></script>
+<script src="../assets/mm.js?v=62001dac"></script>
+<script src="../assets/mmchart.js?v=2b6e9d91"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
 <script>
@@ -177,7 +177,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   function notFound(msg) {
     document.title = "Scan a stock | Market Mint";
     app.innerHTML = `<div class="nf"><h1>Scan any NSE stock</h1>
-      <p class="muted">${msg || "Type a company name or NSE symbol to see its price, results since 2019, key numbers, shareholding, order wins and breakout stage."}</p>
+      <p class="muted">${msg || "Type a company name or NSE symbol to see its price, results since 2019, key numbers, shareholding, and order wins."}</p>
       <label class="hs2"><input type="search" placeholder="e.g. BEL, HAL, Cochin Shipyard" autocomplete="off" ${document.body.classList.contains("emb") ? "" : "autofocus"}></label></div>`;
     MM.attachSearch(app.querySelector("input"));
   }
@@ -219,11 +219,10 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const marg = ttmS && ttmP != null ? ttmP / ttmS * 100 : k.margin;
     const opmL = lq && lq.op != null && lq.sales ? lq.op / lq.sales * 100 : null;
     const eps4 = sum4("eps"), peNow = eps4 != null && px.last ? (eps4 > 0 ? px.last / eps4 : -1) : k.pe;   // our own: live price ÷ last four quarters' EPS
-    const bstage = c.bo && c.bo.stage ? c.bo : null;
     app.innerHTML = `
       <div class="top">
         <div class="tl">${web ? `<a href="${web}" target="_blank" rel="noopener" title="Company website">${MM.logo(c.sym, c.name, c.lg, "lgx")}</a>` : MM.logo(c.sym, c.name, c.lg, "lgx")}<div class="tn"><h1>${web ? `<a class="weblink" href="${web}" target="_blank" rel="noopener" title="Open company website">${esc(c.name)}</a>` : esc(c.name)}</h1>
-          <div class="tags"><span class="tag">NSE: ${esc(c.sym)}</span>${c.cap ? `<span class="tag">${c.cap} cap</span>` : ""}${c.next ? `<span class="tag" style="color:var(--teal)">Results ${fmtDate(c.next)}</span>` : ""}${bstage ? `<a class="tag bst bst-${bstage.stage}" href="../breakouts/" title="Breakout Desk: ${esc(bstage.screen || "")}${bstage.pivot ? " · pivot " + inr(bstage.pivot) : ""}">${esc({ forming: "Forming a base", fresh: "Fresh breakout", climbing: "Climbing", played: "Breakout played out" }[bstage.stage] || bstage.stage)}</a>` : ""}</div>
+          <div class="tags"><span class="tag">NSE: ${esc(c.sym)}</span>${c.cap ? `<span class="tag">${c.cap} cap</span>` : ""}${c.next ? `<span class="tag" style="color:var(--teal)">Results ${fmtDate(c.next)}</span>` : ""}</div>
           <div class="px" id="pxb">${pxHtml(px)}</div></div></div>
         <div class="tr">
           <div class="acts"><button class="btn" id="star" type="button" aria-pressed="false">☆ Watchlist</button><button class="btn" id="fullc" type="button">Full chart ⤢</button></div>
@@ -288,13 +287,11 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       document.querySelectorAll("#rng button").forEach(b => b.classList.toggle("on", b.dataset.r === r));
     };
     document.getElementById("rng").addEventListener("click", e => { if (e.target.dataset.r) draw(e.target.dataset.r); });
-    // our own full chart (assets/mmchart.js): candles, volume, 50/200-day, order + result markers, breakout level.
+    // our own full chart (assets/mmchart.js): candles, volume, 50/200-day, order + result markers.
     // Stocks without a chart file (very new or illiquid) keep the simple 1-year line above.
-    const bo = c.bo || {}, cmarks = [], clines = [];
+    const cmarks = [], clines = [];
     (c.orders || []).forEach(o => o.date && cmarks.push({ date: String(o.date).slice(0, 10), kind: "order", text: "Order" + (o.value_cr ? " " + crs(o.value_cr) : "") }));
     (c.results || []).forEach(o => o.filed && cmarks.push({ date: String(o.filed).slice(0, 10), kind: "result", text: "Result" + (o.rating ? " · " + MM.rtName(o.rating) : "") }));
-    if (bo.pivot && bo.stage && bo.stage !== "played")
-      clines.push({ price: bo.pivot, kind: "pivot", title: bo.stage === "forming" ? "Pivot" : "Breakout level" });
     const copt = { sym: c.sym, name: c.name, ex: "NSE", lines: clines, marks: cmarks, range: "1Y" };
     const fallback = () => { const m = document.getElementById("mmchart"); if (m) m.remove();
       document.getElementById("pxhd").style.display = ""; document.getElementById("chart").hidden = false; draw("1Y");
@@ -978,7 +975,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const ps = c.peers || [];
     if (!ps.length) return `<h2>Peers</h2><div class="empty">No listed peers found.</div>`;
     const me = { s: c.sym, n: c.name, lg: c.lg, bo: (c.bo || {}).stage, m: c.mcap, p: (c.px || {}).last, c: (c.px || {}).chg, pe: (c.key || {}).pe, roe: (c.key || {}).roe, sc: (c.mint || {}).score, r1y: ((c.px || {}).r || {})["1Y"] };
-    const row = (r, mine) => `<tr ${mine ? 'style="background:var(--soft)"' : ""}><td>${MM.co(r.s, r.n, r.lg, esc(r.s) + (r.bo ? " · " + (MM.STAGE[r.bo] || r.bo) : ""), !mine)}</td>
+    const row = (r, mine) => `<tr ${mine ? 'style="background:var(--soft)"' : ""}><td>${MM.co(r.s, r.n, r.lg, esc(r.s), !mine)}</td>
       <td>${crs(r.m)}</td><td>${inr(r.p)}</td><td class="${cls(r.c)}">${pct(r.c, 2)}</td><td class="${cls(r.r1y)}">${pct(r.r1y)}</td><td>${peT(r.pe)}</td><td>${r.roe == null ? "–" : r.roe.toFixed(1) + "%"}</td></tr>`;
     return `<h2>Peers <small>${esc(c.yind || c.ind)}</small></h2><div class="tscroll"><table><thead><tr><th>Company</th><th>M-cap</th><th>Price</th><th>Day</th><th>1 yr</th><th>P/E</th><th>ROE</th></tr></thead>
       <tbody>${row(me, true)}${ps.map(r => row(r)).join("")}</tbody></table></div>`;

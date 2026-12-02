@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Market | Market Mint</title>
-<meta name="description" content="Market health, over 90 NSE indices (broad, sector, theme and strategy) with their breakout stage and member stocks, and your own custom index.">
+<meta name="description" content="Market health, over 90 NSE indices (broad, sector, theme and strategy) with their member stocks, and your own custom index.">
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,8 +30,6 @@ h2.sec{font-size:20px;margin:26px 0 10px;letter-spacing:-.02em;display:flex;just
 .icard b{font-size:15px}.icard small{color:var(--muted);font-size:12.5px}
 .icard .nums{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
 .icard .nums b{font-size:16px;display:block}
-.icard .cnt{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px}
-.icard .cnt span{padding:2px 7px;border-radius:6px}
 .icard.new{align-items:center;justify-content:center;border-style:dashed;color:var(--mint-d);font-weight:700;min-height:140px}
 #detail{scroll-margin-top:130px}
 .dh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
@@ -79,11 +77,11 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
 </style>
 </head>
 <body data-root="../">
-<script src="../assets/mm.js?v=8f6b230a"></script>
+<script src="../assets/mm.js?v=62001dac"></script>
 <main class="wrap">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1 class="pt">Market</h1>
     <span class="seg2"><a href="./" class="on">Health &amp; indices</a><a href="../valuation/">Valuation</a></span></div>
-  <p class="lead">Is it a good time to buy? The safety light, market breadth and a year of history, every NSE index with its breakout stage, and your own custom index. To see which industries and indices are leading, open <a href="../strength/">Sector strength ›</a></p>
+  <p class="lead">Is it a good time to buy? The safety light, market breadth and a year of history, every NSE index, and your own custom index. To see which industries and indices are leading, open <a href="../strength/">Sector strength ›</a></p>
 
   <section class="panel" id="top"><div class="empty">Loading…</div></section>
 
@@ -91,7 +89,6 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
     <span class="seg2" id="grp"><button data-g="All">All</button><button data-g="Broad" class="on">Broad</button><button data-g="Sector">Sector</button><button data-g="Theme">Theme</button><button data-g="Strategy">Strategy</button><button data-g="Mine">My indices</button></span></h2>
   <div class="fbar" style="padding:0 0 12px">
     <input type="search" id="iq" placeholder="Find an index">
-    <select id="ist" aria-label="Stage"><option value="">Any stage</option><option value="fresh">Fresh breakout</option><option value="climbing">Climbing</option><option value="forming">Forming</option><option value="played">Played out</option><option value="below">Below base</option></select>
     <select id="isort" aria-label="Sort"><option value="">Default order</option><option value="1D">Best today</option><option value="1M">Best 1 month</option><option value="1Y">Best 1 year</option><option value="1W">Best 1 week</option><option value="3M">Best 3 months</option><option value="6M">Best 6 months</option><option value="-1M">Worst 1 month</option><option value="-6M">Worst 6 months</option><option value="-1Y">Worst 1 year</option><option value="n">Most stocks</option></select>
     <select id="irs" aria-label="Strength"><option value="">Any strength</option><option value="b1M">Beating Nifty 500 (1 month)</option><option value="b3M">Beating Nifty 500 (3 months)</option><option value="b6M">Beating Nifty 500 (6 months)</option><option value="b1Y">Beating Nifty 500 (1 year)</option><option value="l6M">Lagging Nifty 500 (6 months)</option><option value="u1M">Up in the last month</option><option value="d1M">Down in the last month</option></select>
     <select id="isz" aria-label="Size"><option value="">Any size</option><option value="s">Up to 20 stocks</option><option value="m">21 to 50 stocks</option><option value="l">Over 50 stocks</option></select>
@@ -100,7 +97,7 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
 
   <section class="panel" id="detail" hidden></section>
 
-  <section class="panel more"><a href="../strength/"><b>Which industries are leading?</b><span class="muted">Every industry ranked by RS Score, with its stocks, breakout setups and % above the 50-day average</span><span class="go">Sector strength ›</span></a></section>
+  <section class="panel more"><a href="../strength/"><b>Which industries are leading?</b><span class="muted">Every industry ranked by RS Score, with its stocks and % above the 50-day average</span><span class="go">Sector strength ›</span></a></section>
 </main>
 
 <div class="dlg" id="dlg" hidden><div class="box">
@@ -121,14 +118,13 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
     fetch("../breakouts/data.json", { cache: "no-cache" }).then(r => r.json()).catch(() => ({}))]);
   const by = d.by;
   const ORDER = ["fresh", "climbing", "forming", "played"];
-  const SC = { fresh: "#0f8f55", climbing: "#5b8fe0", forming: "#e0a63a", played: "#b8bec7" };
 
   // ---------------- market health
   const m = bo.market || d.market || {}, b = bo.breadth || {};
   MM.updated && MM.updated(bo.made || bo.date || d.made);
-  const word = { green: ["Green", "Good market for breakouts. Most stocks are above their averages."],
+  const word = { green: ["Green", "Strong market. Most stocks are above their averages."],
                  amber: ["Amber", "Mixed market. Be choosy and keep positions smaller."],
-                 red: ["Red", "Weak market. Most breakouts fail here; protect capital."] }[m.light] || ["–", ""];
+                 red: ["Red", "Weak market. Protect capital."] }[m.light] || ["–", ""];
   // one-year charts (moved here from Breakout Desk so market health lives in one place)
   const niceStep = x => { const p = Math.pow(10, Math.floor(Math.log10(x || 1))), q = x / p; return (q < 1.5 ? 1 : q < 3.5 ? 2 : q < 7.5 ? 5 : 10) * p; };
   function line(series, o = {}) {
@@ -158,10 +154,6 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
       `<span><i style="background:var(--mint-d)"></i>above 50-day</span><span><i style="background:var(--muted)"></i>above 200-day</span><span>% of liquid NSE stocks</span>`],
     hilo: ["52-week highs vs lows", () => line([{ y: b.hi, col: "var(--up)", bars: true }, { y: b.lo.map(x => -x), col: "var(--down)", bars: true }], { dates: b.d, h: 180, fmt: v => Math.abs(v) }),
       `<span><i style="background:var(--up)"></i>new highs</span><span><i style="background:var(--down)"></i>new lows</span>`] } : null;
-  const SCN = { vcp: "VCP", bluesky: "Blue sky", multiyear: "Multi-year", ipo: "IPO base" };
-  const bt = bo.backtest || {};
-  const btRows = Object.entries(SCN).filter(([k]) => bt[k] && bt[k].light).map(([k, t]) => `<tr><td>${t}</td>${["green", "amber", "red"].map(x => { const l = bt[k].light[x];
-    return l ? `<td><b class="${cls(l.avg)}">${pct(l.avg * 100)}</b> <span class="muted">· ${l.trades.toLocaleString("en-IN")}</span></td>` : "<td>–</td>"; }).join("")}</tr>`).join("");
   document.getElementById("top").innerHTML = `<div class="hero"><span class="light l-${m.light}"><i></i>${word[0]}</span>
       <span>${word[1]}${m.light_days ? ` <span class="muted">(${m.light_days} days in a row)</span>` : ""}</span>
       <span class="muted" style="margin-left:auto;font-size:13px">As of ${fmtDate(bo.date || ix.day)}</span></div>
@@ -171,9 +163,7 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
       <div><small>Above 50-day average</small><b>${m.breadth50 != null ? Math.round(m.breadth50 * 100) + "%" : "–"}</b></div>
       <div><small>Above 200-day average</small><b>${m.breadth200 != null ? Math.round(m.breadth200 * 100) + "%" : "–"}</b></div></div>
     ${CH ? `<div class="mtabs chips" id="mct">${Object.entries(CH).map(([k, v], i) => `<button data-c="${k}" class="${i ? "" : "on"}">${v[0]}</button>`).join("")}<span class="muted" style="font-size:12.5px;align-self:center">· last 12 months</span></div>
-    <div class="chart" id="mch"></div><div class="legend" id="mlg"></div>` : ""}
-    ${btRows ? `<div class="bt"><h4>How breakouts did in each light · 10-year backtest</h4><div class="tscroll"><table><thead><tr><th>Screen</th><th>Green</th><th>Amber</th><th>Red</th></tr></thead><tbody>${btRows}</tbody></table></div>
-      <small class="muted">Average result per breakout after costs, and number of trades, by the light on the day of the breakout.</small></div>` : ""}`;
+    <div class="chart" id="mch"></div><div class="legend" id="mlg"></div>` : ""}`;
   if (CH) {
     const drawCh = k => { document.getElementById("mch").innerHTML = CH[k][1](); document.getElementById("mlg").innerHTML = CH[k][2];
       document.querySelectorAll("#mct button").forEach(x => x.classList.toggle("on", x.dataset.c === k)); };
@@ -212,8 +202,6 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
 
   // ---------------- index cards
   const state = { g: (() => { try { return localStorage.getItem("mm-mkt-grp") || "Broad"; } catch (e) { return "Broad"; } })(), sel: null };
-  const stageOfIdx = x => (x.official && STAGE[x.official.stage]) ? x.official.stage : (x.stage || {}).stage;
-  const cntHtml = x => ORDER.filter(k => (x.counts || {})[k]).map(k => `<span class="st-${k}">${x.counts[k]} ${k === "played" ? "played out" : k}</span>`).join("");
   async function drawGrid() {
     document.querySelectorAll("#grp button").forEach(bb => bb.classList.toggle("on", bb.dataset.g === state.g));
     let list;
@@ -221,9 +209,8 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
       document.getElementById("grid").innerHTML = '<div class="empty">Loading your indices…</div>';
       list = await Promise.all(loadMine().map(buildCustom));
     } else list = state.g === "All" ? ix.indices.slice() : ix.indices.filter(x => x.group === state.g);
-    const iq = document.getElementById("iq").value.trim().toLowerCase(), ist = document.getElementById("ist").value, iso = document.getElementById("isort").value;
+    const iq = document.getElementById("iq").value.trim().toLowerCase(), iso = document.getElementById("isort").value;
     if (iq) list = (state.g === "Mine" ? list : ix.indices).filter(x => x.name.toLowerCase().includes(iq));   // search looks in every group
-    if (ist) list = list.filter(x => stageOfIdx(x) === ist);
     const irs = document.getElementById("irs").value, isz = document.getElementById("isz").value;
     if (irs) {      // b = beats Nifty 500 over the period, l = lags it, u/d = up/down
       const k = irs.slice(1), mk = ((ix.indices.find(x => x.id === "nifty500") || {}).r || {})[k];
@@ -239,11 +226,11 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
     document.getElementById("grid").innerHTML = list.map(x => {
       const o = x.official, last = x.line.slice(-126);
       return `<button class="icard ${state.sel && state.sel.id === x.id ? "on" : ""}" data-id="${esc(x.id)}">
-        <span class="t"><span><b>${esc(x.name)}</b><small style="display:block">${x.n} stocks${x.mine ? " · yours" : ""}</small></span>${stagePill(stageOfIdx(x))}</span>
+        <span class="t"><span><b>${esc(x.name)}</b><small style="display:block">${x.n} stocks${x.mine ? " · yours" : ""}</small></span></span>
         <span class="nums"><span>${o ? `<b>${Number(o.close).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</b><span class="${cls(o.chg)}">${pct(o.chg, 2)}</span>`
           : `<b>${pct(x.r["1D"], 2)}</b><span class="muted">today</span>`}</span>
           <span style="text-align:right">${spark(last)}<span class="${cls(x.r["1Y"])}">${pct(x.r["1Y"])} 1Y</span></span></span>
-        <span class="cnt">${cntHtml(x)}</span></button>`;
+      </button>`;
     }).join("") + `<button class="icard new" id="newIdx">＋ Create your own index</button>`;
     document.querySelectorAll("#grid .icard[data-id]").forEach(el => el.onclick = () => open(list.find(x => x.id === el.dataset.id)));
     document.getElementById("newIdx").onclick = () => builder();
@@ -262,41 +249,28 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
   function drawDetail() {
     const x = state.sel, el = document.getElementById("detail");
     el.hidden = false;
-    const o = x.official, s = x.stage || {}, offSt = o && STAGE[o.stage] ? o.stage : null;
+    const o = x.official, s = x.stage || {};
     const n = { "1M": 22, "3M": 64, "6M": 127, "1Y": x.line.length }[dt.range];
     const pts = x.line.slice(-n);
-    const counts = x.counts || {}, tot = x.n || 1, none = tot - ORDER.reduce((a, k) => a + (counts[k] || 0), 0);
     const mem = x.syms.map(sy => by[sy]).filter(Boolean)
-      .filter(r => !dt.f || (dt.f === "none" ? !r.bo : r.bo === dt.f))
-      .sort((a, b2) => (ORDER.indexOf(a.bo) + 1 || 9) - (ORDER.indexOf(b2.bo) + 1 || 9) || (b2.m || 0) - (a.m || 0));
-    const stageText = st => ({ fresh: "just broke above its base high", climbing: "is above its base high and still rising", forming: "is building a base under its high",
-                               played: "broke out earlier but has lost momentum", below: "is well below its base high (no setup)" }[st] || "");
-    el.innerHTML = `<div class="dh"><h3>${esc(x.name)} ${stagePill(offSt || s.stage)}</h3>
+      .sort((a, b2) => (b2.m || 0) - (a.m || 0));
+    el.innerHTML = `<div class="dh"><h3>${esc(x.name)} </h3>
         <div class="lv">${o ? Number(o.close).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + ` <span class="${cls(o.chg)}" style="font-size:15px">${pct(o.chg, 2)}</span><small>Official level · ${fmtDate(ix.day)}</small>`
           : `${x.line[x.line.length - 1].toFixed(2)}<small>Equal-weight line, 100 a year ago</small>`}</div></div>
       <div class="rets">${Object.entries(x.r).map(([k, v]) => `<span>${k}<b class="${cls(v)}">${pct(v)}</b></span>`).join("")}${x.mine ? "" : `<a class="rsl" href="../strength/?t=idx&k=${encodeURIComponent(x.id)}">See its RS Score ›</a>`}</div>
       <div class="crow"><b style="font-size:14px">Equal-weight line of its ${x.n} stocks</b>
         <span class="seg2" id="rng">${["1M", "3M", "6M", "1Y"].map(r => `<button data-r="${r}" class="${r === dt.range ? "on" : ""}">${r}</button>`).join("")}</span></div>
-      <div class="chart">${lineChart(pts, { base: s.pivot && dt.range !== "1M" ? s.pivot : null, id: "ixg",
+      <div class="chart">${lineChart(pts, { id: "ixg",
         labels: [[0, ""], [pts.length - 1, fmtDate(ix.day)]] })}</div>
-      <div class="box2">
-        <div><b>Index breakout stage</b>
-          <p style="margin:6px 0 0;font-size:14px">${offSt ? `On the official index (Breakout Desk): <b>${STAGE[offSt]}</b>. ` : ""}
-            The equal-weight line ${stageText(s.stage)}${s.pivot ? ` · base high ${s.pivot.toFixed(1)}, now ${pct(s.vs_pivot * 100)} from it` : ""}.</p>
-          <p class="muted" style="margin:8px 0 0;font-size:12.5px">Rising <b class="up">${x.adv ?? "–"}</b> · Falling <b class="down">${x.dec ?? "–"}</b> today</p></div>
-        <div><b>Stocks by breakout stage</b>
-          <div class="sb">${ORDER.map(k => `<i title="${STAGE[k]}: ${counts[k] || 0}" style="width:${(counts[k] || 0) / tot * 100}%;background:${SC[k]}"></i>`).join("")}</div>
-          <div class="chips" id="sf"><button data-f="" class="${dt.f === "" ? "on" : ""}">All ${tot}</button>${ORDER.map(k => counts[k] ? `<button data-f="${k}" class="${dt.f === k ? "on" : ""}">${STAGE[k]} ${counts[k]}</button>` : "").join("")}<button data-f="none" class="${dt.f === "none" ? "on" : ""}">No setup ${none}</button></div></div>
-      </div>
-      <div class="tscroll"><table><thead><tr><th style="width:30px"><input type="checkbox" id="all" aria-label="Select all"></th><th style="text-align:left">Company</th><th>Price</th><th>Day</th><th>1 yr</th><th>Breakout stage</th></tr></thead>
+      <p class="muted" style="margin:0;padding:10px 18px;font-size:12.5px;border-top:1px solid var(--line)">Rising <b class="up">${x.adv ?? "–"}</b> · Falling <b class="down">${x.dec ?? "–"}</b> today</p>
+      <div class="tscroll"><table><thead><tr><th style="width:30px"><input type="checkbox" id="all" aria-label="Select all"></th><th style="text-align:left">Company</th><th>Price</th><th>Day</th><th>1 yr</th></tr></thead>
         <tbody>${mem.map(r => `<tr><td><input type="checkbox" class="pick" value="${esc(r.s)}"></td><td style="text-align:left">${co(r.s, r.n, r.lg, `${esc(r.s)} · ${crs(r.m)}`)}</td>
-          <td>${inr(r.p)}</td><td class="${cls(r.c)}">${pct(r.c, 2)}</td><td class="${cls(r.r1y)}">${pct(r.r1y)}</td><td>${stagePill(r.bo) || '<span class="muted">–</span>'}</td></tr>`).join("") || '<tr><td colspan="6" class="empty">No stocks in this group.</td></tr>'}</tbody></table></div>
+          <td>${inr(r.p)}</td><td class="${cls(r.c)}">${pct(r.c, 2)}</td><td class="${cls(r.r1y)}">${pct(r.r1y)}</td></tr>`).join("") || '<tr><td colspan="5" class="empty">No stocks in this group.</td></tr>'}</tbody></table></div>
       <div class="acts"><span class="muted" style="font-size:13px" id="pickn">Tick stocks to build your own index from them.</span>
         <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
           ${x.mine ? `<button class="btn" id="edit">Edit this index</button>` : ""}
           <button class="btn s" id="fromAll">Copy whole index</button><button class="btn p" id="fromSel" disabled>Make index from ticked</button></span></div>`;
     el.querySelector("#rng").onclick = e => { const bb = e.target.closest("button"); if (bb) { dt.range = bb.dataset.r; drawDetail(); } };
-    el.querySelector("#sf").onclick = e => { const bb = e.target.closest("button"); if (bb) { dt.f = bb.dataset.f; drawDetail(); } };
     const picks = () => [...el.querySelectorAll(".pick:checked")].map(i => i.value);
     const upd = () => { const p = picks(); el.querySelector("#fromSel").disabled = !p.length; el.querySelector("#pickn").textContent = p.length ? `${p.length} ticked` : "Tick stocks to build your own index from them."; };
     el.querySelectorAll(".pick").forEach(i => i.onchange = upd);
@@ -336,7 +310,7 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
   };
   document.getElementById("cdel").onclick = () => { saveMine(loadMine().filter(c => c.id !== cur.id)); close(); document.getElementById("detail").hidden = true; state.sel = null; state.g = "Mine"; drawGrid(); };
 
-  ["iq", "ist", "isort", "irs", "isz"].forEach(id => document.getElementById(id).addEventListener("input", () => drawGrid()));
+  ["iq", "isort", "irs", "isz"].forEach(id => document.getElementById(id).addEventListener("input", () => drawGrid()));
 
   // start
   const want = new URLSearchParams(location.search).get("i");
