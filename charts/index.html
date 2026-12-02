@@ -645,7 +645,8 @@ body.popped #po{display:none}
 
   // drawings are saved per stock in this browser (by date, so they survive D / W / M switches)
   const DKEY = s => "mmkd:" + s;
-  const ser = o => ({ n: o.name, p: o.points.map(p => [p.timestamp, +p.value.toFixed(4)]), x: o.extendData ?? null, l: o.lock || undefined, s: stOf(o) || undefined });
+  const ORIG = new Map();   // overlay id -> {s: snapped timestamps, o: original timestamps}: a line keeps its true dates when D / W / M snaps it to candles
+  const ser = o => ({ n: o.name, p: o.points.map((p, i) => { const g = ORIG.get(o.id); return [g && g.s[i] === p.timestamp ? g.o[i] : p.timestamp, +p.value.toFixed(4)]; }), x: o.extendData ?? null, l: o.lock || undefined, s: stOf(o) || undefined });
   const drawList = () => chart.getOverlays({ groupId: "draw" }).filter(o => o.points.length && o.points.every(p => p.timestamp != null && p.value != null)).map(ser);
   let UNDO = [], REDO = [], SNAP = "[]";
   function saveDraw() {
@@ -660,8 +661,11 @@ body.popped #po{display:none}
   const shiftTs = (ts, n) => { const L = chart.getDataList(); let i = L.findIndex(k => k.timestamp >= ts); if (i < 0) i = L.length - 1; return L[Math.max(0, Math.min(L.length - 1, i + n))].timestamp; };
   function mkDraw(d) {
     if (!SUP.has(d.n)) return null;
-    return chart.createOverlay(Object.assign({ name: d.n, groupId: "draw", points: d.p.map(([t, v]) => ({ timestamp: snapTs(t), value: v })),
+    const sn = d.p.map(([t]) => snapTs(t));
+    const id = chart.createOverlay(Object.assign({ name: d.n, groupId: "draw", points: d.p.map(([t, v], i) => ({ timestamp: sn[i], value: v })),
       extendData: d.x ?? undefined, lock: !!d.l || lockAll, visible: !hidden, styles: d.s ? stl(...d.s) : d.n === "mmAVWAP" ? stl("#7c3aed", 2, 0) : undefined }, overlayEvents()));
+    if (id) ORIG.set(id, { s: sn, o: d.p.map(p => p[0]) });
+    return id;
   }
   function loadDraw() {
     let list = []; try { list = JSON.parse(localStorage.getItem(DKEY(SYM)) || "[]"); } catch (e) {}
@@ -721,7 +725,7 @@ body.popped #po{display:none}
       candle: { type: P.ty === "heikin" ? "candle_solid" : P.ty,
         bar: { upColor: UP, downColor: DN, noChangeColor: MUT, upBorderColor: UP, downBorderColor: DN, noChangeBorderColor: MUT, upWickColor: UP, downWickColor: DN, noChangeWickColor: MUT },
         area: { lineColor: "#2563eb", lineSize: 1.6, backgroundColor: [{ offset: 0, color: "rgba(37,99,235,.18)" }, { offset: 1, color: "rgba(37,99,235,.01)" }] },
-        priceMark: { high: { color: MUT }, low: { color: MUT }, last: { upColor: UP, downColor: DN, noChangeColor: MUT } },
+        priceMark: { high: { color: MUT }, low: { color: MUT }, last: { show: false, upColor: UP, downColor: DN, noChangeColor: MUT } },
         tooltip: { showRule: "none" } },
       indicator: { tooltip: { showRule: "none" },
         bars: [{ upColor: "rgba(15,143,85,.35)", downColor: "rgba(208,52,44,.35)", noChangeColor: "rgba(107,114,128,.35)" }] },
