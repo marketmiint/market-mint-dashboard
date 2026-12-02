@@ -18,7 +18,7 @@ body.cpg{overflow-x:hidden}
 .ctop{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--line);flex-wrap:nowrap;font-size:13px;min-width:0}
 html,body{overflow-x:hidden}.ctop{overflow-x:auto;scrollbar-width:none;max-width:100%}.ctop::-webkit-scrollbar{display:none}
 .ctop>*{flex:none}.ctop .sym{flex:0 1 auto;min-width:0}.ctop .sym .bocat{min-width:0;flex:0 1 auto}.ctop .rt{flex:none}
-@media (max-width:1500px){.ctop #ib{font-size:0;gap:0}.ctop #ib svg{margin:0}.ctop .fs input{width:120px}}
+@media (max-width:1500px){.ctop #ib{font-size:0;gap:0}.ctop #ib svg{margin:0}.ctop .fs input{width:var(--qw,120px)}}
 @media (max-width:1250px){.ctop .bocat .sw2{display:none}.ctop .px small{display:none}}
 @media (max-width:900px){.ctop{flex-wrap:wrap}}
 .ctop .sym{display:flex;align-items:center;gap:10px;min-width:0;margin-right:4px}
@@ -27,7 +27,7 @@ html,body{overflow-x:hidden}.ctop{overflow-x:auto;scrollbar-width:none;max-width
 .ctop .sym .nm a{color:inherit;text-decoration:none}
 .ctop .px{font-variant-numeric:tabular-nums;white-space:nowrap}.ctop .px b{font-size:16px}.ctop .px small{display:block;font-size:11.5px;color:var(--muted)}
 .ctop .fs{position:relative}
-.ctop .fs input{width:150px;padding:7px 10px 7px 30px;border:1.5px solid var(--line);border-radius:9px;font:inherit;font-weight:700;letter-spacing:.01em;background:var(--card);color:var(--ink)}
+.ctop .fs input{width:var(--qw,150px);max-width:min(440px,70vw);text-overflow:ellipsis;padding:7px 10px 7px 30px;border:1.5px solid var(--line);border-radius:9px;font:inherit;font-weight:700;letter-spacing:.01em;background:var(--card);color:var(--ink)}
 .ctop .fs input:focus{font-weight:500;outline:0;border-color:#3b8a4c}
 .ctop .fs svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .ctop .fs .sugg{min-width:320px}
@@ -310,7 +310,7 @@ body.popped #po{display:none}
 @media (max-width:900px){.cside{position:absolute;right:40px;top:0;bottom:0;z-index:20;box-shadow:-8px 0 30px rgba(0,0,0,.12);width:min(330px,80vw)}.rsz{display:none}}
 @media (max-width:700px){
   .cp{height:var(--ch,calc(100vh - 120px))}
-  .ctop{gap:6px;padding:6px 8px}.ctop .fs input{width:130px}.ctop .sym .nm{max-width:150px}
+  .ctop{gap:6px;padding:6px 8px}.ctop .fs input{width:var(--qw,130px)}.ctop .sym .nm{max-width:150px}
   .ctop .rt{margin-left:0}.ctop .hide-sm{display:none}
   .seg button{padding:5px 7px}
   .cbody{flex-direction:column-reverse}
@@ -1375,12 +1375,21 @@ body.popped #po{display:none}
     document.body.classList.toggle("full", on || wasFull); $("#fz").classList.toggle("on", on); $("#fz").title = on ? "Leave full screen (Esc)" : "Full screen";
     setTimeout(() => chart.resize(), 60); };
   document.addEventListener("fullscreenchange", fsChange); document.addEventListener("webkitfullscreenchange", fsChange);
-  MM.attachSearch($("#q"), r => { go(r.s); setTimeout(() => { $("#q").value = r.s; $("#q").blur(); }, 0); }, MMChart.idxRows);
+  MM.attachSearch($("#q"), r => { go(r.s); setTimeout(() => { $("#q").blur(); showQ(); }, 0); }, MMChart.idxRows);
   // the box shows the stock on the chart; click = select it all, so typing replaces it; leaving it empty puts it back
   let qClick = false;
   $("#q").addEventListener("focus", () => { $("#q").select(); qClick = true; });
   $("#q").addEventListener("mouseup", e => { if (qClick) { e.preventDefault(); qClick = false; } });   // keep the selection after the click
-  $("#q").addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== $("#q")) $("#q").value = SYM; }, 200));
+  $("#q").addEventListener("blur", () => setTimeout(() => { showQ(); }, 200));
+  // full company name in the box; the box grows to fit it (CSS caps it on small screens)
+  function showQ() {
+    const q = $("#q"); if (document.activeElement === q) return;
+    q.value = NAME || SYM;
+    const cs = getComputedStyle(q), cx = document.createElement("canvas").getContext("2d");
+    cx.font = `700 ${cs.fontSize} ${cs.fontFamily}`;
+    q.style.setProperty("--qw", Math.max(150, Math.ceil(cx.measureText(q.value).width * 1.04) + 70) + "px");
+  }
+  document.fonts && document.fonts.ready.then(() => { if (NAME) showQ(); });
 
   // opening zoom: about a year of daily candles, 3 years of weekly, 10 years of monthly (less on phones)
   function zoomDefault() {
@@ -2026,10 +2035,10 @@ body.popped #po{display:none}
     const [idx, d, ev] = await Promise.all([MM.index().catch(() => null), MMChart.load(sym, 1).catch(() => null),
       null, MM.live ? MM.live().catch(() => null) : null]);
     if (SYM !== sym) return;
-    if (document.activeElement !== $("#q")) $("#q").value = sym;
     ROW = idx && idx.list ? idx.list.find(r => r.s === sym) : null;
     NAME = ROW ? ROW.n : MMChart.INDICES[sym] ? MMChart.INDICES[sym][0] : sym;
     document.title = `${NAME} chart | Market Mint`;
+    showQ();
     $("#nm").innerHTML = "";
     $("#q").title = `${NAME} · NSE${ROW && ROW.i ? " · " + ROW.i : ""}. Click to change stock.`;
     if (!d) { $("#msg").innerHTML = `No price history for <b>&nbsp;${esc(sym)}&nbsp;</b> yet. Try another stock in the search box.`; $("#px").innerHTML = ""; return; }
