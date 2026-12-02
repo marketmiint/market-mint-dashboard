@@ -250,7 +250,9 @@
     tb.onclick = e => { e.stopPropagation(); tm.hidden = !tm.hidden; tb.setAttribute("aria-expanded", String(!tm.hidden)); };
     document.addEventListener("click", e => { if (!e.target.closest(".tools")) { tm.hidden = true; tb.setAttribute("aria-expanded", "false"); } });
     document.addEventListener("keydown", e => { if (e.key === "Escape") tm.hidden = true; });
-    if (!window.MMSync && !document.querySelector('script[src$="mmsync.js"]')) { const sc = document.createElement("script"); sc.src = ROOT + "assets/mmsync.js"; document.head.appendChild(sc); }
+    // wait for the whole page: pages with their own (versioned) mmsync.js tag must not also get an old cached copy
+    const addSync = () => { if (!window.MMSync && !document.querySelector('script[src*="mmsync.js"]')) { const sc = document.createElement("script"); sc.src = ROOT + "assets/mmsync.js"; document.head.appendChild(sc); } };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addSync); else addSync();
     attachSearch(h.querySelector(".hs input"));
     // phone bottom bar: 4 main sections + More
     const main = TABS.slice(0, 4), rest = TABS.slice(4);
