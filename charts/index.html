@@ -1553,17 +1553,16 @@ body.popped #po{display:none}
   fetch(MM.DATA + "lists.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j) return; RL.made = j.made;
     for (const g of j.groups || []) rlAdd(g.g, g.lists.map(l => Object.assign(l, { id: "r:" + l.id })));
     wlDraw(); nwSoon(); }).catch(() => {});
-  // Breakout Desk lists: pattern (VCP, Multi-year, IPO base, Blue sky) → stage (fresh breakout, climbing, forming base, played out)
+  // Breakout Desk lists: fresh breakouts only, one list per pattern (VCP, Multi-year, IPO base, Blue sky)
   function boLists() {
     const RK = Object.assign({ played: 3 }, BO_RANK), best = {}, x = {};
     for (const r of BOD.rows || []) { if (RK[r.stage] == null) continue; const k = r.screen + "|" + r.sym;
       if (!best[k] || RK[r.stage] < RK[best[k].stage]) best[k] = r; }
     const by = {}; for (const k in best) { const r = best[k]; ((by[r.screen] = by[r.screen] || {})[r.stage] = by[r.screen][r.stage] || []).push(r.sym);
       const i = boInfo(r.sym); if (i) x[r.sym] = i.text; }
-    const ST = [["fresh", "Fresh breakouts"], ["climbing", "Climbing"], ["forming", "Forming base"], ["played", "Played out"]];
-    for (const [k, n] of [["vcp", "VCP"], ["multiyear", "Multi-year"], ["ipo", "IPO base"], ["bluesky", "Blue sky"]])
-      rlAdd("Breakout Desk|" + n, ST.map(([st, sn]) => ({ id: "r:bo_" + k + "_" + st, name: n + " · " + sn, short: sn, syms: (by[k] || {})[st] || [], x,
-        about: `${n} pattern, ${sn.toLowerCase()}, from the latest Breakout Desk scan. Updates with the Breakout Desk.` })));
+    rlAdd("Breakout Desk", [["vcp", "VCP"], ["multiyear", "Multi-year"], ["ipo", "IPO base"], ["bluesky", "Blue sky"]].map(([k, n]) => ({
+      id: "r:bo_" + k + "_fresh", name: n + " · Fresh breakouts", short: n, syms: (by[k] || {}).fresh || [], x,
+      about: `Fresh ${n} breakouts from the latest Breakout Desk scan. Updates with the Breakout Desk.` })));
     wlDraw();
   }
   const WK = "mmwl", MAIN = "bo_watch";
