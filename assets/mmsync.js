@@ -120,7 +120,7 @@
     booting = load(G + "firebase-app-compat.js").then(() => Promise.all([load(G + "firebase-auth-compat.js"), load(G + "firebase-firestore-compat.js")])).then(() => {
       fb = window.firebase; if (!fb.apps.length) fb.initializeApp(CFG);
       fb.auth().onAuthStateChanged(u => {
-        user = u || null; ready = false;
+        user = u || null; ready = false; tgOn = false;
         if (unsub) { unsub(); unsub = null; }
         if (user) { col = fb.firestore().collection("users").doc(user.uid).collection("kv"); listen(ls.getItem(UK) !== user.uid); }
         else col = null;
@@ -150,6 +150,7 @@
 .mms-m b{display:block;font-size:14px}.mms-m small{color:#6b7280;display:block;margin:6px 0 10px}
 .mms-m button{width:100%;padding:8px;border-radius:8px;border:1px solid #e5e7eb;background:#f9fafb;font-weight:700;cursor:pointer}
 .mms-m .mms-tg{display:block;text-align:center;padding:8px;border-radius:8px;background:#0f8f55;color:#fff;font-weight:700;text-decoration:none}
+.mms-m .mms-ok{padding:8px;border-radius:8px;border:1px solid #0f8f55;color:#0f8f55;font-weight:700;text-align:center}
 .mms-m .st{color:#b45309;margin:-4px 0 8px}`;
   const G_ICON = `<svg width="14" height="14" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-4z"/></svg>`;
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -173,7 +174,15 @@
   }
   function tgHtml() {
     if (!TG_BOT || !(TG_FOR_ALL || ls.getItem("mmtg_show")) || !ready) return "";
-    return `<a class="mms-tg" href="https://t.me/${TG_BOT}?start=${tgCode()}" target="_blank" rel="noopener">Connect Telegram</a><small>Get your price alerts on Telegram, even with this page closed. Press Start in Telegram. We store your Telegram chat ID to send them. Alerts can be late or missed; not a stop-loss or advice.</small>`;
+    const off = `<a class="mms-tg" href="https://t.me/${TG_BOT}?start=${tgCode()}" target="_blank" rel="noopener">Connect Telegram</a><small>Get your price alerts on Telegram, even with this page closed. Press Start in Telegram. We store your Telegram chat ID to send them. Alerts can be late or missed; not a stop-loss or advice.</small>`;
+    return tgOn ? `<div class="mms-ok">✓ Telegram connected</div><small>Price alerts are sent to your Telegram. Send /stop to @${TG_BOT} to turn them off.</small>` : off;
+  }
+  // the server writes kv/mmtgok once you press Start (or /stop); look each time the menu opens
+  let tgOn = false;
+  async function tgCheck() {
+    if (!user || !col || !TG_BOT) return;
+    try { const d = await col.doc("mmtgok").get(); const on = !!(d.exists && JSON.parse(d.data().v || "{}").on);
+      if (on !== tgOn) { tgOn = on; if (menu && !menu.hidden) drawMenu(); } } catch (e) {}
   }
   function mount() {
     if (btn) return;
@@ -187,7 +196,7 @@
     btn.onclick = e => { e.stopPropagation();
       if (!user && !menu.hidden) { menu.hidden = true; return; }
       if (!menu.hidden) { menu.hidden = true; return; }
-      drawMenu(); menu.hidden = false; const r = btn.getBoundingClientRect(); menu.style.top = (r.bottom + 6) + "px"; menu.style.left = Math.max(8, Math.min(innerWidth - 270, r.right - 260)) + "px"; };
+      drawMenu(); menu.hidden = false; tgCheck(); const r = btn.getBoundingClientRect(); menu.style.top = (r.bottom + 6) + "px"; menu.style.left = Math.max(8, Math.min(innerWidth - 270, r.right - 260)) + "px"; };
     menu.onclick = e => { e.stopPropagation(); const b = e.target.closest("[data-x]"); if (!b) return; menu.hidden = true; if (b.dataset.x === "in") signIn(); else signOut(); };
     document.addEventListener("click", () => { if (menu) menu.hidden = true; });
     draw();
