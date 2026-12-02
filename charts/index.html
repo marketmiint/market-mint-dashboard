@@ -162,6 +162,7 @@ body.popped #po{display:none}
 .cbot{height:30px}
 /* indicator lines in the legend (TradingView style) */
 .cwrap .clg{white-space:normal}
+.cwrap .clg .ev>span,#elist .tx{white-space:pre-line}
 @media (max-width:700px){.cwrap .clg:has(.ev){z-index:22}}  /* results box sits above the floating side buttons */
 .ilm{display:block}
 .irow{display:flex;align-items:center;gap:6px;height:22px;width:max-content;max-width:100%;padding:0 4px 0 0;border-radius:5px;pointer-events:auto;font-size:12px;white-space:nowrap;cursor:default}
@@ -834,8 +835,10 @@ body.popped #po{display:none}
   function yoyTx(r) {
     const cr = v => (v < 0 ? "−" : "") + "₹" + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: Math.abs(v) < 10 ? 2 : Math.abs(v) < 100 ? 1 : 0 }) + " Cr";
     const yy = (n, v, pc) => v ? `${n} ${cr(v[1])} → ${cr(v[0])}` + (pc != null ? ` (${sgn(pc, 0)})` : "") : pc != null ? `${n} ${sgn(pc, 0)}` : "";
-    const g = [yy("Sales", r.sv, r.s), yy("Profit", r.nv, r.n)].filter(Boolean); if (r.loss && !r.nv) g.push("Loss");
-    if (g.length) g[0] = "YoY: " + g[0];
+    const qp = v => v && v[1] > 0 ? (v[0] / v[1] - 1) * 100 : null;          // no % from zero or a loss
+    const line = (h, a) => { const x = a.filter(Boolean); return x.length ? h + ": " + x.join(", ") : ""; };
+    const g = [line("YoY", [yy("Sales", r.sv, r.s), yy("Profit", r.nv, r.n)]), line("QoQ", [yy("Sales", r.sq, qp(r.sq)), yy("Profit", r.nq, qp(r.nq))])].filter(Boolean);
+    if (r.loss && !r.nv) g.push("Loss");
     return g;
   }
   function buildEvents() {
@@ -845,7 +848,7 @@ body.popped #po{display:none}
       tx: /^bagging\/receiving of orders/i.test(o.tx || "") ? "" : (o.tx || "") + (o.pc ? ` · ${o.pc}% of yearly revenue` : ""), u: o.u, pc: o.pc });
     for (const r of E.r || []) { const q = new Date(r.p + "T00:00:00Z").toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
       const g = yoyTx(r);
-      EVL.push({ k: "r", ts: day(r.d), d: r.d, title: "Results · quarter to " + q, tx: (g.join(" · ") || "") + (r.rt ? (g.length ? " · " : "") + MM.rtName(r.rt) : ""), u: r.u }); }
+      EVL.push({ k: "r", ts: day(r.d), d: r.d, title: "Results · quarter to " + q, tx: (g.join("\n") || "") + (r.rt ? (g.length ? " · " : "") + MM.rtName(r.rt) : ""), u: r.u }); }
     for (const a of E.a || []) {
       const k = a.k === "split" || a.k === "bonus" ? "s" : a.k === "div" ? "d" : "x";
       EVL.push({ k, kind: a.k, ts: day(a.d), d: a.d, title: a.tx, tx: k === "s" ? "Ex-date. Old prices on the chart are adjusted for this." : k === "d" ? "Ex-dividend date" : "Ex-date" });
@@ -918,7 +921,7 @@ body.popped #po{display:none}
     $("#clg").innerHTML = `${fmtD(k.timestamp)}${SPAN > 1 ? ` (${tfName(PER, SPAN).toLowerCase()} candle)` : PER === "w" ? " (week)" : PER === "m" ? " (month)" : ""} · O <b>${num(k.open)}</b> H <b>${num(k.high)}</b> L <b>${num(k.low)}</b> C <b>${num(c)}</b>
       <span class="${MM.cls(ch)}">${ch == null ? "" : sgn(ch, 2)}</span> · Vol <b${k.volume ? "" : ' title="Volume for this candle is not available yet."'}>${vol(k.volume)}</b>`
       + (BOTXT ? `<span class="boinfo" title="From Breakout Desk">${BOTXT}<button class="bx" data-bohide="1" title="Hide Breakout Desk levels">×</button></span>` : "")
-      + (evs.length ? `<span class="ev">${evs.slice(0, 4).map(e => `<span data-ts="${e.ts}" style="border-color:${EK[e.k].color}"><span class="dot" style="background:${EK[e.k].color};width:13px;height:13px;font-size:8px;margin:0 4px 0 0;padding:0;border:0">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : EK[e.k].letter}</span>${esc(e.title)}${e.k === "r" && e.tx ? " · " + esc(e.tx) : ""}</span>`).join("")}${evs.length > 4 ? ` +${evs.length - 4} more` : ""}</span>` : "");
+      + (evs.length ? `<span class="ev">${evs.slice(0, 4).map(e => `<span data-ts="${e.ts}" style="border-color:${EK[e.k].color}"><span class="dot" style="background:${EK[e.k].color};width:13px;height:13px;font-size:8px;margin:0 4px 0 0;padding:0;border:0">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : EK[e.k].letter}</span>${esc(e.title)}${e.k === "r" && e.tx ? "\n" + esc(e.tx) : ""}</span>`).join("")}${evs.length > 4 ? ` +${evs.length - 4} more` : ""}</span>` : "");
     indLegend(i);
   }
   // ---------- indicator lines in the legend: name + settings + values, and eye / gear / × on hover
