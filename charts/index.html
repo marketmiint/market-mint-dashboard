@@ -157,11 +157,12 @@ body.full .cp{height:100vh!important;min-height:0;border-bottom:0}
 body.full .brandmini{display:inline-flex}
 body.popped #po{display:none}
 /* the price strip sits on the chart (no row of its own) */
-.cwrap .clg{position:absolute;top:0;left:0;z-index:6;border:0;padding:4px 10px 4px 10px;max-width:calc(100% - 90px);background:rgba(255,255,255,.82);border-bottom-right-radius:8px;pointer-events:none;min-height:0}
+.cwrap .clg{position:absolute;top:0;left:0;z-index:6;border:0;padding:4px 10px 4px 10px;max-width:calc(100% - 90px);background:transparent;text-shadow:0 0 3px var(--card),0 0 3px var(--card);pointer-events:none;min-height:0}
 .cwrap .clg .ev>span,.cwrap .clg .boinfo{pointer-events:auto}
 .cbot{height:30px}
 /* indicator lines in the legend (TradingView style) */
 .cwrap .clg{white-space:normal}
+@media (max-width:700px){.cwrap .clg:has(.ev){z-index:22}}  /* results box sits above the floating side buttons */
 .ilm{display:block}
 .irow{display:flex;align-items:center;gap:6px;height:22px;width:max-content;max-width:100%;padding:0 4px 0 0;border-radius:5px;pointer-events:auto;font-size:12px;white-space:nowrap;cursor:default}
 .irow .inm{color:var(--ink);font-weight:600;cursor:pointer}.irow .inm i{font-style:normal;font-weight:500;color:var(--muted)}
@@ -329,7 +330,7 @@ body.popped #po{display:none}
 :root:not([data-theme="light"]) .wrow.on,:root:not([data-theme="light"]) .wpr.on{background:#14281f}
 :root:not([data-theme="light"]) .erow.on{background:#2a2210}
 :root:not([data-theme="light"]) .bocat{border-color:#24543a}.bocat .sw2{background:var(--card);color:#5fdca5;border-color:#24543a}
-:root:not([data-theme="light"]) .cwrap .clg{background:rgba(17,20,24,.85)}
+:root:not([data-theme="light"]) .cwrap .clg{background:transparent}
 :root:not([data-theme="light"]) .irow:hover{background:rgba(17,20,24,.95)}
 :root:not([data-theme="light"]) .irow.off .inm,:root:not([data-theme="light"]) .irow.off .inm i{color:#6b7280}
 :root:not([data-theme="light"]) .wpt button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -345,7 +346,7 @@ body.popped #po{display:none}
 :root[data-theme="dark"] .wrow.on,:root[data-theme="dark"] .wpr.on{background:#14281f}
 :root[data-theme="dark"] .erow.on{background:#2a2210}
 :root[data-theme="dark"] .bocat{border-color:#24543a}.bocat .sw2{background:var(--card);color:#5fdca5;border-color:#24543a}
-:root[data-theme="dark"] .cwrap .clg{background:rgba(17,20,24,.85)}
+:root[data-theme="dark"] .cwrap .clg{background:transparent}
 :root[data-theme="dark"] .irow:hover{background:rgba(17,20,24,.95)}
 :root[data-theme="dark"] .irow.off .inm,:root[data-theme="dark"] .irow.off .inm i{color:#6b7280}
 :root[data-theme="dark"] .wpt button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -829,13 +830,21 @@ body.popped #po{display:none}
     for (const e of EVL) { if (!P.ev[e.k]) continue; const i = at(e.ts); e.i = i; if (i < 0) continue; (EVB[i] = EVB[i] || []).push(e); }
     // daily move after each event (first daily close on/after vs the close before)
   }
+  // results, year on year: same quarter a year ago -> this quarter (Rs crore)
+  function yoyTx(r) {
+    const cr = v => (v < 0 ? "−" : "") + "₹" + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: Math.abs(v) < 10 ? 2 : Math.abs(v) < 100 ? 1 : 0 }) + " Cr";
+    const yy = (n, v, pc) => v ? `${n} ${cr(v[1])} → ${cr(v[0])}` + (pc != null ? ` (${sgn(pc, 0)})` : "") : pc != null ? `${n} ${sgn(pc, 0)}` : "";
+    const g = [yy("Sales", r.sv, r.s), yy("Profit", r.nv, r.n)].filter(Boolean); if (r.loss && !r.nv) g.push("Loss");
+    if (g.length) g[0] = "YoY: " + g[0];
+    return g;
+  }
   function buildEvents() {
     EVL = [];
     const E = EV || {}, day = s => Date.parse(s + "T00:00:00Z");
     for (const o of E.o || []) EVL.push({ k: "o", ts: day(o.d), d: o.d, title: o.v ? "Order win " + MM.crs(o.v) : "Order win",
       tx: /^bagging\/receiving of orders/i.test(o.tx || "") ? "" : (o.tx || "") + (o.pc ? ` · ${o.pc}% of yearly revenue` : ""), u: o.u, pc: o.pc });
     for (const r of E.r || []) { const q = new Date(r.p + "T00:00:00Z").toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
-      const g = []; if (r.s != null) g.push("Sales " + sgn(r.s, 0)); if (r.n != null) g.push("Profit " + sgn(r.n, 0)); else if (r.loss) g.push("Loss");
+      const g = yoyTx(r);
       EVL.push({ k: "r", ts: day(r.d), d: r.d, title: "Results · quarter to " + q, tx: (g.join(" · ") || "") + (r.rt ? (g.length ? " · " : "") + MM.rtName(r.rt) : ""), u: r.u }); }
     for (const a of E.a || []) {
       const k = a.k === "split" || a.k === "bonus" ? "s" : a.k === "div" ? "d" : "x";
@@ -2017,7 +2026,7 @@ body.popped #po{display:none}
     const syms = nwSyms().slice(0, 150), cut = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), out = [], my = ++nwBusy;
     for (let i = 0; i < syms.length; i += 8) await Promise.all(syms.slice(i, i + 8).map(async s => { const E = await evGet(s); if (!E) return;
       for (const o of E.o || []) if (o.d >= cut) out.push({ s, d: o.d, k: "o", t: o.v ? "Order win " + MM.crs(o.v) : "Order win", tx: /^bagging\/receiving of orders/i.test(o.tx || "") ? "" : (o.tx || ""), u: o.u });
-      for (const r of E.r || []) if (r.d >= cut) { const g = []; if (r.s != null) g.push("Sales " + sgn(r.s, 0)); if (r.n != null) g.push("Profit " + sgn(r.n, 0)); else if (r.loss) g.push("Loss");
+      for (const r of E.r || []) if (r.d >= cut) { const g = yoyTx(r);
         out.push({ s, d: r.d, k: "r", t: "Results", tx: g.join(" · ") + (r.rt ? (g.length ? " · " : "") + MM.rtName(r.rt) : ""), u: r.u }); }
       for (const a of E.a || []) if (a.d >= cut) { const k = a.k === "split" || a.k === "bonus" ? "s" : a.k === "div" ? "d" : "x"; out.push({ s, d: a.d, k, kind: a.k, t: a.tx, tx: "Ex-date" }); }
     }));
