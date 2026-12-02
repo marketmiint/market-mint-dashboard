@@ -356,12 +356,13 @@ body.popped #po{display:none}
 :root[data-theme="dark"] .wbo,:root[data-theme="dark"] .boinfo{background:#14281f;color:#5fdca5}
 .cpage{background:var(--bg,#f6f7f9);border-top:1px solid var(--line)}.cpage .cph{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:800;font-size:14px;background:var(--card,#fff);border-bottom:1px solid var(--line)}.cpage .cph a{margin-left:auto;font-weight:600;font-size:12.5px;color:var(--mint-d,#2f7a40);text-decoration:none}
 .cpage iframe{display:block;width:100%;border:0;height:900px;background:transparent}body.popped .cpage{display:none}
+#ipop .lens{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}#ipop .it .lens button{min-width:34px;padding-left:6px;padding-right:6px}
 </style>
 </head>
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
 <script src="../assets/mm.js?v=028d7a3e"></script>
-<script src="../assets/mmsync.js?v=ab75c91d"></script>
+<script src="../assets/mmsync.js?v=22ff2c9d"></script>
 <script src="../assets/mmchart.js?v=b79fc789"></script>
 <script src="../assets/klc.js"></script>
 <main class="cp" id="cp">
@@ -454,9 +455,20 @@ body.popped #po{display:none}
   // ---------- saved settings (this browser only)
   const PREF = "mmk1";
   const DEF = { tf: "d", sp: 1, tab: "wl", ty: "candle_solid", log: false, side: innerWidth > 900, ev: { o: 1, r: 1, s: 1, d: 0, x: 1 }, bo: 1, hide: {},
-    ind: [{ n: "MA", p: [50, 200], main: 1 }, { n: "VOL", p: [20], main: 0 }] };
+    ind: [{ n: "MA", p: [50], main: 1, k: "MA_1", col: 0 }, { n: "MA", p: [200], main: 1, k: "MA_2", col: 1 }, { n: "VOL", p: [20], main: 0 }] };
   let P = DEF;
   try { P = Object.assign({}, DEF, JSON.parse(localStorage.getItem(PREF) || "{}")); P.ev = Object.assign({}, DEF.ev, P.ev); P.hide = P.hide || {}; } catch (e) {}
+  // every moving average is its own line (key k, colour col); older saved "MA 50, 200" settings are split up
+  const AVG = n => n === "MA" || n === "EMA", ikey = it => it.k || it.n;
+  const newKey = (list, n) => { let i = 1; while (list.some(x => x.k === n + "_" + i)) i++; return n + "_" + i; };
+  const freeCol = list => { const used = list.filter(x => AVG(x.n)).map(x => x.col); let i = 0; while (used.includes(i) && i < 7) i++; return i; };
+  const splitAvg = list => { const out = [];
+    for (const it of list || []) { if (!AVG(it.n)) { out.push(it); continue; }
+      (it.p && it.p.length ? it.p : [it.n === "MA" ? 50 : 20]).forEach((p, j) => { const x = Object.assign({}, it, { p: [p], main: 1 });
+        if (j || !x.k || out.some(o => o.k === x.k)) { x.k = newKey(out.concat(list), x.n); x.col = freeCol(out); } else if (x.col == null) x.col = freeCol(out);
+        out.push(x); }); }
+    return out; };
+  P.ind = splitAvg(P.ind);
   const save = () => { try { localStorage.setItem(PREF, JSON.stringify(P)); } catch (e) {} };
 
   // ---------- page height: fill the window under the site header
@@ -539,7 +551,7 @@ body.popped #po{display:none}
   // Breakout Desk levels (locked, not saved): a full-width line with a label, and base boxes
   K.registerOverlay({ name: "mmLevel", totalStep: 2, needDefaultPointFigure: false,
     createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length) return []; const x = o.extendData || {};
-      return [{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [6, 4] }, ignoreEvent: true },
+      return [...(x.noLine ? [] : [{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [6, 4] }, ignoreEvent: true }]),
         { type: "text", attrs: { x: b.width - 8, y: c[0].y - 3, text: x.t + " ₹" + num(o.points[0].value), align: "right", baseline: "bottom" },
           styles: { color: x.c, backgroundColor: DARKBG ? "rgba(17,20,24,.85)" : "rgba(255,255,255,.85)", borderColor: "transparent", paddingLeft: 4, paddingRight: 4, paddingTop: 1, paddingBottom: 1, size: 11, weight: 700 }, ignoreEvent: true }]; } });
   K.registerOverlay({ name: "mmBase", totalStep: 3, needDefaultPointFigure: false,
@@ -900,29 +912,29 @@ body.popped #po{display:none}
     if (ind && !it.h) { const r = (ind.result || [])[i] || {}, LS = (ind.styles && ind.styles.lines) || (chart.getStyles().indicator.lines || []); let li = 0;
       vals = (ind.figures || []).map(f => { const v = r[f.key]; const col = f.type === "line" ? ((LS[li++] || {}).color || INK) : f.type === "bar" ? (r.close != null && r.open != null ? (r.close >= r.open ? UP : DN) : (v >= 0 ? UP : DN)) : INK;
         if (v == null || !isFinite(v)) return ""; return `<span style="color:${col}">${BIGV.has(it.n) ? vol(v) : num(v)}</span>`; }).join(" "); }
-    return `<div class="irow ${it.h ? "off" : ""}" data-ind="${it.n}"><span class="inm" title="${esc(c[1])} · double-click for settings">${esc(it.n === "VOL" ? "Vol" : it.n)}${par ? ` <i>${esc(par)}</i>` : ""}</span>`
+    return `<div class="irow ${it.h ? "off" : ""}" data-ind="${ikey(it)}"><span class="inm" title="${esc(c[1])} · double-click for settings">${esc(it.n === "VOL" ? "Vol" : it.n)}${par ? ` <i>${esc(par)}</i>` : ""}</span>`
       + `<span class="ibt"><button data-ia="h" title="${it.h ? "Show" : "Hide"}">${it.h ? IC.off : IC.eye}</button><button data-ia="s" title="Settings">${IC.gear}</button><button data-ia="x" title="Remove">${IC.del}</button></span>`
       + `<span class="ivl">${vals}</span></div>`;
   }
   function indLegend(i) {
-    if (!chart) return; const all = chart.getIndicators().filter(x => x.name !== "MMEV"), byN = {}; all.forEach(x => byN[x.name] = x);
+    if (!chart) return; const all = chart.getIndicators().filter(x => x.name !== "MMEV"), byN = {}; all.forEach(x => byN[x.id] = x);
     const main = P.ind.filter(it => it.main && CAT.find(c => c[0] === it.n)), sub = P.ind.filter(it => !it.main && CAT.find(c => c[0] === it.n));
     let box = $("#ilm"); if (!box) { box = document.createElement("div"); box.id = "ilm"; box.className = "ilm"; }
     $("#clg").appendChild(box);
     box.innerHTML = !main.length ? "" : P.ilc ? `<button class="ilt" data-ilt title="Show indicator values">${IC.eye}<span>${main.length}</span> ▾</button>`
-      : main.map(it => indRow(it, byN[it.n], i)).join("") + `<button class="ilt up" data-ilt title="Fold the indicator lines">▴</button>`;
+      : main.map(it => indRow(it, byN["i_" + ikey(it)], i)).join("") + `<button class="ilt up" data-ilt title="Fold the indicator lines">▴</button>`;
     // indicators in their own panel: the line sits at the top of that panel
-    const host = $("#ils"); host.innerHTML = sub.map(it => { const ind = byN[it.n]; if (!ind) return ""; const z = chart.getSize(ind.paneId);
+    const host = $("#ils"); host.innerHTML = sub.map(it => { const ind = byN["i_" + ikey(it)]; if (!ind) return ""; const z = chart.getSize(ind.paneId);
       return z ? `<div class="isub" style="top:${Math.round(z.top) + 3}px">${indRow(it, ind, i)}</div>` : ""; }).join("");
   }
   async function indAct(n, a) {
-    const it = P.ind.find(x => x.n === n), c = CAT.find(x => x[0] === n); if (!it || !c) return;
-    if (a === "h") { it.h = !it.h; save(); chart.overrideIndicator({ name: n, visible: !it.h }); hint(it.h ? c[1] + " hidden" : c[1] + " shown"); }
+    const it = P.ind.find(x => ikey(x) === n), c = it && CAT.find(x => x[0] === it.n); if (!it || !c) return;
+    if (a === "h") { it.h = !it.h; save(); chart.overrideIndicator({ name: it.n, id: "i_" + ikey(it), visible: !it.h }); hint(it.h ? c[1] + " hidden" : c[1] + " shown"); }
     else if (a === "x") { P.ind = P.ind.filter(x => x !== it); save(); applyInd(); hint(c[1] + " removed · Indicators button adds it back"); }
     else if (a === "s") { if (!c[3] || !c[3].length) { hint(c[1] + " has no settings"); return; }
       const r = await ask(`${c[1]} settings${c[4] ? "\n(" + c[4] + ")" : ""}\nNumbers, separated by commas:`, (it.p && it.p.length ? it.p : c[3]).join(", "));
       if (r == null) return; const pp = String(r).split(/[,\s]+/).map(Number).filter(x => isFinite(x) && x > 0); if (!pp.length) { hint("Those are not numbers"); return; }
-      it.p = pp; save(); applyInd(); hint(c[1] + " updated"); }
+      it.p = pp; P.ind = splitAvg(P.ind); save(); applyInd(); hint(c[1] + " updated"); }
     legend();
   }
   const indClick = e => { const t = e.target.closest("[data-ilt]"); if (t) { e.stopPropagation(); P.ilc = !P.ilc; save(); legend(); return; }
@@ -1200,7 +1212,7 @@ body.popped #po{display:none}
   // [name, label, on the price chart?, default settings, settings help]
   const IXHELP = "index: 1 Nifty 50, 2 Nifty 500, 3 Bank Nifty, 4 Midcap 150, 5 Smallcap 250";
   const CAT = [
-    ["MA", "Moving average (SMA)", 1, [50, 200]], ["EMA", "Exponential moving average", 1, [20, 50]], ["BOLL", "Bollinger Bands", 1, [20, 2]],
+    ["MA", "Moving average (SMA)", 1, [50]], ["EMA", "Exponential moving average", 1, [20]], ["BOLL", "Bollinger Bands", 1, [20, 2]],
     ["SUPERTREND", "Supertrend", 1, [10, 3]], ["KELTNER", "Keltner channels", 1, [20, 2, 10], "average, ATR multiple, ATR length"],
     ["DONCHIAN", "Donchian channels", 1, [20]], ["ICHIMOKU", "Ichimoku (conversion, base, span A, span B)", 1, [9, 26, 52]],
     ["PIVOTS", "Pivot points (P, R1, R2, S1, S2)", 1, [0], "0 auto (monthly on daily candles, yearly on weekly/monthly), 1 weekly, 2 monthly, 3 yearly"],
@@ -1211,13 +1223,13 @@ body.popped #po{display:none}
     ["DMI", "ADX / DMI", 0, [14, 6]], ["ATR", "Average true range", 0, [14]], ["CCI", "CCI", 0, [20]], ["OBV", "On-balance volume", 0, [30]],
     ["WR", "Williams %R", 0, [14]], ["ROC", "Rate of change", 0, [12, 6]], ["AO", "Awesome oscillator", 0, [5, 34]],
   ].filter(c => K.getSupportedIndicators().includes(c[0]));
-  const COLORS = ["#2563eb", "#d97706", "#7c3aed", "#0e9384", "#db2777"];
+  const COLORS = ["#2563eb", "#d97706", "#7c3aed", "#0e9384", "#db2777", "#dc2626", "#65a30d", "#0891b2"];
   function applyInd() {
     chart.getIndicators().forEach(i => { if (i.name !== "MMEV") chart.removeIndicator({ id: i.id }); });
     for (const it of P.ind) {
       if (!CAT.find(c => c[0] === it.n)) continue;
-      const v = { name: it.n, id: "i_" + it.n, visible: !it.h, calcParams: it.p && it.p.length ? it.p : undefined,
-        styles: it.n === "MA" || it.n === "EMA" ? { lines: COLORS.map(c => ({ color: c, size: 1.3 })) } : undefined };
+      const v = { name: it.n, id: "i_" + ikey(it), visible: !it.h, calcParams: it.p && it.p.length ? it.p : undefined,
+        styles: AVG(it.n) ? { lines: [{ color: COLORS[(it.col || 0) % COLORS.length], size: 1.3 }] } : undefined };
       if (it.main) chart.createIndicator(Object.assign(v, { paneId: "candle_pane" }), true);
       else chart.createIndicator(v, false, { id: "p_" + it.n, height: it.n === "VOL" ? 90 : 110 });
     }
@@ -1227,13 +1239,13 @@ body.popped #po{display:none}
   function drawIPop(qs = "") {
     const act = P.ind.map(it => { const c = CAT.find(x => x[0] === it.n); if (!c) return "";
       return `<div class="it act"><div class="l"><b>${c[1]}</b><small>${c[4] ? esc(c[4]) : c[2] ? "On the price chart" : "Own panel below"}</small></div>
-        ${c[3].length ? `<input value="${(it.p && it.p.length ? it.p : c[3]).join(", ")}" data-n="${it.n}" title="Settings (comma separated)">` : ""}<button class="rm" data-rm="${it.n}">Remove</button></div>`; }).join("");
+        ${c[3].length ? `<input value="${(it.p && it.p.length ? it.p : c[3]).join(", ")}" data-n="${ikey(it)}" title="${AVG(it.n) ? "Length of this line" : "Settings (comma separated)"}">` : ""}<button class="rm" data-rm="${ikey(it)}">Remove</button></div>`; }).join("");
     const q = qs.toLowerCase();
-    const add = CAT.filter(c => !P.ind.find(it => it.n === c[0]) && (!q || (c[0] + " " + c[1]).toLowerCase().includes(q)))
-      .map(c => `<div class="it"><div class="l"><b>${c[1]}</b><small>${c[2] ? "On the price chart" : "Own panel below"}${c[3].length ? " · " + c[3].join(", ") : ""}</small></div><button data-add="${c[0]}">Add</button></div>`).join("");
+    const add = CAT.filter(c => (AVG(c[0]) || !P.ind.find(it => it.n === c[0])) && (!q || (c[0] + " " + c[1]).toLowerCase().includes(q)))
+      .map(c => `<div class="it"><div class="l"><b>${c[1]}</b><small>${AVG(c[0]) ? "One line at a time · tap a length" : (c[2] ? "On the price chart" : "Own panel below") + (c[3].length ? " · " + c[3].join(", ") : "")}</small></div>${AVG(c[0]) ? `<span class="lens">${[9, 20, 50, 100, 200].map(n => `<button data-add="${c[0]}" data-len="${n}" title="Add ${c[0]} ${n}">${n}</button>`).join("")}</span>` : `<button data-add="${c[0]}">Add</button>`}</div>`).join("");
     const bo = `<h4>Market Mint</h4><div class="it ${P.bo ? "act" : ""}"><div class="l"><b>Breakout Desk levels</b><small>Pivot, breakout, 8% stop and base boxes, when this stock is on a Breakout Desk screen</small></div><button data-bo="1">${P.bo ? "Hide" : "Show"}</button></div>`;
     $("#ipop").innerHTML = `<input class="q" placeholder="Search indicators" value="${esc(qs)}">${bo}${act ? `<h4>On your chart</h4>${act}` : ""}<h4>Add</h4>${add || '<div style="padding:6px;color:var(--muted)">Nothing matches.</div>'}
-      <div style="padding:6px 4px 0;font-size:11.5px;color:var(--muted)">Change a number and press Enter. Saved in this browser.</div>`;
+      <div style="padding:6px 4px 0;font-size:11.5px;color:var(--muted)">Change a number and press Enter. Each moving average is a separate line.</div>`;
     const qi = $("#ipop .q"); qi.oninput = () => { const v = qi.value; drawIPop(v); const n = $("#ipop .q"); n.focus(); n.setSelectionRange(v.length, v.length); };
   }
   $("#ib").onclick = e => { e.stopPropagation(); const p = $("#ipop"); if (!p.hidden) { p.hidden = true; return; }
@@ -1242,13 +1254,16 @@ body.popped #po{display:none}
   $("#ipop").onclick = e => { e.stopPropagation();
     const a = e.target.closest("[data-add]"), rm = e.target.closest("[data-rm]");
     if (e.target.closest("[data-bo]")) { P.bo = P.bo ? 0 : 1; save(); drawBO(); legend(); segOn(); drawIPop($("#ipop .q").value); return; }
-    if (a) { const c = CAT.find(x => x[0] === a.dataset.add); P.ind.push({ n: c[0], p: c[3].slice(), main: c[2] }); }
-    else if (rm) P.ind = P.ind.filter(it => it.n !== rm.dataset.rm);
+    if (a) { const c = CAT.find(x => x[0] === a.dataset.add), len = +a.dataset.len;
+      if (AVG(c[0])) { if (P.ind.some(it => it.n === c[0] && it.p[0] === len)) { hint(c[0] + " " + len + " is already on the chart"); return; }
+        P.ind.push({ n: c[0], p: [len], main: 1, k: newKey(P.ind, c[0]), col: freeCol(P.ind) }); }
+      else P.ind.push({ n: c[0], p: c[3].slice(), main: c[2] }); }
+    else if (rm) P.ind = P.ind.filter(it => ikey(it) !== rm.dataset.rm);
     else return;
     save(); applyInd(); drawIPop($("#ipop .q").value); };
   $("#ipop").addEventListener("keydown", e => { const i = e.target.closest("input[data-n]"); if (!i || e.key !== "Enter") return;
-    const p = i.value.split(/[,\s]+/).map(Number).filter(x => isFinite(x) && x > 0); const it = P.ind.find(x => x.n === i.dataset.n);
-    if (it && p.length) { it.p = p; save(); applyInd(); hint("Updated"); } });
+    const p = i.value.split(/[,\s]+/).map(Number).filter(x => isFinite(x) && x > 0); const it = P.ind.find(x => ikey(x) === i.dataset.n);
+    if (it && p.length) { it.p = p; P.ind = splitAvg(P.ind); save(); applyInd(); hint("Updated"); } });
   document.addEventListener("click", e => { if (!e.target.closest("#ipop")) $("#ipop").hidden = true; });
 
   // ---------- toolbar
@@ -1266,15 +1281,14 @@ body.popped #po{display:none}
     chart.setPeriod(period());
     afterData(); segOn(); zoomDefault();
   }
-  // your buy price from the watchlist: a labelled line on that stock's chart (locked, not saved as a drawing)
+  // your buy price from the watchlist: a text label (no line) on that stock's chart (locked, not saved as a drawing)
   function drawEntry() {
     if (!chart) return; chart.removeOverlay({ groupId: "entry" });
     const v = SYM && W.bp && W.bp[SYM]; if (!v || !BARS.length) return;
-    chart.createOverlay({ name: "mmLevel", groupId: "entry", lock: true, points: [{ timestamp: BARS[BARS.length - 1].timestamp, value: v }], extendData: { t: "Entry", c: "#2563eb" } });
+    chart.createOverlay({ name: "mmLevel", groupId: "entry", lock: true, points: [{ timestamp: BARS[BARS.length - 1].timestamp, value: v }], extendData: { t: "Entry", c: "#2563eb", noLine: true } });
   }
   function afterData() {
-    drawEntry();
-    BARS = chart.getDataList(); evIndex(); selNone(); chart.removeOverlay({ groupId: "draw" }); loadDraw(); refreshEv(); drawBO(); drawAL();
+    BARS = chart.getDataList(); evIndex(); selNone(); chart.removeOverlay({ groupId: "draw" }); loadDraw(); refreshEv(); drawBO(); drawAL(); drawEntry();
   }
   $("#tf").onclick = e => { const b = e.target.closest("button"); if (b && (b.dataset.p !== PER || SPAN !== 1)) setPer(b.dataset.p); };
   $("#rg").onclick = e => { const b = e.target.closest("button"); if (!b) return; const r = b.dataset.r;

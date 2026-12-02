@@ -122,7 +122,7 @@
       fb.auth().onAuthStateChanged(u => {
         user = u || null; ready = false; tgOn = false;
         if (unsub) { unsub(); unsub = null; }
-        if (user) { col = fb.firestore().collection("users").doc(user.uid).collection("kv"); listen(ls.getItem(UK) !== user.uid); }
+        if (user) { col = fb.firestore().collection("users").doc(user.uid).collection("kv"); listen(ls.getItem(UK) !== user.uid); tgCheck(); }
         else col = null;
         draw(); emit();
       });
@@ -173,7 +173,9 @@
     return c;
   }
   function tgHtml() {
-    if (!TG_BOT || !(TG_FOR_ALL || ls.getItem("mmtg_show")) || !ready) return "";
+    if (!TG_BOT || !(TG_FOR_ALL || ls.getItem("mmtg_show"))) return "";
+    if (!tgOn && user && ls.getItem("mmtg_on") === user.uid) tgOn = true;   // last known answer, shown at once
+    if (!tgOn && !ready) return "";
     const off = `<a class="mms-tg" href="https://t.me/${TG_BOT}?start=${tgCode()}" target="_blank" rel="noopener">Connect Telegram</a><small>Get your price alerts on Telegram, even with this page closed. Press Start in Telegram. We store your Telegram chat ID to send them. Alerts can be late or missed; not a stop-loss or advice.</small>`;
     return tgOn ? `<div class="mms-ok">✓ Telegram connected</div><small>Price alerts are sent to your Telegram. Send /stop to @${TG_BOT} to turn them off.</small>` : off;
   }
@@ -182,6 +184,7 @@
   async function tgCheck() {
     if (!user || !col || !TG_BOT) return;
     try { const d = await col.doc("mmtgok").get(); const on = !!(d.exists && JSON.parse(d.data().v || "{}").on);
+      try { on ? rawSet.call(ls, "mmtg_on", user.uid) : rawDel.call(ls, "mmtg_on"); } catch (e) {}
       if (on !== tgOn) { tgOn = on; if (menu && !menu.hidden) drawMenu(); } } catch (e) {}
   }
   function mount() {
