@@ -917,7 +917,7 @@ body.popped #po{display:none}
     let vals = "";
     if (ind && !it.h) { const r = (ind.result || [])[i] || {}, LS = (ind.styles && ind.styles.lines) || (chart.getStyles().indicator.lines || []); let li = 0;
       vals = (ind.figures || []).map(f => { const v = r[f.key]; const col = f.type === "line" ? ((LS[li++] || {}).color || INK) : f.type === "bar" ? (r.close != null && r.open != null ? (r.close >= r.open ? UP : DN) : (v >= 0 ? UP : DN)) : INK;
-        if (v == null || !isFinite(v) || (it.n === "VOL" && f.key === "volume" && !v)) return ""; return `<span style="color:${col}">${BIGV.has(it.n) ? vol(v) : num(v)}</span>`; }).join(" "); }
+        if (v == null || !isFinite(v) || (it.n === "VOL" && !v)) return ""; return `<span style="color:${col}">${BIGV.has(it.n) ? vol(v) : num(v)}</span>`; }).join(" "); }
     return `<div class="irow ${it.h ? "off" : ""}" data-ind="${ikey(it)}"><span class="inm" title="${esc(c[1])} · double-click for settings">${esc(it.n === "VOL" ? "Vol" : it.n)}${par ? ` <i>${esc(par)}</i>` : ""}</span>`
       + `<span class="ibt"><button data-ia="h" title="${it.h ? "Show" : "Hide"}">${it.h ? IC.off : IC.eye}</button><button data-ia="s" title="Settings">${IC.gear}</button><button data-ia="x" title="Remove">${IC.del}</button></span>`
       + `<span class="ivl">${vals}</span></div>`;
