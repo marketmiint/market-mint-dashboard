@@ -676,7 +676,7 @@ body.popped #po{display:none}
     try { list.length ? localStorage.setItem(DKEY(SYM), j) : localStorage.removeItem(DKEY(SYM)); } catch (e) {}
   }
   const snapTs = ts => { const L = chart.getDataList(); if (!L.length) return ts; let lo = 0, hi = L.length - 1;
-    if (ts >= L[hi].timestamp) return ts > L[hi].timestamp + 40 * DAY ? ts : L[hi].timestamp;
+    if (ts >= L[hi].timestamp) return ts;      // right of the last candle: keep the date
     while (lo < hi) { const m = (lo + hi) >> 1; if (L[m].timestamp < ts) lo = m + 1; else hi = m; } return L[lo].timestamp; };
   const shiftTs = (ts, n) => { const L = chart.getDataList(); let i = L.findIndex(k => k.timestamp >= ts); if (i < 0) i = L.length - 1; return L[Math.max(0, Math.min(L.length - 1, i + n))].timestamp; };
   function mkDraw(d) {
@@ -893,7 +893,7 @@ body.popped #po{display:none}
     const prev = L[i - 1], c = k.real ?? k.close, ch = prev ? (c / (prev.real ?? prev.close) - 1) * 100 : null;
     const evs = (EVB[i] || []);
     $("#clg").innerHTML = `${fmtD(k.timestamp)}${SPAN > 1 ? ` (${tfName(PER, SPAN).toLowerCase()} candle)` : PER === "w" ? " (week)" : PER === "m" ? " (month)" : ""} · O <b>${num(k.open)}</b> H <b>${num(k.high)}</b> L <b>${num(k.low)}</b> C <b>${num(c)}</b>
-      <span class="${MM.cls(ch)}">${ch == null ? "" : sgn(ch, 2)}</span> · Vol <b>${vol(k.volume)}</b>`
+      <span class="${MM.cls(ch)}">${ch == null ? "" : sgn(ch, 2)}</span> · Vol <b${k.volume ? "" : ' title="Today\'s volume is not in the live price feed. It appears after the market closes."'}>${vol(k.volume)}</b>`
       + (BOTXT ? `<span class="boinfo" title="From Breakout Desk">${BOTXT}<button class="bx" data-bohide="1" title="Hide Breakout Desk levels">×</button></span>` : "")
       + (evs.length ? `<span class="ev">${evs.slice(0, 4).map(e => `<span data-ts="${e.ts}" style="border-color:${EK[e.k].color}"><span class="dot" style="background:${EK[e.k].color};width:13px;height:13px;font-size:8px;margin:0 4px 0 0;padding:0;border:0">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : EK[e.k].letter}</span>${esc(e.title)}${e.k === "r" && e.tx ? " · " + esc(e.tx) : ""}</span>`).join("")}${evs.length > 4 ? ` +${evs.length - 4} more` : ""}</span>` : "");
     indLegend(i);
@@ -911,7 +911,7 @@ body.popped #po{display:none}
     let vals = "";
     if (ind && !it.h) { const r = (ind.result || [])[i] || {}, LS = (ind.styles && ind.styles.lines) || (chart.getStyles().indicator.lines || []); let li = 0;
       vals = (ind.figures || []).map(f => { const v = r[f.key]; const col = f.type === "line" ? ((LS[li++] || {}).color || INK) : f.type === "bar" ? (r.close != null && r.open != null ? (r.close >= r.open ? UP : DN) : (v >= 0 ? UP : DN)) : INK;
-        if (v == null || !isFinite(v)) return ""; return `<span style="color:${col}">${BIGV.has(it.n) ? vol(v) : num(v)}</span>`; }).join(" "); }
+        if (v == null || !isFinite(v) || (it.n === "VOL" && f.key === "volume" && !v)) return ""; return `<span style="color:${col}">${BIGV.has(it.n) ? vol(v) : num(v)}</span>`; }).join(" "); }
     return `<div class="irow ${it.h ? "off" : ""}" data-ind="${ikey(it)}"><span class="inm" title="${esc(c[1])} · double-click for settings">${esc(it.n === "VOL" ? "Vol" : it.n)}${par ? ` <i>${esc(par)}</i>` : ""}</span>`
       + `<span class="ibt"><button data-ia="h" title="${it.h ? "Show" : "Hide"}">${it.h ? IC.off : IC.eye}</button><button data-ia="s" title="Settings">${IC.gear}</button><button data-ia="x" title="Remove">${IC.del}</button></span>`
       + `<span class="ivl">${vals}</span></div>`;
@@ -1230,8 +1230,11 @@ body.popped #po{display:none}
       if (!CAT.find(c => c[0] === it.n)) continue;
       const v = { name: it.n, id: "i_" + ikey(it), visible: !it.h, calcParams: it.p && it.p.length ? it.p : undefined,
         styles: AVG(it.n) ? { lines: [{ color: COLORS[(it.col || 0) % COLORS.length], size: 1.3 }] } : undefined };
+  // lower panels share at most 45% of the chart, so the price chart always stays readable
+  const paneH = n => { const subs = P.ind.filter(x => !x.main).length || 1, room = ($("#kc").clientHeight || 600) * 0.45;
+    return Math.max(30, Math.min(n === "VOL" ? 90 : 110, Math.floor(room / subs))); };
       if (it.main) chart.createIndicator(Object.assign(v, { paneId: "candle_pane" }), true);
-      else chart.createIndicator(v, false, { id: "p_" + it.n, height: it.n === "VOL" ? 90 : 110 });
+      else chart.createIndicator(Object.assign(v, { paneId: "p_" + it.n }), false);
     }
     if (!chart.getIndicators({ name: "MMEV" }).length) chart.createIndicator({ name: "MMEV", id: "mmev", paneId: "candle_pane" }, true);
     setTimeout(legend, 30); setTimeout(legend, 300);
@@ -1239,6 +1242,7 @@ body.popped #po{display:none}
   function drawIPop(qs = "") {
     const act = P.ind.map(it => { const c = CAT.find(x => x[0] === it.n); if (!c) return "";
       return `<div class="it act"><div class="l"><b>${c[1]}</b><small>${c[4] ? esc(c[4]) : c[2] ? "On the price chart" : "Own panel below"}</small></div>
+    for (const it of P.ind) if (!it.main) chart.setPaneOptions({ id: "p_" + it.n, height: paneH(it.n), minHeight: 30 });
         ${c[3].length ? `<input value="${(it.p && it.p.length ? it.p : c[3]).join(", ")}" data-n="${ikey(it)}" title="${AVG(it.n) ? "Length of this line" : "Settings (comma separated)"}">` : ""}<button class="rm" data-rm="${ikey(it)}">Remove</button></div>`; }).join("");
     const q = qs.toLowerCase();
     const add = CAT.filter(c => (AVG(c[0]) || !P.ind.find(it => it.n === c[0])) && (!q || (c[0] + " " + c[1]).toLowerCase().includes(q)))
@@ -1295,6 +1299,7 @@ body.popped #po{display:none}
     const days = { "3M": 92, "6M": 183, "1Y": 366, "3Y": 1096, "5Y": 1827, All: 1e9 }[r];
     // daily candles now go back to listing, so a long range keeps the chosen candles (daily stays daily)
     let need = r === "3M" || r === "6M" ? "d" : r === "1Y" && PER === "m" ? "w" : PER;
+    setTimeout(legend, 150); setTimeout(legend, 700);      // indicator values are worked out a moment after the candles
     if (need !== PER) setPer(need);
     let L = BARS; if (!L.length) return; const w = $("#kc").clientWidth - 70;
     const cnt = () => { const last = L[L.length - 1].timestamp; return Math.max(20, L.filter(k => k.timestamp >= last - days * DAY).length); };
