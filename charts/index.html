@@ -380,7 +380,7 @@ body.popped #po{display:none}
     <a class="brandmini" href="../" target="_blank" rel="noopener" title="Market Mint website"><img src="../logo.png" alt=""><span class="hide-sm">MARKET MINT</span></a>
     <label class="fs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Change stock…" autocomplete="off" aria-label="Pick a stock to chart"></label>
-    <div class="sym"><div class="nm" id="nm">–</div><div class="px" id="px"></div><button class="bt wst" id="wst" title="Add to watchlist (Alt+W)">☆</button><button class="bocat" id="boc" hidden></button></div>
+    <div class="sym"><div class="nm" id="nm">–</div><div class="px" id="px"></div><button class="bt wst" id="wst" title="Add to watchlist (Alt+W)">☆</button></div>
     <span class="seg" id="tf" aria-label="Candle size"><button data-p="d" title="Daily candles">D</button><button data-p="w" title="Weekly candles">W</button><button data-p="m" title="Monthly candles">M</button></span>
     <select class="bt" id="ty" aria-label="Chart type" title="Chart type">
       <option value="candle_solid">Candles</option><option value="candle_stroke">Hollow candles</option><option value="heikin">Heikin Ashi</option>
@@ -402,12 +402,12 @@ body.popped #po{display:none}
       <button class="hdl hdl-r" data-h="r" title="Hide / show the watchlist and events strip"></button><button class="hdl hdl-b" data-h="b" title="Hide / show the bottom bar"></button>
       <div class="kbox"><div id="kc"></div><div class="ils" id="ils"></div><div class="dbar" id="dbar" hidden></div><div class="msg" id="msg">Loading chart…</div><div class="hint" id="hint"></div></div>
       <div class="cbot"><span class="seg" id="rg" aria-label="Range"><button data-r="3M">3M</button><button data-r="6M">6M</button><button data-r="1Y">1Y</button><button data-r="3Y">3Y</button><button data-r="5Y">5Y</button><button data-r="All">All</button></span>
-        <span class="gap"></span><button class="bb" id="bob" title="Show / hide Breakout Desk levels (pivot, breakout, stop, base boxes)">Breakouts</button><span class="sep2"></span>
+        <span class="gap"></span>
         <button class="bb" id="gd" title="Go to a date (Alt+G)">Go to date</button><span class="sep2"></span>
         <button class="bb" id="pc" title="Percent scale (Alt+P)">%</button><button class="bb" id="lg" title="Log scale: equal % moves look equal (Alt+L)">log</button><button class="bb" id="iv" title="Upside-down scale (Alt+I)">inv</button><button class="bb" id="rsb" title="Reset the view (Alt+R)">reset</button><span class="sep2"></span><a class="notadv" href="../about/" target="_blank" rel="noopener" title="Market Mint is not SEBI-registered. For learning and research only.">Not advice</a></div></div>
     <aside class="cside" id="side" aria-label="Watchlists and events"><div class="rsz" id="rsz" title="Drag to make the panel wider or narrower"></div>
       <section id="pwl">
-        <div class="wlh"><select class="bt" id="wsel" aria-label="Pick a watchlist"></select><button class="bt" id="wpick" aria-haspopup="listbox" title="Pick a list (your lists, IPOs, Breakout Desk, indices…)"><span>My watchlist</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><button class="bt" id="wadd" title="Add a stock to this list (Alt+W adds the chart's stock)" aria-expanded="false">+</button><button class="bt" id="wmb" title="Watchlist menu" aria-label="Watchlist menu">⋯</button><button class="bt" data-close title="Close panel" aria-label="Close panel">×</button></div>
+        <div class="wlh"><select class="bt" id="wsel" aria-label="Pick a watchlist"></select><button class="bt" id="wpick" aria-haspopup="listbox" title="Pick a list (your lists, IPOs, indices…)"><span>My watchlist</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><button class="bt" id="wadd" title="Add a stock to this list (Alt+W adds the chart's stock)" aria-expanded="false">+</button><button class="bt" id="wmb" title="Watchlist menu" aria-label="Watchlist menu">⋯</button><button class="bt" data-close title="Close panel" aria-label="Close panel">×</button></div>
         <div class="wladd" hidden><input id="wq" type="search" placeholder="Add a stock to this list…" autocomplete="off" aria-label="Add a stock to this list"><button type="button" class="wpadd" id="wpadd">＋ Add with price: screenshot or manual</button></div>
         <div class="wfl" id="wfl"></div>
         <div class="wlist" id="wlist"></div>
@@ -420,7 +420,7 @@ body.popped #po{display:none}
       <section id="pnw" hidden>
         <div class="wlh"><select class="bt" id="nsel" aria-label="Which stocks"></select><button class="bt" data-close title="Close panel" aria-label="Close panel">×</button></div>
         <div class="elist" id="nlist"></div>
-        <div class="cnote">Order wins, results, splits, bonus, dividends and Breakout Desk stages for the stocks in your lists, last 30 days and coming up. Tap one to open its chart. A blue dot = new since you last looked.</div>
+        <div class="cnote">Order wins, results, splits, bonus, dividends for the stocks in your lists, last 30 days and coming up. Tap one to open its chart. A blue dot = new since you last looked.</div>
       </section>
     </aside>
     <nav class="crail" aria-label="Side panels">
@@ -559,18 +559,6 @@ body.popped #po{display:none}
         { type: "text", attrs: { x: pts[pts.length - 1].x + 4, y: pts[pts.length - 1].y, text: "AVWAP", align: "left", baseline: "middle" },
           styles: { color: "#fff", backgroundColor: s[0], borderRadius: 3, paddingLeft: 4, paddingRight: 4, paddingTop: 2, paddingBottom: 2, size: 10.5, weight: 700 } }];
     } });
-  // Breakout Desk levels (locked, not saved): a full-width line with a label, and base boxes
-  K.registerOverlay({ name: "mmLevel", totalStep: 2, needDefaultPointFigure: false,
-    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length) return []; const x = o.extendData || {};
-      return [...([{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [6, 4] }, ignoreEvent: true }]),
-        { type: "text", attrs: { x: b.width - 8, y: c[0].y - 3, text: x.t + " ₹" + num(o.points[0].value), align: "right", baseline: "bottom" },
-          styles: { color: x.c, backgroundColor: DARKBG ? "rgba(17,20,24,.85)" : "rgba(255,255,255,.85)", borderColor: "transparent", paddingLeft: 4, paddingRight: 4, paddingTop: 1, paddingBottom: 1, size: 11, weight: 700 }, ignoreEvent: true }]; } });
-  K.registerOverlay({ name: "mmBase", totalStep: 3, needDefaultPointFigure: false,
-    createPointFigures: ({ coordinates: c, overlay: o }) => { if (c.length < 2) return []; const x = o.extendData || {}, col = x.on ? "#3b8a4c" : "#9ca3af";
-      return [{ type: "polygon", attrs: { coordinates: [c[0], { x: c[1].x, y: c[0].y }, c[1], { x: c[0].x, y: c[1].y }] },
-          styles: { style: "stroke_fill", color: x.on ? "rgba(59,138,76,.07)" : "rgba(107,114,128,.05)", borderColor: col, borderSize: 1.5, borderStyle: "dashed", borderDashedValue: [5, 4] }, ignoreEvent: true },
-        { type: "text", attrs: { x: Math.min(c[0].x, c[1].x) + 4, y: Math.max(c[0].y, c[1].y) + 3, text: "B" + x.n, align: "left", baseline: "top" },
-          styles: { color: col, backgroundColor: "transparent", borderColor: "transparent", size: 11, weight: 800 }, ignoreEvent: true }]; } });
   K.registerOverlay({ name: "mmMeasure", totalStep: 3, needDefaultPointFigure: true,
     createPointFigures: ({ coordinates: c, overlay: o, chart: ch0 }) => {
       if (c.length < 2 || o.points.length < 2 || o.points[1].value == null) return [];
@@ -920,7 +908,6 @@ body.popped #po{display:none}
     const evs = (EVB[i] || []);
     $("#clg").innerHTML = `${fmtD(k.timestamp)}${SPAN > 1 ? ` (${tfName(PER, SPAN).toLowerCase()} candle)` : PER === "w" ? " (week)" : PER === "m" ? " (month)" : ""} · O <b>${num(k.open)}</b> H <b>${num(k.high)}</b> L <b>${num(k.low)}</b> C <b>${num(c)}</b>
       <span class="${MM.cls(ch)}">${ch == null ? "" : sgn(ch, 2)}</span> · Vol <b${k.volume ? "" : ' title="Volume for this candle is not available yet."'}>${vol(k.volume)}</b>`
-      + (BOTXT ? `<span class="boinfo" title="From Breakout Desk">${BOTXT}<button class="bx" data-bohide="1" title="Hide Breakout Desk levels">×</button></span>` : "")
       + (evs.length ? `<span class="ev">${evs.slice(0, 4).map(e => `<span data-ts="${e.ts}" style="border-color:${EK[e.k].color}"><span class="dot" style="background:${EK[e.k].color};width:13px;height:13px;font-size:8px;margin:0 4px 0 0;padding:0;border:0">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : EK[e.k].letter}</span>${esc(e.title)}${e.k === "r" && e.tx ? "\n" + esc(e.tx) : ""}</span>`).join("")}${evs.length > 4 ? ` +${evs.length - 4} more` : ""}</span>` : "");
     indLegend(i);
   }
@@ -1181,65 +1168,6 @@ body.popped #po{display:none}
   $("#alb").onclick = alAsk;
   window.mmAlertCheck = alCheck;   // for testing the alert check outside market hours
   addEventListener("storage", e => { if (e.key === ALK) drawAL(); });
-  // ---------- Breakout Desk levels (from ../breakouts/data.json)
-  let BOD, BOTXT = "";
-  function boLoad() {
-    if (BOD !== undefined) return; BOD = null;
-    fetch("../breakouts/data.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { BOD = j || false;
-      if (BOD) for (const r of BOD.rows || []) if (BO_RANK[r.stage] != null && (BOS[r.sym] == null || BO_RANK[r.stage] < BO_RANK[BOS[r.sym]])) BOS[r.sym] = r.stage;
-      boLists(); drawBO(); legend(); wlDraw(); }).catch(() => { BOD = false; });
-  }
-  const BO_RANK = { fresh: 0, climbing: 1, forming: 2 }, BO_NM = { vcp: "VCP", bluesky: "Blue sky", multiyear: "Multi-year", ipo: "IPO base" };
-  const BO_ST = { fresh: "Fresh breakout", climbing: "Climbing", forming: "Forming base" };
-  let BOS = {};                                    // symbol -> best stage, for the watchlist tags
-  function boInfo(sym) {
-    if (!BOD) return null;
-    const rows = (BOD.rows || []).filter(r => r.sym === sym && BO_RANK[r.stage] != null); if (!rows.length) return null;
-    const r = rows.slice().sort((a, b) => BO_RANK[a.stage] - BO_RANK[b.stage])[0];
-    const screens = [...new Set(rows.filter(x => x.stage === r.stage).map(x => BO_NM[x.screen] || x.screen))].join(" + ");
-    const lvl = r.stage === "forming" ? `pivot ₹${num(r.pivot)}` : `from ₹${num(r.entry)}`;
-    return { r, text: `${screens} · ${BO_ST[r.stage]} ${lvl}` };
-  }
-  function boBadge() {
-    const b = $("#boc"), inf = SYM && boInfo(SYM);
-    if (!inf) { b.hidden = true; return; }
-    b.hidden = false; b.classList.toggle("off", !P.bo);
-    b.innerHTML = `Breakout Desk · ${esc(inf.text)} <span class="sw2">${P.bo ? "levels on" : "levels off"}</span>`;
-    b.title = (P.bo ? "Click to hide" : "Click to show") + " the pivot, breakout, stop and base boxes on the chart. The badge always stays.";
-  }
-  $("#boc").onclick = () => setBO(!P.bo);
-  function drawBO() {
-    chart.removeOverlay({ groupId: "bo" }); BOTXT = "";
-    if (!SYM || !BARS.length) { boBadge(); return; }
-    if (BOD === undefined || BOD === null) { boLoad(); boBadge(); return; }
-    boBadge();
-    const inf = boInfo(SYM); if (!inf || !P.bo) return;
-    const r = inf.r;
-    const lastT = BARS[BARS.length - 1].timestamp;
-    const lv = (price, t, c) => { if (price != null) chart.createOverlay({ name: "mmLevel", groupId: "bo", lock: true, points: [{ timestamp: lastT, value: price }], extendData: { t, c } }); };
-    if (r.stage === "forming") lv(r.pivot, "Pivot", "#3b8a4c");
-    else { lv(r.entry, "Breakout", INK); lv(r.stop, "8% stop", DN); }
-    const k = (BOD.charts || {})[SYM], i0 = k && BOD.dates ? BOD.dates.indexOf(k.d0) : -1;
-    // Breakout Desk keeps only ~150 days per stock, so a base that began earlier is cut at that window's first day while its
-    // low comes from the whole base. Rebuild each box from our own full history: start = the peak that began the base
-    // (the current base: its length in weeks), bottom = the lowest candle inside the box, top = the base's pivot.
-    const dd = D ? D.w.concat(D.d) : [], ddT = dd.map(x => x.t * DAY);
-    const idxOn = t => { let lo = 0, hi = ddT.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ddT[m] <= t) lo = m; else hi = m - 1; } return lo; };
-    if (i0 >= 0 && dd.length) for (const b of k.bases || []) {
-      const a = BOD.dates[i0 + b.s], z = BOD.dates[i0 + Math.min(b.e, (k.n || 1) - 1)]; if (!a || !z || !b.pivot) continue;
-      let aT = Date.parse(a + "T00:00:00Z"); const zT = Date.parse(z + "T00:00:00Z");
-      if (b.s === 0) {
-        if (b.n === r.bnum && r.base_weeks) aT = Math.min(aT, zT - Math.round(r.base_weeks * 7) * DAY);
-        else { let j = idxOn(aT); const stop = Math.max(0, idxOn(aT - 3 * 365 * DAY));
-          while (j > stop && (dd[j].h ?? dd[j].c) < b.pivot * 0.97) j--; aT = Math.min(aT, ddT[j]); }
-      }
-      let lo = Infinity; for (let j = idxOn(aT); j < dd.length && ddT[j] <= zT; j++) lo = Math.min(lo, dd[j].l ?? dd[j].c);
-      if (!isFinite(lo) || lo >= b.pivot) continue;
-      chart.createOverlay({ name: "mmBase", groupId: "bo", lock: true, extendData: { n: b.n, on: b.n === r.bnum },
-        points: [{ timestamp: snapTs(aT), value: b.pivot }, { timestamp: snapTs(zT), value: lo }] });
-    }
-  }
-
   // ---------- indicators
   // [name, label, on the price chart?, default settings, settings help]
   const IXHELP = "index: 1 Nifty 50, 2 Nifty 500, 3 Bank Nifty, 4 Midcap 150, 5 Smallcap 250";
@@ -1279,8 +1207,7 @@ body.popped #po{display:none}
     const q = qs.toLowerCase();
     const add = CAT.filter(c => (AVG(c[0]) || !P.ind.find(it => it.n === c[0])) && (!q || (c[0] + " " + c[1]).toLowerCase().includes(q)))
       .map(c => `<div class="it"><div class="l"><b>${c[1]}</b><small>${AVG(c[0]) ? "One line at a time · tap a length" : (c[2] ? "On the price chart" : "Own panel below") + (c[3].length ? " · " + c[3].join(", ") : "")}</small></div>${AVG(c[0]) ? `<span class="lens">${[9, 20, 50, 100, 200].map(n => `<button data-add="${c[0]}" data-len="${n}" title="Add ${c[0]} ${n}">${n}</button>`).join("")}</span>` : `<button data-add="${c[0]}">Add</button>`}</div>`).join("");
-    const bo = `<h4>Market Mint</h4><div class="it ${P.bo ? "act" : ""}"><div class="l"><b>Breakout Desk levels</b><small>Pivot, breakout, 8% stop and base boxes, when this stock is on a Breakout Desk screen</small></div><button data-bo="1">${P.bo ? "Hide" : "Show"}</button></div>`;
-    $("#ipop").innerHTML = `<input class="q" placeholder="Search indicators" value="${esc(qs)}">${bo}${act ? `<h4>On your chart</h4>${act}` : ""}<h4>Add</h4>${add || '<div style="padding:6px;color:var(--muted)">Nothing matches.</div>'}
+    $("#ipop").innerHTML = `<input class="q" placeholder="Search indicators" value="${esc(qs)}">${act ? `<h4>On your chart</h4>${act}` : ""}<h4>Add</h4>${add || '<div style="padding:6px;color:var(--muted)">Nothing matches.</div>'}
       <div style="padding:6px 4px 0;font-size:11.5px;color:var(--muted)">Change a number and press Enter. Each moving average is a separate line.</div>`;
     const qi = $("#ipop .q"); qi.oninput = () => { const v = qi.value; drawIPop(v); const n = $("#ipop .q"); n.focus(); n.setSelectionRange(v.length, v.length); };
   }
@@ -1289,7 +1216,6 @@ body.popped #po{display:none}
     p.style.left = Math.max(6, Math.min(r.left - base.left, base.width - p.offsetWidth - 6)) + "px"; p.style.top = (r.bottom - base.top + 6) + "px"; };
   $("#ipop").onclick = e => { e.stopPropagation();
     const a = e.target.closest("[data-add]"), rm = e.target.closest("[data-rm]");
-    if (e.target.closest("[data-bo]")) { P.bo = P.bo ? 0 : 1; save(); drawBO(); legend(); segOn(); drawIPop($("#ipop .q").value); return; }
     if (a) { const c = CAT.find(x => x[0] === a.dataset.add), len = +a.dataset.len;
       if (AVG(c[0])) { if (P.ind.some(it => it.n === c[0] && it.p[0] === len)) { hint(c[0] + " " + len + " is already on the chart"); return; }
         P.ind.push({ n: c[0], p: [len], main: 1, k: newKey(P.ind, c[0]), col: freeCol(P.ind) }); }
@@ -1303,11 +1229,7 @@ body.popped #po{display:none}
   document.addEventListener("click", e => { if (!e.target.closest("#ipop")) $("#ipop").hidden = true; });
 
   // ---------- toolbar
-  // Breakout Desk levels on / off (bottom-bar button, × on the green label, Indicators menu)
-  function setBO(on) { P.bo = on ? 1 : 0; save(); drawBO(); legend(); segOn(); hint(on ? "Breakout Desk levels shown on the chart" : "Breakout Desk levels hidden (the badge stays) · the Breakouts button below brings them back"); }
-  $("#bob").onclick = () => setBO(!P.bo);
-  $("#clg").addEventListener("click", e => { if (e.target.closest("[data-bohide]")) { e.stopPropagation(); setBO(false); } }, true);
-  const segOn = () => { $("#bob") && $("#bob").classList.toggle("on", !!P.bo); document.querySelectorAll("#tf button").forEach(b => { const on = b.dataset.p === PER; b.classList.toggle("on", on);
+  const segOn = () => { document.querySelectorAll("#tf button").forEach(b => { const on = b.dataset.p === PER; b.classList.toggle("on", on);
       b.textContent = on && SPAN > 1 ? SPAN + b.dataset.p.toUpperCase() : b.dataset.p.toUpperCase(); });
     $("#lg").classList.toggle("on", !!P.log); $("#pc").classList.toggle("on", !!P.pct); $("#iv").classList.toggle("on", !!P.inv); $("#eb").classList.toggle("on", !$("#side").hidden && P.tab === "ev"); $("#wb").classList.toggle("on", !$("#side").hidden && P.tab === "wl"); $("#nb").classList.toggle("on", !$("#side").hidden && P.tab === "nw"); $("#ty").value = P.ty; };
   function setPer(p, n = 1) {
@@ -1446,7 +1368,7 @@ body.popped #po{display:none}
   });
   document.addEventListener("keydown", e => { if (EPS && e.key === "Escape") epClose(); });
   function afterData() {
-    BARS = chart.getDataList(); evIndex(); selNone(); chart.removeOverlay({ groupId: "draw" }); loadDraw(); refreshEv(); drawBO(); drawAL(); drawEntry();
+    BARS = chart.getDataList(); evIndex(); selNone(); chart.removeOverlay({ groupId: "draw" }); loadDraw(); refreshEv(); drawAL(); drawEntry();
     setTimeout(legend, 150); setTimeout(legend, 700);      // indicator values are worked out a moment after the candles
   }
   $("#tf").onclick = e => { const b = e.target.closest("button"); if (b && (b.dataset.p !== PER || SPAN !== 1)) setPer(b.dataset.p); };
@@ -1554,29 +1476,17 @@ body.popped #po{display:none}
   // ---------- watchlists (this browser only). List "main" = the site-wide ★ watchlist (localStorage bo_watch)
   let IDX = null, BY = {};
   MM.index().then(d => { IDX = d; (d.list || []).forEach(r => BY[r.s] = r); wlDraw(); }).catch(() => {});
-  // ready-made lists (read-only, rebuilt every evening on the server: IPOs, indices, this week, money flow) + Breakout Desk stages (from its page data)
-  let RL = []; const RLB = {}, RL_ORD = ["IPOs", "Breakout Desk", "This week", "Money flow & price", "Indices", "Sectors", "Themes", "Strategy indices"];
+  // ready-made lists (read-only, rebuilt every evening on the server: IPOs, indices, this week, money flow)
+  let RL = []; const RLB = {}, RL_ORD = ["IPOs", "This week", "Money flow & price", "Indices", "Sectors", "Themes", "Strategy indices"];
   function rlAdd(g, lists) {
     lists = lists.filter(l => l.syms && l.syms.length); if (!lists.length) return;
     lists.forEach(l => { l.ro = 1; l.g = g; RLB[l.id] = l; });
     const at = RL.findIndex(x => x.g === g); if (at >= 0) RL[at].lists = lists; else RL.push({ g, lists });
-    const gi = g => (RL_ORD.indexOf(g.split("|")[0]) + 99) % 99; RL.sort((a, b) => gi(a.g) - gi(b.g));   // "Breakout Desk|VCP" = sub-group
+    const gi = g => (RL_ORD.indexOf(g.split("|")[0]) + 99) % 99; RL.sort((a, b) => gi(a.g) - gi(b.g));   // "Group|Sub" = sub-group
   }
   fetch(MM.DATA + "lists.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j) return; RL.made = j.made;
     for (const g of j.groups || []) rlAdd(g.g, g.lists.map(l => Object.assign(l, { id: "r:" + l.id })));
     wlDraw(); nwSoon(); }).catch(() => {});
-  // Breakout Desk lists: fresh breakouts only, one list per pattern (VCP, Multi-year, IPO base, Blue sky)
-  function boLists() {
-    const RK = Object.assign({ played: 3 }, BO_RANK), best = {}, x = {};
-    for (const r of BOD.rows || []) { if (RK[r.stage] == null) continue; const k = r.screen + "|" + r.sym;
-      if (!best[k] || RK[r.stage] < RK[best[k].stage]) best[k] = r; }
-    const by = {}; for (const k in best) { const r = best[k]; ((by[r.screen] = by[r.screen] || {})[r.stage] = by[r.screen][r.stage] || []).push(r.sym);
-      const i = boInfo(r.sym); if (i) x[r.sym] = i.text; }
-    rlAdd("Breakout Desk", [["vcp", "VCP"], ["multiyear", "Multi-year"], ["ipo", "IPO base"], ["bluesky", "Blue sky"]].map(([k, n]) => ({
-      id: "r:bo_" + k + "_fresh", name: n + " · Fresh breakouts", short: n, syms: (by[k] || {}).fresh || [], x,
-      about: `Fresh ${n} breakouts from the latest Breakout Desk scan. Updates with the Breakout Desk.` })));
-    wlDraw();
-  }
   const WK = "mmwl", MAIN = "bo_watch";
   let W = null; try { W = JSON.parse(localStorage.getItem(WK) || "null"); } catch (e) {}
   if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "chg", lists: [] };      // new visitors: best % change first in every list
@@ -1588,13 +1498,13 @@ body.popped #po{display:none}
   const wlSyms = l => { if (l.ro) return l.syms; if (l.id === "main") { try { const a = JSON.parse(localStorage.getItem(MAIN) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return l.syms || (l.syms = []); };
   const wlSet = (l, arr) => { if (l.ro) return; arr = [...new Set(arr)]; if (l.id === "main") { try { localStorage.setItem(MAIN, JSON.stringify(arr)); } catch (e) {} } else l.syms = arr; wlSave(); };
   const pxOf = s => { const L = MM._liveNow && MM._liveNow(); if (L && L.s && L.s[s]) return { p: L.s[s][0], c: L.s[s][1] }; const r = BY[s]; return r ? { p: r.p, c: r.c } : {}; };
-  // filters for the stocks in the open list: today up / down, on the Breakout Desk, near the 52-week high, company size
+  // filters for the stocks in the open list: today up / down, near the 52-week high, company size
   P.wf = Object.assign({ d: "", bo: 0, hi: 0, cap: "" }, P.wf || {});
-  const wfOn = () => { const f = P.wf || {}; return !!(f.d || f.bo || f.hi || f.cap); };
+  const wfOn = () => { const f = P.wf || {}; return !!(f.d || f.hi || f.cap); };
   const CAP = { large: [1e5, Infinity], mid: [3e4, 1e5], small: [0, 3e4] };            // market cap in ₹ crore
   function wfKeep(sym) { const f = P.wf, r = BY[sym] || {}, c = pxOf(sym).c;
     if (f.d === "up" && !(c > 0)) return false; if (f.d === "dn" && !(c < 0)) return false;
-    if (f.bo && !BOS[sym]) return false; if (f.hi && !(r.fh != null && r.fh >= -5)) return false;
+    if (f.hi && !(r.fh != null && r.fh >= -5)) return false;
     if (f.cap) { const [a, b] = CAP[f.cap], m = r.m; if (m == null || m < a || m >= b) return false; }
     return true; }
   // the change column shows Day / 1W / 1M / 3M / 1Y; sorting by return uses the same period
@@ -1605,8 +1515,8 @@ body.popped #po{display:none}
   const WSORT = [["", "My order", "My order"], ["name", "Name A → Z", "Name A→Z"], ["namez", "Name Z → A", "Name Z→A"],
     ["chg", "Price change ↓ best first", "Price ↓"], ["chgup", "Price change ↑ worst first", "Price ↑"],
     ["hi", "Closest to 52-week high", "Near 52W high"], ["cap", "Biggest company first", "Size ↓"]];
-  const WFILT = [["d", "up", "Up today"], ["d", "dn", "Down today"], ["bo", 1, "On Breakout Desk"], ["hi", 1, "Within 5% of 52-week high"]];
-  const wfCount = () => { const f = P.wf || {}; return (f.d ? 1 : 0) + (f.bo ? 1 : 0) + (f.hi ? 1 : 0) + (f.cap ? 1 : 0); };
+  const WFILT = [["d", "up", "Up today"], ["d", "dn", "Down today"], ["hi", 1, "Within 5% of 52-week high"]];
+  const wfCount = () => { const f = P.wf || {}; return (f.d ? 1 : 0) + (f.hi ? 1 : 0) + (f.cap ? 1 : 0); };
   let WFN = [0, 0];
   function wfDraw(n, all) { WFN = [n, all]; const sw = WSORT.find(x => x[0] === ({ px: "chg", pxup: "chgup" }[W.sort] || W.sort || "")) || WSORT[0], so = sw[2], c = wfCount();
     $("#wfl").innerHTML = `<button class="wso" data-wm="sort" title="Sorted: ${esc(sw[1])}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>${esc(so)}</button>`
@@ -1649,7 +1559,7 @@ body.popped #po{display:none}
     const keepTop = $("#wlist").scrollTop;
     $("#wlist").innerHTML = ro + (syms.length ? syms.map(s => { const r = BY[s] || {}, x = pxOf(s), note = l.ro && l.x && l.x[s];
       const inN = W.lists.filter(o => wlSyms(o).includes(s)).length;
-      return `<div class="wrow ${l.ro ? "" : "two"} ${s === SYM ? "on" : ""}" data-s="${esc(s)}" draggable="${W.sort || l.ro || wfOn() ? "false" : "true"}"><span><b>${esc(s)}</b>${BOS[s] ? `<em class="wbo" title="On Breakout Desk">${BO_ST[BOS[s]]}</em>` : ""}${l.ro ? "" : bpTag(s, x.p)}<small title="${esc(r.n || "")}">${esc(note || r.n || "")}</small></span>
+      return `<div class="wrow ${l.ro ? "" : "two"} ${s === SYM ? "on" : ""}" data-s="${esc(s)}" draggable="${W.sort || l.ro || wfOn() ? "false" : "true"}"><span><b>${esc(s)}</b>${l.ro ? "" : bpTag(s, x.p)}<small title="${esc(r.n || "")}">${esc(note || r.n || "")}</small></span>
         <span class="p">${x.p != null ? num(x.p) : "–"}</span>${(rv => `<span class="c ${MM.cls(rv)}">${rv != null ? sgn(rv, P.wper === "1D" ? 2 : 1) : ""}</span>`)(retOf(s))}
         <button class="wcp ${(l.ro ? inN : inN > 1) ? "in" : ""}" data-cp="${esc(s)}" title="Add to / move to my other lists${inN ? ` (in ${inN} of my lists)` : ""}" aria-label="Choose lists for ${esc(s)}">${(l.ro ? inN : inN > 1) ? "✓" : "+"}</button>
         ${l.ro ? "" : `<button class="rm" data-rm="${esc(s)}" title="Remove from this list" aria-label="Remove ${esc(s)}">×</button>`}</div>`; }).join("")
@@ -1772,7 +1682,7 @@ body.popped #po{display:none}
       if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
       wlDraw(); return; }
     if (cp) { e.stopPropagation(); lpOpen(cp.dataset.cp, cp); return; }
-    if (e.target.closest("[data-copyall]")) { const l = wlCur(), n = (await ask("Name for your copy:", l.name.replace(/^Breakout Desk · /, "")) || "").trim(); if (!n) return;
+    if (e.target.closest("[data-copyall]")) { const l = wlCur(), n = (await ask("Name for your copy:", l.name) || "").trim(); if (!n) return;
       wlNew(n, wlShown()); wlDraw(); hint(`Copied ${wlShown().length} stocks to your list “${n}”`); return; }
     const r = e.target.closest(".wrow"); if (!r) return; go(r.dataset.s); if (innerWidth <= 900) closeSide(); };
   let dragS = null;                                   // drag a row to reorder (only when the list is not sorted)
@@ -1833,7 +1743,7 @@ body.popped #po{display:none}
     if (b.dataset.s != null) { W.sort = b.dataset.s; wlSave(); wlDraw(); return; }
     const a = b.dataset.a;
     if (a === "new") { const n = (await ask("Name for the new list:", "List " + W.lists.length) || "").trim(); if (!n) return; wlNew(n, []); wlDraw(); hint("Created " + n); }
-    else if (a === "copyto") { const n = (await ask("Name for your copy:", l.name.replace(/^Breakout Desk · /, "")) || "").trim(); if (!n) return; wlNew(n, wlShown()); wlDraw(); hint(`Copied ${wlShown().length} stocks to “${n}”`); }
+    else if (a === "copyto") { const n = (await ask("Name for your copy:", l.name) || "").trim(); if (!n) return; wlNew(n, wlShown()); wlDraw(); hint(`Copied ${wlShown().length} stocks to “${n}”`); }
     else if (a === "addall") { const o = wlOwn(), before = wlSyms(o).length; wlSet(o, wlSyms(o).concat(wlShown())); wlDraw(); hint(`Added ${wlSyms(o).length - before} stocks to ${o.name}`); }
     else if (a === "ren") { const n = (await ask("New name:", l.name) || "").trim(); if (n) { l.name = n.slice(0, 40); wlSave(); wlDraw(); } }
     else if (a === "del") { if (await sure(`Delete the list “${l.name}” (${wlSyms(l).length} stocks)? This cannot be undone.`)) { W.lists = W.lists.filter(x => x !== l); W.cur = W.own = "main"; wlSave(); wlDraw(); } }
@@ -2018,7 +1928,7 @@ body.popped #po{display:none}
   $("#imp").addEventListener("click", e => { if (e.target.closest("[data-ix]")) impClose(); });
   $("#imp").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); impClose(); } });
 
-  // ---------- what's new for the stocks in my lists: order wins, results, splits / bonus / dividends (last 30 days + coming up), Breakout Desk stage
+  // ---------- what's new for the stocks in my lists: order wins, results, splits / bonus / dividends (last 30 days + coming up)
   const EVC = {}, NWK = "mmnw_seen";
   const evGet = s => EVC[s] || (EVC[s] = fetch(MM.DATA + "events/" + encodeURIComponent(s) + ".json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null));
   let NWI = null, nwPrev = "", nwBusy = 0;
@@ -2039,7 +1949,6 @@ body.popped #po{display:none}
     for (const s of syms) for (const u of (UPD && UPD[s]) || []) { if (u.d < td) continue; const k = u.k === "bm" ? (u.tx === "Results" ? "r" : "x") : UPK[u.k] || "x"; got.add(s + u.d + k);
       out.push({ s, d: u.d, k, kind: u.k, t: u.k === "bm" ? (u.tx === "Results" ? "Results coming" : "Board meeting: " + u.tx) : u.tx, tx: u.k === "bm" ? "Board meeting" : "Ex-date", u: u.u }); }
     const nx = RLB["r:resn"]; if (nx && nx.dd) for (const s of syms) if (nx.dd[s] && !got.has(s + nx.dd[s] + "r")) out.push({ s, d: nx.dd[s], k: "r", t: "Results coming", tx: "Board meeting for quarterly results" });
-    for (const s of syms) if (BOS[s] && BOD) { const i = boInfo(s); out.push({ s, d: BOD.date || today(), k: "b", t: "On Breakout Desk", tx: i ? i.text : BO_ST[BOS[s]] }); }
     out.sort((a, b) => b.d < a.d ? -1 : b.d > a.d ? 1 : 0);
     return out;
   }
@@ -2047,19 +1956,19 @@ body.popped #po{display:none}
     $("#nsel").innerHTML = `<option value="all">All my lists</option>` + W.lists.map(l => `<option value="${esc(l.id)}" ${l.id === v ? "selected" : ""}>${esc(l.name)}</option>`).join(""); }
   function nwDraw() {
     if (!NWI) { $("#nlist").innerHTML = `<div class="wempty">Checking your stocks…</div>`; return; }
-    const td = today(), EKB = { color: "#3b8a4c", letter: "↑" };
+    const td = today();
     if (!NWI.length) { $("#nlist").innerHTML = `<div class="wempty">${nwSyms().length ? "Nothing new for these stocks in the last 30 days." : "Your lists are empty. Add stocks to a watchlist and their order wins, results, splits and bonuses show up here."}</div>`; return; }
     let h = "", sec = "";
-    for (const e of NWI) { const T = e.k === "b" ? EKB : EK[e.k], up = e.d > td, s2 = up ? "Coming up" : e.d === td ? "Today" : e.d >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10) ? "This week" : "Earlier";
+    for (const e of NWI) { const T = EK[e.k], up = e.d > td, s2 = up ? "Coming up" : e.d === td ? "Today" : e.d >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10) ? "This week" : "Earlier";
       if (s2 !== sec) { sec = s2; h += `<div class="eyr">${s2}</div>`; }
-      h += `<div class="erow" data-s="${esc(e.s)}" data-d="${up || e.k === "b" ? "" : e.d}"><span class="dot" style="background:${T.color}">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : T.letter}</span>
-        <span class="t"><b>${esc(e.s)}</b> · ${esc(e.t)}${!up && e.k !== "b" && nwPrev && e.d > nwPrev ? `<i class="nnew" title="New since you last looked"></i>` : ""}<small>${fmtD(Date.parse(e.d + "T00:00:00Z"))}${up ? `<span class="up">UPCOMING</span>` : ""} · ${esc((BY[e.s] || {}).n || "")}</small>${e.tx ? `<span class="tx">${esc(e.tx)}</span>` : ""}${/^https?:/.test(e.u || "") ? `<a href="${esc(e.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">NSE filing ↗</a>` : ""}</span></div>`; }
+      h += `<div class="erow" data-s="${esc(e.s)}" data-d="${up ? "" : e.d}"><span class="dot" style="background:${T.color}">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : T.letter}</span>
+        <span class="t"><b>${esc(e.s)}</b> · ${esc(e.t)}${!up && nwPrev && e.d > nwPrev ? `<i class="nnew" title="New since you last looked"></i>` : ""}<small>${fmtD(Date.parse(e.d + "T00:00:00Z"))}${up ? `<span class="up">UPCOMING</span>` : ""} · ${esc((BY[e.s] || {}).n || "")}</small>${e.tx ? `<span class="tx">${esc(e.tx)}</span>` : ""}${/^https?:/.test(e.u || "") ? `<a href="${esc(e.u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">NSE filing ↗</a>` : ""}</span></div>`; }
     $("#nlist").innerHTML = h;
   }
   async function nwOpen() { nwSel(); nwPrev = nwSeen(); NWI = null; nwDraw(); NWI = await nwBuild(); if (!NWI) return; nwDraw();
     try { localStorage.setItem(NWK, today()); } catch (e) {} $("#ncount").textContent = ""; }
   async function nwBadge() { if ($("#side").hidden === false && P.tab === "nw") return; nwSel(); const seen = nwSeen(), L = await nwBuild(); if (!L) return; const td = today();
-    const n = L.filter(e => e.k !== "b" && e.d <= td && (!seen || e.d > seen)).length; $("#ncount").textContent = n ? (n > 99 ? "99+" : n) : ""; }
+    const n = L.filter(e => e.d <= td && (!seen || e.d > seen)).length; $("#ncount").textContent = n ? (n > 99 ? "99+" : n) : ""; }
   let nwT; const nwSoon = () => { clearTimeout(nwT); nwT = setTimeout(nwBadge, 2500); };
   $("#nsel").onchange = () => nwOpen();
   $("#nlist").onclick = async e => { if (e.target.closest("a")) return; const r = e.target.closest(".erow"); if (!r) return;
@@ -2185,7 +2094,7 @@ body.popped #po{display:none}
   function reload() { chart.resetData(); setTimeout(afterData, 0); }
   async function go(sym, push = true) {
     sym = String(sym || "").toUpperCase().trim(); if (!sym) return;
-    SYM = sym; D = null; EV = null; EVL = []; EVB = {}; selNone(); DRAWING = null; $("#boc").hidden = true;
+    SYM = sym; D = null; EV = null; EVL = []; EVB = {}; selNone(); DRAWING = null;
     UNDO = []; REDO = []; try { SNAP = localStorage.getItem(DKEY(sym)) || "[]"; } catch (e) { SNAP = "[]"; }
     if (push) history.replaceState(null, "", "?" + encodeURIComponent(sym) + (tfCode() !== "d" ? "&tf=" + tfCode() : "") + FULLQ);
     wlDraw(); $("#q").value = sym;
@@ -2230,7 +2139,6 @@ body.popped #po{display:none}
   document.addEventListener("keydown", e => { if (e.altKey && e.key === "Enter" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleAllBars(); } });
   if (!document.body.classList.contains("popped")) $(".brandmini").removeAttribute("target");
   applyHide();
-  boLoad();
 
   // ---------- start
   applyInd(); setLog();
