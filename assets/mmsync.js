@@ -16,7 +16,11 @@
   const CFG = { apiKey: "AIzaSyA7M5k7z3YuUrFB4CDp2oIRP13Bf-e5zPI", authDomain: "market-mint-7676e.firebaseapp.com",
     projectId: "market-mint-7676e", appId: "1:98647799731:web:8b39843860b1db46763dc6" };
   const G = "https://www.gstatic.com/firebasejs/10.14.1/";
-  const SYNC = k => typeof k === "string" && (k === "mmwl" || k === "bo_watch" || k === "mmalerts" || k === "mmk1" || k.startsWith("mmkd:"));
+  const SYNC = k => typeof k === "string" && (k === "mmwl" || k === "bo_watch" || k === "mmalerts" || k === "mmk1" || k === "mmtg" || k.startsWith("mmkd:"));
+  // Telegram alerts (alerts/tg_alerts.py on the server). Hidden until the bot exists; test with ?tg=1 before customers see it.
+  const TG_BOT = "MarketMintAlertsBot";   // bot username without @
+  const TG_FOR_ALL = false;
+  try { if (/[?&]tg=1\b/.test(location.search)) localStorage.setItem("mmtg_show", "1"); } catch (e) {}
   const TK = "mmsync_t", UK = "mmsync_uid", PK = "mmsync_p";   // key -> change time · last account this browser synced with · last server time seen
   const ls = window.localStorage, SP = Storage.prototype, rawSet = SP.setItem, rawDel = SP.removeItem;
   const jget = (k, d) => { try { return JSON.parse(ls.getItem(k) || "null") ?? d; } catch (e) { return d; } };
@@ -144,6 +148,7 @@
 .mms-m{position:fixed;z-index:4000;background:#fff;color:#111827;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:12px 14px;width:260px;font-size:13px;line-height:1.4}
 .mms-m b{display:block;font-size:14px}.mms-m small{color:#6b7280;display:block;margin:6px 0 10px}
 .mms-m button{width:100%;padding:8px;border-radius:8px;border:1px solid #e5e7eb;background:#f9fafb;font-weight:700;cursor:pointer}
+.mms-m .mms-tg{display:block;text-align:center;padding:8px;border-radius:8px;background:#0f8f55;color:#fff;font-weight:700;text-decoration:none}
 .mms-m .st{color:#b45309;margin:-4px 0 8px}`;
   const G_ICON = `<svg width="14" height="14" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-4z"/></svg>`;
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -156,8 +161,18 @@
   }
   function drawMenu() {
     menu.innerHTML = user
-      ? `<b>${esc(user.displayName || "Signed in")}</b><div>${esc(user.email || "")}</div><small>Your watchlists, alerts, drawings and chart settings are saved to this account and show up in every browser where you sign in.</small>${status ? `<div class="st">${esc(status)}</div>` : ""}<button data-x="out">Sign out</button>`
+      ? `<b>${esc(user.displayName || "Signed in")}</b><div>${esc(user.email || "")}</div><small>Your watchlists, alerts, drawings and chart settings are saved to this account and show up in every browser where you sign in.</small>${status ? `<div class="st">${esc(status)}</div>` : ""}${tgHtml()}<button data-x="out">Sign out</button>`
       : `<b>Save your charts everywhere</b><small>Sign in with Google and your watchlists, alerts, drawings and chart settings are saved to your account, so they show up in Safari, Chrome and on your phone. Free. We only see your name and email.</small><button data-x="in">${G_ICON} Sign in with Google</button>`;
+  }
+  // a long random code kept in your own account: pressing Start in the bot with it proves the chat is yours
+  function tgCode() {
+    let c = (jget("mmtg", null) || {}).code;
+    if (!c) { c = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join(""); ls.setItem("mmtg", JSON.stringify({ code: c })); flush(); }
+    return c;
+  }
+  function tgHtml() {
+    if (!TG_BOT || !(TG_FOR_ALL || ls.getItem("mmtg_show")) || !ready) return "";
+    return `<a class="mms-tg" href="https://t.me/${TG_BOT}?start=${tgCode()}" target="_blank" rel="noopener">Connect Telegram</a><small>Get your price alerts on Telegram, even with this page closed. Press Start in Telegram. We store your Telegram chat ID to send them. Alerts can be late or missed; not a stop-loss or advice.</small>`;
   }
   function mount() {
     if (btn) return;
