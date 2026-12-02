@@ -357,12 +357,18 @@ body.popped #po{display:none}
 .cpage{background:var(--bg,#f6f7f9);border-top:1px solid var(--line)}.cpage .cph{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:800;font-size:14px;background:var(--card,#fff);border-bottom:1px solid var(--line)}.cpage .cph a{margin-left:auto;font-weight:600;font-size:12.5px;color:var(--mint-d,#2f7a40);text-decoration:none}
 .cpage iframe{display:block;width:100%;border:0;height:900px;background:transparent}body.popped .cpage{display:none}
 #ipop .lens{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}#ipop .it .lens button{min-width:34px;padding-left:6px;padding-right:6px}
+.epop{position:fixed;z-index:70;width:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 70px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(15,23,42,.25);padding:10px 12px;font-size:13px}
+.epop h4{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:13px}.epop .f{padding:7px 0;border-top:1px solid var(--line)}
+.epop .r{display:flex;align-items:center;gap:6px}.epop .r b{flex:1}.epop input[type=number]{width:104px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.epop input[type=range]{width:100%;margin:6px 0 0}.epop button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;font:inherit;font-weight:700;cursor:pointer;min-width:30px;min-height:30px}
+.epop .n{font-size:11.5px;color:var(--muted)}.epop .up{color:var(--up)}.epop .down{color:var(--down)}.epop input[type=range]{flex:1;min-width:0;margin:0}.epop .s{display:flex;align-items:center;gap:6px;margin-top:6px}
+.epop label{display:flex;gap:7px;align-items:center;padding-top:7px;border-top:1px solid var(--line);cursor:pointer}
 </style>
 </head>
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
 <script src="../assets/mm.js?v=028d7a3e"></script>
-<script src="../assets/mmsync.js?v=22ff2c9d"></script>
+<script src="../assets/mmsync.js?v=264aec51"></script>
 <script src="../assets/mmchart.js?v=a0e67ba6"></script>
 <script src="../assets/klc.js"></script>
 <main class="cp" id="cp">
@@ -377,6 +383,7 @@ body.popped #po{display:none}
       <option value="ohlc">Bars</option><option value="area">Line</option></select>
     <button class="bt" id="ib" title="Indicators"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-6 4 4 9-10"/></svg>Indicators</button>
     <div class="rt">
+      <button class="bt" id="epb" title="Your entry, stop-loss and target" aria-label="Your entry, stop-loss and target">E</button>
       <button class="bt" id="alb" title="Add a price alert (Alt+A)" aria-label="Add a price alert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
       <button class="bt hide-sm" id="hb" title="Keyboard shortcuts (?)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
       <button class="bt" id="sn" title="Share or save a picture of the chart" aria-label="Share" aria-haspopup="menu"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
@@ -550,16 +557,10 @@ body.popped #po{display:none}
     } });
   // Breakout Desk levels (locked, not saved): a full-width line with a label, and base boxes
   K.registerOverlay({ name: "mmLevel", totalStep: 2, needDefaultPointFigure: false,
-    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length) return []; const x = o.extendData || {}; if (x.noLine) return [];      // Entry: right scale only
+    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length) return []; const x = o.extendData || {};
       return [...([{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [6, 4] }, ignoreEvent: true }]),
         { type: "text", attrs: { x: b.width - 8, y: c[0].y - 3, text: x.t + " ₹" + num(o.points[0].value), align: "right", baseline: "bottom" },
-          styles: { color: x.c, backgroundColor: DARKBG ? "rgba(17,20,24,.85)" : "rgba(255,255,255,.85)", borderColor: "transparent", paddingLeft: 4, paddingRight: 4, paddingTop: 1, paddingBottom: 1, size: 11, weight: 700 }, ignoreEvent: true }]; },
-    // your Entry price is only a tag on the right price scale; it steps aside if the live price tag is in the same spot
-    createYAxisFigures: ({ chart: ch, coordinates: c, overlay: o, yAxis }) => { const x = o.extendData || {}; if (!x.noLine || !c.length || !yAxis) return [];
-      const L = ch.getDataList(), k = L[L.length - 1], H = 19; let y = c[0].y;
-      if (k) { const ly = yAxis.convertToPixel(k.close); if (Math.abs(y - ly) < H) y = ly + (o.points[0].value > k.close ? -H : H); }
-      return [{ type: "text", attrs: { x: 2, y, text: "E " + num(o.points[0].value), align: "left", baseline: "middle" },
-        styles: { color: "#fff", backgroundColor: x.c, borderColor: "transparent", borderRadius: 3, paddingLeft: 4, paddingRight: 4, paddingTop: 3, paddingBottom: 3, size: 11, weight: 700 }, ignoreEvent: true }]; } });
+          styles: { color: x.c, backgroundColor: DARKBG ? "rgba(17,20,24,.85)" : "rgba(255,255,255,.85)", borderColor: "transparent", paddingLeft: 4, paddingRight: 4, paddingTop: 1, paddingBottom: 1, size: 11, weight: 700 }, ignoreEvent: true }]; } });
   K.registerOverlay({ name: "mmBase", totalStep: 3, needDefaultPointFigure: false,
     createPointFigures: ({ coordinates: c, overlay: o }) => { if (c.length < 2) return []; const x = o.extendData || {}, col = x.on ? "#3b8a4c" : "#9ca3af";
       return [{ type: "polygon", attrs: { coordinates: [c[0], { x: c[1].x, y: c[0].y }, c[1], { x: c[0].x, y: c[1].y }] },
@@ -1083,14 +1084,15 @@ body.popped #po{display:none}
   const alOp = v => { const p = alPx(); return p != null && v < p ? "<" : ">"; };
   // alert = thin see-through line across the chart + a price tag on the price scale (▲ = alert when price goes up to it, ▼ = down to it).
   // Tags of alerts close together are stacked so they never cover each other; nothing sits on top of the candles.
+  let HIST = [];                                   // undo steps for levels and alerts: {s, back()}
+  const histAl = (a) => { const old = Object.assign({}, a); HIST.push({ s: old.s, back: () => { const L = alList(), i = L.findIndex(x => x.id === old.id); if (i < 0) L.push(old); else L[i] = old; alSave(L); drawAL(); } }); };
   let ALV = [];                                    // prices of the alerts on this chart (for stacking the tags)
   const alCol = (hit, a) => hit ? `rgba(120,128,140,${a})` : `rgba(217,119,6,${a})`;
   K.registerOverlay({ name: "mmAlert", totalStep: 2, needDefaultPointFigure: false,
-    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length) return []; const x = o.extendData || {};
+    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length || P.nl) return []; const x = o.extendData || {};
       return [{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: alCol(x.hit, .7), size: 1, style: "dashed", dashedValue: [5, 4] } }]; },
-    createYAxisFigures: ({ coordinates: c, bounding: b, overlay: o, yAxis }) => { if (!c.length || !yAxis) return []; const x = o.extendData || {}, v = o.points[0].value;
-      const H = 17, ys = ALV.map(w => ({ w, y: yAxis.convertToPixel(w) })).sort((p, q) => p.y - q.y);
-      let y = c[0].y, prev = -1e9; for (const t of ys) { const ty = Math.max(t.y, prev + H); if (Math.abs(t.w - v) < 1e-9) { y = ty; break; } prev = ty; }
+    createYAxisFigures: ({ coordinates: c, overlay: o, yAxis }) => { if (!c.length || !yAxis) return []; const x = o.extendData || {}, v = o.points[0].value;
+      const y = tagY(yAxis, v, c[0].y);
       return [{ type: "text", attrs: { x: 2, y, text: (x.up ? "▲ " : "▼ ") + num(v, 2), align: "left", baseline: "middle" },
         styles: { color: "#fff", backgroundColor: alCol(x.hit, .92), borderColor: "transparent", borderRadius: 3, paddingLeft: 3, paddingRight: 3, paddingTop: 2, paddingBottom: 2, size: 10.5, weight: 700 } }]; } });
   function drawAL() {
@@ -1107,7 +1109,8 @@ body.popped #po{display:none}
   }
   function alAdd(v) {
     if (!SYM || !(v > 0)) return; v = +v.toFixed(2); const op = alOp(v);
-    alSave(alList().concat([{ id: alId(), s: SYM, op, v, st: "Enabled", at: Date.now() }])); drawAL();
+    const id = alId(); HIST.push({ s: SYM, back: () => { alSave(alList().filter(x => x.id !== id)); drawAL(); } });
+    alSave(alList().concat([{ id, s: SYM, op, v, st: "Enabled", at: Date.now() }])); drawAL();
     try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
     hint(`Alert set: ${SYM} ${op} ₹${num(v, 2)} · drag the line to move it, click it to change, right-click to delete`, 5000);
   }
@@ -1118,20 +1121,24 @@ body.popped #po{display:none}
   }
   function alMove(o) {
     const id = o.extendData && o.extendData.id, v = +o.points[0].value.toFixed(2);
-    alSave(alList().map(a => a.id === id ? Object.assign(a, { v, op: alOp(v), st: "Enabled", hit: undefined, hp: undefined }) : a)); drawAL();
-    hint(`Alert moved to ₹${num(v)}`);
+    alSet(id, v); hint(`Alert moved to ₹${num(v)}`);
+  }
+  function alSet(id, v) {
+    const was = alList().find(x => x.id === id); if (!was || was.v === v || !(v > 0)) return; histAl(was);
+    alSave(alList().map(a => a.id === id ? Object.assign(a, { v, op: alOp(v), st: "Enabled", hit: undefined, hp: undefined }) : a)); drawAL(); if (EPS) epDraw();
   }
   async function alEdit(id) {
     const a = alList().find(x => x.id === id); if (!a) return;
     const r = await ask(`Alert for ${a.s}: ${a.op} ₹${num(a.v)}${a.st === "Triggered" ? " (already hit)" : ""}.\nType a new price to change it, or 0 to delete it:`, String(a.v));
     if (r == null) return; const v = parseFloat(String(r).replace(/[,₹\s]/g, ""));
     if (!v) { alDel(id, true); return; }
+    if (!(v > 0)) return; histAl(a);
     alSave(alList().map(x => x.id === id ? Object.assign(x, { v: +v.toFixed(2), op: alOp(v), st: "Enabled", hit: undefined, hp: undefined }) : x)); drawAL(); hint(`Alert changed to ₹${num(v)}`);
   }
   async function alDel(id, yes) {
     const a = alList().find(x => x.id === id); if (!a) return;
     if (!yes && !(await sure(`Delete the alert ${a.s} ${a.op} ₹${num(a.v)}?`))) return;
-    alSave(alList().filter(x => x.id !== id)); drawAL(); hint("Alert deleted");
+    histAl(a); alSave(alList().filter(x => x.id !== id)); drawAL(); if (EPS) epDraw(); hint("Alert deleted. Press the E button to undo.", 4000);
   }
   // Alt+A: alert at the mouse price (mouse not on the chart = ask for the price)
   function alNow() {
@@ -1296,12 +1303,134 @@ body.popped #po{display:none}
     chart.setPeriod(period());
     afterData(); segOn(); zoomDefault();
   }
-  // your buy price from the watchlist: an "E" tag on the price scale of that stock's chart (locked, not saved as a drawing)
+  // my levels per stock: entry (W.bp, a tag on the price scale only), stop-loss (W.sl) and target (W.tg) with draggable lines
+  const MY = [["bp", "E", "Entry price", "#2563eb"], ["sl", "SL", "Stop-loss", "#dc2626"], ["tg", "T", "Target", "#15803d"]];
+  const myVal = k => (SYM && W[k] && W[k][SYM]) || null;
+  let TAGY = {};                                   // where each of my tags was drawn on the price scale (for dragging the E tag)
+  // price-scale tags (my levels + alerts) are stacked so they never cover each other or the live price tag
+  function tagY(yAxis, v, own) {
+    const k = BARS[BARS.length - 1], H = 19;
+    const all = ALV.concat(P.eh ? [] : MY.map(m => myVal(m[0])).filter(Boolean)).map(w => ({ w, y: yAxis.convertToPixel(w) })).sort((p, q) => p.y - q.y);
+    const live = k ? yAxis.convertToPixel(k.close) : -1e9; let prev = -1e9;
+    for (const t of all) { let y = Math.max(t.y, prev + H); if (Math.abs(y - live) < H) y = Math.max(prev + H, t.w > k.close && live - H >= prev + H ? live - H : live + H);
+      if (Math.abs(t.w - v) < 1e-9) return y; prev = y; }
+    return own;
+  }
+  K.registerOverlay({ name: "mmMine", totalStep: 2, needDefaultPointFigure: false,
+    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { const x = o.extendData || {}; if (!c.length || P.nl || (x.k === "bp" && !P.el)) return [];       // entry line is off unless switched on
+      return [{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [8, 4] } }]; },
+    createYAxisFigures: ({ coordinates: c, overlay: o, yAxis }) => { if (!c.length || !yAxis) return []; const x = o.extendData || {}, v = o.points[0].value;
+      const y = TAGY[x.k] = tagY(yAxis, v, c[0].y);
+      return [{ type: "text", attrs: { x: 2, y, text: x.t + " " + num(v), align: "left", baseline: "middle" },
+        styles: { color: "#fff", backgroundColor: x.c, borderColor: "transparent", borderRadius: 3, paddingLeft: 4, paddingRight: 4, paddingTop: 3, paddingBottom: 3, size: 11, weight: 700 } }]; } });
   function drawEntry() {
     if (!chart) return; chart.removeOverlay({ groupId: "entry" });
-    const v = SYM && W.bp && W.bp[SYM]; if (!v || !BARS.length) return;
-    chart.createOverlay({ name: "mmLevel", groupId: "entry", lock: true, points: [{ timestamp: BARS[BARS.length - 1].timestamp, value: v }], extendData: { t: "Entry", c: "#2563eb", noLine: true } });
+    const btn = $("#epb"); if (btn) btn.style.color = MY.some(m => myVal(m[0])) ? "#2563eb" : "";
+    if (EPS && EPS !== SYM) epClose();
+    if (P.eh || !SYM || !BARS.length) return;
+    for (const [k, t, , c] of MY) { const v = myVal(k); if (!v) continue;
+      chart.createOverlay({ name: "mmMine", groupId: "entry", lock: k === "bp", points: [{ timestamp: BARS[BARS.length - 1].timestamp, value: v }], extendData: { k, t, c },
+        onPressedMoveEnd: ev => { mySet(ev.overlay.extendData.k, +ev.overlay.points[0].value.toFixed(2)); return false; },
+        onClick: () => { setTimeout(epOpen, 0); return true; },
+        onRightClick: ev => { mySet(ev.overlay.extendData.k, null); hint("Removed. Press the E button to undo.", 4000); return true; } }); }
   }
+  let EPS = "";                                    // stock the panel is open for
+  function mySet(k, v) {
+    if (!SYM) return; const old = myVal(k); if (old === v) return;
+    const sym = SYM; HIST.push({ s: sym, back: () => myPut(sym, k, old) });
+    myPut(sym, k, v);
+  }
+  function myPut(sym, k, v) {
+    W[k] = W[k] || {}; if (v) W[k][sym] = v; else delete W[k][sym];
+    wlSave(); wlDraw(); if (EPS) epDraw();
+  }
+  function myUndo() {
+    for (let i = HIST.length - 1; i >= 0; i--) if (HIST[i].s === SYM) { HIST.splice(i, 1)[0].back(); if (EPS) epDraw(); return hint("Undone"); }
+  }
+  function epClose() { EPS = ""; const e = $("#epop"); if (e) e.remove(); }
+  function epOpen() {
+    if (!SYM) return; EPS = SYM;
+    if (!$("#epop")) { const d = document.createElement("div"); d.id = "epop"; d.className = "epop"; document.body.appendChild(d); }
+    epDraw();
+  }
+  const myPct = (a, b) => { const g = (a / b - 1) * 100; return `<span class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</span>`; };
+  function epInfo() {
+    const e = myVal("bp"), sl = myVal("sl"), tg = myVal("tg"), now = alPx(), out = [];
+    if (e && now) out.push(`Profit / loss now: ${myPct(now, e)}`);
+    if (e && sl) out.push(`Stop-loss from entry: ${myPct(sl, e)}`);
+    if (e && tg) out.push(`Target from entry: ${myPct(tg, e)}`);
+    if (e && sl && tg && sl < e && tg > e) out.push(`Risk : reward = 1 : ${((tg - e) / (e - sl)).toFixed(1)}`);
+    if (e && sl && sl >= e) out.push("Note: stop-loss is above your entry (fine if you are trailing it).");
+    if (e && tg && tg <= e) out.push("Note: target is below your entry. Please check it.");
+    return out.join("<br>") || "Type a price, or move a slider. Nothing is set yet.";
+  }
+  const myStep = p => p < 100 ? .05 : p < 500 ? .5 : p < 2000 ? 1 : p < 10000 ? 5 : 10;
+  const myAls = () => alList().filter(a => a.s === SYM && a.v > 0);
+  function epRow(key, name, c, v, base) {
+    return `<div class="f"><div class="r"><b style="color:${c}">${name}</b><input type="number" inputmode="decimal" min="0" step="0.05" data-n="${key}" value="${v || ""}" placeholder="not set" aria-label="${name}">
+      <button data-del="${key}" title="Remove ${name.toLowerCase()}" ${v ? "" : "disabled style='opacity:.35'"}>✕</button></div>
+      <div class="s"><button data-step="-1" data-key="${key}" title="Down ₹${myStep(base)}">−</button>
+      <input type="range" data-r="${key}" min="${(Math.min(base * .5, v || base)).toFixed(2)}" max="${(Math.max(base * 1.5, v || base)).toFixed(2)}" step="0.05" value="${v || base}" style="accent-color:${c}" aria-label="${name} slider">
+      <button data-step="1" data-key="${key}" title="Up ₹${myStep(base)}">+</button></div></div>`;
+  }
+  // one setter for everything in the panel: "bp" / "sl" / "tg" or "al:<alert id>"
+  const epVal = key => key.startsWith("al:") ? (myAls().find(a => a.id === key.slice(3)) || {}).v || null : myVal(key);
+  const epSet = (key, v) => key.startsWith("al:") ? (v ? alSet(key.slice(3), v) : alDel(key.slice(3), true)) : mySet(key, v);
+  function epDraw() {
+    const el = $("#epop"); if (!el) return; const now = alPx(), base = now || myVal("bp") || 100, top = el.scrollTop, als = myAls();
+    el.innerHTML = `<h4><span>${esc(SYM)}${now ? " · now ₹" + num(now) : ""}</span><button data-x title="Close">✕</button></h4>`
+      + MY.map(([k, , name, c]) => epRow(k, name, c, myVal(k), base)).join("")
+      + `<div class="f n" id="epinfo">${epInfo()}</div>`
+      + als.map(a => epRow("al:" + a.id, `Alert ${alUp(a.op) ? "▲" : "▼"}${a.st === "Triggered" ? " (hit)" : ""}`, "#d97706", a.v, base)).join("")
+      + `<div class="f"><button data-aladd style="width:100%">+ Add price alert</button></div>`
+      + (HIST.some(h => h.s === SYM) ? `<div class="f"><button data-undo style="width:100%">Undo last change</button></div>` : "")
+      + `<label><input type="checkbox" data-show ${P.eh ? "" : "checked"}> Show my levels on chart</label>`
+      + `<label><input type="checkbox" data-lines ${P.nl ? "" : "checked"}> Dotted lines (stop-loss, target, alerts)</label>`
+      + `<label><input type="checkbox" data-eline ${P.el ? "checked" : ""} ${P.nl ? "disabled" : ""}> Entry line too</label>`;
+    el.scrollTop = top;
+    const r = $("#epb").getBoundingClientRect();
+    el.style.top = Math.round(r.bottom + 6) + "px"; el.style.left = Math.round(Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, r.right - el.offsetWidth))) + "px";
+    el.style.maxHeight = Math.max(200, innerHeight - r.bottom - 14) + "px";
+  }
+  // drag the E tag on the price scale (the chart library cannot drag tags, so this is done here; no line is drawn)
+  function tagStart(e) {
+    if (P.eh || !chart || !myVal("bp") || TAGY.bp == null || (e.button != null && e.button !== 0)) return;
+    const ax = chart.getDom("candle_pane", "yAxis"); if (!ax) return;
+    const r = ax.getBoundingClientRect(), p0 = e.touches ? e.touches[0] : e;
+    if (p0.clientX < r.left || p0.clientX > r.right || Math.abs(p0.clientY - r.top - TAGY.bp) > (e.touches ? 18 : 11)) return;
+    e.preventDefault(); e.stopPropagation();
+    const sym = SYM, old = myVal("bp"), o = chart.getOverlays({ groupId: "entry" }).find(x => x.extendData.k === "bp"); let v = old;
+    const move = ev => { ev.preventDefault(); ev.stopPropagation(); const p = ev.touches ? ev.touches[0] : ev;
+      const q = chart.convertFromPixel([{ x: 0, y: p.clientY - r.top }], { paneId: "candle_pane" }), val = (Array.isArray(q) ? q[0] : q).value;
+      if (val > 0 && o) { v = +val.toFixed(2); chart.overrideOverlay({ id: o.id, points: [{ timestamp: o.points[0].timestamp, value: v }] }); } };
+    const end = () => { for (const [n, f] of [["mousemove", move], ["touchmove", move], ["mouseup", end], ["touchend", end], ["touchcancel", end]]) removeEventListener(n, f, true);
+      if (sym === SYM && v !== old) { mySet("bp", v); hint(`Entry moved to ₹${num(v)}. Press the E button to undo.`, 4000); } };
+    for (const [n, f] of [["mousemove", move], ["touchmove", move], ["mouseup", end], ["touchend", end], ["touchcancel", end]]) addEventListener(n, f, { capture: true, passive: false });
+  }
+  addEventListener("mousedown", tagStart, true);
+  addEventListener("touchstart", tagStart, { capture: true, passive: false });
+  $("#epb").onclick = () => (EPS ? epClose() : epOpen());
+  document.addEventListener("click", e => {
+    const el = $("#epop"); if (!el) return; const t = e.target;
+    if (!el.contains(t)) { if (!t.closest("#epb") && !t.closest("canvas") && t.isConnected) epClose(); return; }
+    if (t.closest("[data-x]")) return epClose();
+    const d = t.closest("[data-del]"); if (d) { e.stopPropagation(); return epSet(d.dataset.del, null); }
+    if (t.closest("[data-undo]")) { e.stopPropagation(); return myUndo(); }
+    if (t.closest("[data-aladd]")) { e.stopPropagation(); epClose(); return alAsk(); }
+    const st = t.closest("[data-step]"); if (st) { e.stopPropagation(); const key = st.dataset.key, base = alPx() || myVal("bp") || 100, cur = epVal(key);
+      const v = +(cur ? cur + +st.dataset.step * myStep(base) : base).toFixed(2); if (v > 0) epSet(key, v); }
+  }, true);
+  document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.r; if (k) { const n = document.querySelector(`#epop [data-n="${k}"]`); if (n) n.value = (+e.target.value).toFixed(2); } });
+  document.addEventListener("change", e => {
+    if (!e.target.closest || !e.target.closest("#epop")) return; const d = e.target.dataset;
+    if ("show" in d) { P.eh = e.target.checked ? 0 : 1; save(); drawEntry(); drawAL(); return; }
+    if ("lines" in d || "eline" in d) { if ("lines" in d) P.nl = e.target.checked ? 0 : 1; else P.el = e.target.checked ? 1 : 0; save(); drawEntry(); drawAL(); return epDraw(); }
+    const k = d.n || d.r; if (!k) return;
+    if (d.n && e.target.value === "" && !e.target.validity.badInput) return epSet(k, null);
+    const v = +(+e.target.value).toFixed(2); if (e.target.validity.badInput || !(v > 0)) { hint("Enter a price above 0"); return epDraw(); }
+    epSet(k, v);
+  });
+  document.addEventListener("keydown", e => { if (EPS && e.key === "Escape") epClose(); });
   function afterData() {
     BARS = chart.getDataList(); evIndex(); selNone(); chart.removeOverlay({ groupId: "draw" }); loadDraw(); refreshEv(); drawBO(); drawAL(); drawEntry();
     setTimeout(legend, 150); setTimeout(legend, 700);      // indicator values are worked out a moment after the candles
@@ -1440,7 +1569,7 @@ body.popped #po{display:none}
   if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "chg", lists: [] };      // new visitors: best % change first in every list
   if (W.sort === "px") W.sort = "chg"; else if (W.sort === "pxup") W.sort = "chgup";
   if (!W.lists.find(l => l.id === "main")) W.lists.unshift({ id: "main", name: "My watchlist" });
-  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
+  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
   const wlCur = () => W.lists.find(l => l.id === W.cur) || RLB[W.cur] || W.lists[0];
   const wlOwn = () => { const l = wlCur(); return l.ro ? (W.lists.find(x => x.id === W.own) || W.lists[0]) : l; };   // where + / ★ / Alt+W add to
   const wlSyms = l => { if (l.ro) return l.syms; if (l.id === "main") { try { const a = JSON.parse(localStorage.getItem(MAIN) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return l.syms || (l.syms = []); };
@@ -1622,7 +1751,7 @@ body.popped #po{display:none}
   $("#wlist").addEventListener("click", e => { if (e.target.closest("[data-clr2]")) { e.preventDefault(); P.wf = { d: "", bo: 0, hi: 0, cap: "" }; save(); wlDraw(); } });
   $("#wlist").onclick = async e => { const rm = e.target.closest("[data-rm]"), cp = e.target.closest("[data-cp]");
     if (rm) { e.stopPropagation(); const l = wlCur(); wlSet(l, wlSyms(l).filter(x => x !== rm.dataset.rm));
-      if (W.bp && !W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { delete W.bp[rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price
+      if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
       wlDraw(); return; }
     if (cp) { e.stopPropagation(); lpOpen(cp.dataset.cp, cp); return; }
     if (e.target.closest("[data-copyall]")) { const l = wlCur(), n = (await ask("Name for your copy:", l.name.replace(/^Breakout Desk · /, "")) || "").trim(); if (!n) return;
@@ -1706,7 +1835,7 @@ body.popped #po{display:none}
           W.lists = W.lists.filter(y => y.id !== x.id); W.lists.push({ id: String(x.id), name: String(x.name || "List").slice(0, 40), syms: Array.isArray(x.syms) ? x.syms.map(String) : [] }); nl++; }
         if (Array.isArray(j.main) && j.main.length) wlSet(W.lists.find(l => l.id === "main"), wlSyms(W.lists.find(l => l.id === "main")).concat(j.main.map(String)));
         if (j.wl && j.wl.cur && W.lists.find(l => l.id === j.wl.cur)) W.cur = j.wl.cur;
-        if (j.wl && j.wl.bp) W.bp = Object.assign({}, W.bp, j.wl.bp);
+        for (const k of ["bp", "sl", "tg"]) if (j.wl && j.wl[k]) W[k] = Object.assign({}, W[k], j.wl[k]);
         wlSave();
         if (j.alerts && Array.isArray(j.alerts.list)) { try { localStorage.setItem(ALK, JSON.stringify(j.alerts)); na = j.alerts.list.length; } catch (er) {} }
         wlDraw(); drawAL(); hint(`Restored ${nl} lists${na ? " and " + na + " alerts" : ""}`, 5000); };
