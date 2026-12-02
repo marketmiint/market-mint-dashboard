@@ -178,7 +178,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     document.title = "Scan a stock | Market Mint";
     app.innerHTML = `<div class="nf"><h1>Scan any NSE stock</h1>
       <p class="muted">${msg || "Type a company name or NSE symbol to see its price, results since 2019, key numbers, shareholding, order wins and breakout stage."}</p>
-      <label class="hs2"><input type="search" placeholder="e.g. BEL, HAL, Cochin Shipyard" autocomplete="off" autofocus></label></div>`;
+      <label class="hs2"><input type="search" placeholder="e.g. BEL, HAL, Cochin Shipyard" autocomplete="off" ${document.body.classList.contains("emb") ? "" : "autofocus"}></label></div>`;
     MM.attachSearch(app.querySelector("input"));
   }
 
