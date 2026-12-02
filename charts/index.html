@@ -1266,7 +1266,14 @@ body.popped #po{display:none}
     chart.setPeriod(period());
     afterData(); segOn(); zoomDefault();
   }
+  // your buy price from the watchlist: a labelled line on that stock's chart (locked, not saved as a drawing)
+  function drawEntry() {
+    if (!chart) return; chart.removeOverlay({ groupId: "entry" });
+    const v = SYM && W.bp && W.bp[SYM]; if (!v || !BARS.length) return;
+    chart.createOverlay({ name: "mmLevel", groupId: "entry", lock: true, points: [{ timestamp: BARS[BARS.length - 1].timestamp, value: v }], extendData: { t: "Entry", c: "#2563eb" } });
+  }
   function afterData() {
+    drawEntry();
     BARS = chart.getDataList(); evIndex(); selNone(); chart.removeOverlay({ groupId: "draw" }); loadDraw(); refreshEv(); drawBO(); drawAL();
   }
   $("#tf").onclick = e => { const b = e.target.closest("button"); if (b && (b.dataset.p !== PER || SPAN !== 1)) setPer(b.dataset.p); };
@@ -1448,6 +1455,7 @@ body.popped #po{display:none}
   function bpTag(s, now) { const b = W.bp && W.bp[s]; if (!b) return ""; const g = now != null ? (now / b - 1) * 100 : null;
     return `<span class="wbp" title="Your buy price, and the gain or loss at the latest price">Buy ₹${b.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>`; }
   function wlDraw() {
+    drawEntry();
     const l = wlCur(), syms = wlShown(), own = wlOwn(), inOwn = new Set(wlSyms(own));
     wfDraw(syms.length, wlSyms(l).length);
     const opt = x => `<option value="${esc(x.id)}" ${x.id === l.id ? "selected" : ""}>${esc(x.name)}</option>`;
@@ -1721,6 +1729,7 @@ body.popped #po{display:none}
     if (!L) { const n = (await ask("Name for the new list:", newName) || "").trim(); if (!n) return; L = wlNew(n, []); }
     W.bp = W.bp || {}; for (const [s, px] of pick) if (px != null) W.bp[s] = px;
     wlSet(L, wlSyms(L).concat(pick.map(x => x[0]))); W.cur = W.own = L.id; wlSave(); impClose(); openSide("wl"); wlDraw(); hint(`Saved ${pick.length} stock${pick.length > 1 ? "s" : ""} to ${L.name}`, 3500);
+    const priced = pick.filter(x => x[1] != null).map(x => x[0]); if (priced.length && !priced.includes(SYM)) go(priced[0]);   // show an entry line straight away
   }
   function impChoose() {
     const m = $("#imp");
