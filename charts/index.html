@@ -725,7 +725,7 @@ body.popped #po{display:none}
       candle: { type: P.ty === "heikin" ? "candle_solid" : P.ty,
         bar: { upColor: UP, downColor: DN, noChangeColor: MUT, upBorderColor: UP, downBorderColor: DN, noChangeBorderColor: MUT, upWickColor: UP, downWickColor: DN, noChangeWickColor: MUT },
         area: { lineColor: "#2563eb", lineSize: 1.6, backgroundColor: [{ offset: 0, color: "rgba(37,99,235,.18)" }, { offset: 1, color: "rgba(37,99,235,.01)" }] },
-        priceMark: { high: { color: MUT }, low: { color: MUT }, last: { show: false, upColor: UP, downColor: DN, noChangeColor: MUT } },
+        priceMark: { high: { color: MUT }, low: { color: MUT }, last: { show: true, upColor: UP, downColor: DN, noChangeColor: MUT, line: { show: false }, text: { show: true, color: "#fff", paddingLeft: 4, paddingRight: 4, paddingTop: 3, paddingBottom: 3 } } },
         tooltip: { showRule: "none" } },
       indicator: { tooltip: { showRule: "none" },
         bars: [{ upColor: "rgba(15,143,85,.35)", downColor: "rgba(208,52,44,.35)", noChangeColor: "rgba(107,114,128,.35)" }] },
