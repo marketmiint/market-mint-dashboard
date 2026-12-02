@@ -158,7 +158,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=d3e3ca65"></script>
+<script src="../assets/mm.js?v=8f6b230a"></script>
 <script src="../assets/mmchart.js?v=a0e67ba6"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
@@ -593,15 +593,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       <p class="muted" style="font-size:12.5px;margin:10px 0 0">Ranks quality, valuation, growth trend, momentum, ownership and risk against about 2,600 NSE stocks. A research score, not a buy or sell call. <a href="../rank/" style="color:var(--mint-d);font-weight:700;text-decoration:none">See all ranks →</a></p></div></div>`;
   }
 
-  function stagePanel(b, px) {
-    const words = { forming: "Forming a base", fresh: "Fresh breakout", climbing: "Climbing after breakout", played: "Breakout played out" };
-    const screens = { vcp: "VCP", bluesky: "Blue sky", multiyear: "Multi-year", ipo: "IPO base" };
-    if (!b) return `<div class="panel"><h2>Breakout status</h2><div class="pad muted" style="font-size:14px">Not in any breakout screen right now. <a href="../breakouts/" style="color:var(--mint-d);font-weight:700;text-decoration:none">Open Breakout Desk →</a></div></div>`;
-    return `<div class="panel"><h2>Breakout status <a href="../breakouts/">Breakout Desk →</a></h2>
-      <div class="stage"><span class="st st-${b.stage}">${esc(b.stage)}</span>
-        <div><b>${words[b.stage] || esc(b.stage)}</b><div class="muted" style="font-size:13px">${screens[b.screen] || esc(b.screen)} screen
-        ${b.pivot ? ` · pivot ${inr(b.pivot)} (${pct((b.vs_pivot || 0) * 100)} away)` : ""}${b.base_weeks ? ` · base ${Math.round(b.base_weeks)} weeks` : ""}</div></div></div></div>`;
-  }
+  function stagePanel() { return ""; }   // Breakout section hidden for now (2 Dec 2026)
 
   function growthPanel(g, k, qs) {
     g = g || {}; qs = qs || [];

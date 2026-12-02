@@ -77,7 +77,7 @@ table.st tr[data-k]:hover td{background:var(--soft)}
 </style>
 </head>
 <body data-root="../">
-<script src="../assets/mm.js?v=d3e3ca65"></script>
+<script src="../assets/mm.js?v=8f6b230a"></script>
 <main class="wrap">
   <h1 class="pt">Sector strength</h1>
   <p class="lead">Which industries and indices are leading the market right now. Each one gets an <b>RS Score</b> from 0 to 100: the share of all NSE stocks it is beating over the last 3 and 6 months. For the market's overall health (the safety light) see <a href="../market/">Market ›</a></p>
@@ -273,8 +273,7 @@ table.st tr[data-k]:hover td{background:var(--soft)}
         ${[["1M", 21], ["6M", 126], ["1Y", 250]].map(([t, n]) => `<span class="pill">Price ${t} <b class="${cls(ret(x, n))}">${pct(ret(x, n))}</b></span>`).join("")}</div>
       <div class="links">${x.a50 != null ? `<span class="pill">${x.a50}% of its stocks above the 50-day average</span>` : ""}
         <span class="pill">Breakout setups: <b>${x.bo}</b> fresh or climbing, <b>${x.fm}</b> forming</span>
-        ${state.kind === "indices" ? `<a href="../market/?i=${encodeURIComponent(x.k)}">See its breakout stage on Market ›</a>`
-          : x.p && x.p !== "Other" ? `<a href="../breakouts/?ind=${encodeURIComponent(x.p)}#screens">${esc(x.p)} setups on Breakout Desk ›</a>` : ""}</div>
+        ${state.kind === "indices" ? `<a href="../market/?i=${encodeURIComponent(x.k)}">See its breakout stage on Market ›</a>` : ""}</div>
       <div class="chartbox">${chart(x, 760, 240, true)}</div>
       <div class="tscroll"><table class="st"><thead><tr><th>#</th><th>Company</th><th>RS Score</th><th>Status</th><th>Breakout</th><th>Price</th><th>Day</th><th>1 yr</th></tr></thead><tbody>
       ${mem.map((m, i) => `<tr><td>${i + 1}</td><td><a href="${stockUrl(m.s)}" style="display:flex;gap:8px;align-items:center;color:inherit;text-decoration:none">${logo(m.s, m.r.n, m.r.lg, "sm")}<b>${esc(m.r.n || m.s)}</b></a></td>

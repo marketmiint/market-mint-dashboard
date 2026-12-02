@@ -79,7 +79,7 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
 </style>
 </head>
 <body data-root="../">
-<script src="../assets/mm.js?v=d3e3ca65"></script>
+<script src="../assets/mm.js?v=8f6b230a"></script>
 <main class="wrap">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1 class="pt">Market</h1>
     <span class="seg2"><a href="./" class="on">Health &amp; indices</a><a href="../valuation/">Valuation</a></span></div>
@@ -173,7 +173,7 @@ td input[type=checkbox]{width:16px;height:16px;accent-color:var(--mint-d)}
     ${CH ? `<div class="mtabs chips" id="mct">${Object.entries(CH).map(([k, v], i) => `<button data-c="${k}" class="${i ? "" : "on"}">${v[0]}</button>`).join("")}<span class="muted" style="font-size:12.5px;align-self:center">· last 12 months</span></div>
     <div class="chart" id="mch"></div><div class="legend" id="mlg"></div>` : ""}
     ${btRows ? `<div class="bt"><h4>How breakouts did in each light · 10-year backtest</h4><div class="tscroll"><table><thead><tr><th>Screen</th><th>Green</th><th>Amber</th><th>Red</th></tr></thead><tbody>${btRows}</tbody></table></div>
-      <small class="muted">Average result per breakout after costs, and number of trades, by the light on the day of the breakout. <a href="../breakouts/">Open Breakout Desk ›</a></small></div>` : ""}`;
+      <small class="muted">Average result per breakout after costs, and number of trades, by the light on the day of the breakout.</small></div>` : ""}`;
   if (CH) {
     const drawCh = k => { document.getElementById("mch").innerHTML = CH[k][1](); document.getElementById("mlg").innerHTML = CH[k][2];
       document.querySelectorAll("#mct button").forEach(x => x.classList.toggle("on", x.dataset.c === k)); };

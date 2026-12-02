@@ -214,7 +214,6 @@
   const TABS = [
     ["earnings/", "Earnings", "Earnings", I.earn, "Every quarterly result, graded"],
     ["orders/", "Order wins", "Orders", I.order, "Live order wins and their size"],
-    ["breakouts/", "Breakouts", "Breakouts", I.bo, "Stocks forming and breaking out"],
     ["charts/", "Charts", "Charts", I.chart, "Full charts: drawing tools, indicators, every order, result, split and bonus"],
     ["market/", "Market", "Market", I.mkt, "Is it a good time to buy? Safety light, breadth, indices, index valuation, your own index"],
     ["strength/", "Sector strength", "Strength", I.str, "Which industries and indices lead the market"],
