@@ -41,7 +41,7 @@ html,body{overflow-x:hidden}.ctop{overflow-x:auto;scrollbar-width:none;max-width
 .bt svg{flex:none}
 select.bt{padding-right:6px}
 .ctop .rt{margin-left:auto;display:flex;gap:5px;align-items:center}
-.ctop .bt{padding:4px 9px}.ctop .plb{font-variant-numeric:tabular-nums}.ctop .plb[hidden]{display:none}.ctop .plb.up{color:var(--up);border-color:var(--up)}.ctop .plb.down{color:var(--down);border-color:var(--down)}.ctop .seg button{padding:4px 8px}
+.ctop .bt{padding:4px 9px}.ctop .plb{font-variant-numeric:tabular-nums}.ctop .plb[hidden]{display:none}@media (max-width:600px){.ctop .plb .amt{display:none}}.ctop .plb.up{color:var(--up);border-color:var(--up)}.ctop .plb.down{color:var(--down);border-color:var(--down)}.ctop .seg button{padding:4px 8px}
 @media (max-width:1180px){.ctop #rg{display:none}}
 .cbody{flex:1;display:flex;min-height:0;position:relative}
 .ctools{width:44px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;overflow-y:auto;flex:none}
@@ -372,7 +372,7 @@ body.popped #po{display:none}
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
 <script src="../assets/mm.js?v=62001dac"></script>
-<script src="../assets/mmsync.js?v=264aec51"></script>
+<script src="../assets/mmsync.js?v=fa5591ec"></script>
 <script src="../assets/mmchart.js?v=2b6e9d91"></script>
 <script src="../assets/klc.js"></script>
 <main class="cp" id="cp">
@@ -1262,6 +1262,8 @@ body.popped #po{display:none}
       return [{ type: "text", attrs: { x: 2, y, text: x.t + " " + num(v), align: "left", baseline: "middle" },
         styles: { color: "#fff", backgroundColor: x.c, borderColor: "transparent", borderRadius: 3, paddingLeft: 4, paddingRight: 4, paddingTop: 3, paddingBottom: 3, size: 11, weight: 700 } }]; } });
   // profit / loss from the entry price to the latest price, shown next to the E button
+  const rs = v => "₹" + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  const signRs = v => (+v.toFixed(2) > 0 ? "+" : +v.toFixed(2) < 0 ? "−" : "") + rs(v);
   function drawPL() {
     const el = $("#plb"); if (!el) return; const e = myVal("bp"), now = e ? alPx() : null;
     el.hidden = !e || !!P.npl; if (el.hidden) return;
@@ -1270,6 +1272,12 @@ body.popped #po{display:none}
     el.textContent = g == null ? "P/L –" : `${g > 0 ? "▲ +" : g < 0 ? "▼ −" : ""}${Math.abs(g).toFixed(2)}%`;
     el.title = g == null ? "No latest price for this stock yet, so profit / loss cannot be worked out"
       : `${g > 0 ? "Profit" : g < 0 ? "Loss" : "No change"} from your entry ₹${num(e)} to ₹${num(now)}: ${g >= 0 ? "+" : "−"}₹${num(Math.abs(now - e))} per share`;
+    const q = myVal("qt");
+    if (g != null && q) {
+      const tot = (now - e) * q;
+      el.insertAdjacentHTML("beforeend", `<span class="amt">· ${signRs(tot)}</span>`);
+      el.title += `. Total for ${q.toLocaleString("en-IN")} shares: ${signRs(tot)}`;
+    }
     el.setAttribute("aria-label", el.title);
   }
   function drawEntry() {
@@ -1306,7 +1314,11 @@ body.popped #po{display:none}
   const myPct = (a, b) => { const g = (a / b - 1) * 100; return `<span class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</span>`; };
   function epInfo() {
     const e = myVal("bp"), sl = myVal("sl"), tg = myVal("tg"), now = alPx(), out = [];
+    const q = myVal("qt");
     if (e && now) out.push(`Profit / loss now: ${myPct(now, e)}`);
+    if (e && now && q) out.push(`Total profit / loss: <b class="${MM.cls(+((now - e) * q).toFixed(2))}">${signRs((now - e) * q)}</b>`, `Invested ${rs(e * q)} · now worth ${rs(now * q)}`);
+    else if (e && now) out.push("Add a quantity to see the total in rupees.");
+    else if (q) out.push(e ? "No latest price for this stock yet, so the total cannot be worked out." : "Add an entry price to see the total in rupees.");
     if (e && sl) out.push(`Stop-loss from entry: ${myPct(sl, e)}`);
     if (e && tg) out.push(`Target from entry: ${myPct(tg, e)}`);
     if (e && sl && tg && sl < e && tg > e) out.push(`Risk : reward = 1 : ${((tg - e) / (e - sl)).toFixed(1)}`);
@@ -1326,10 +1338,15 @@ body.popped #po{display:none}
   // one setter for everything in the panel: "bp" / "sl" / "tg" or "al:<alert id>"
   const epVal = key => key.startsWith("al:") ? (myAls().find(a => a.id === key.slice(3)) || {}).v || null : myVal(key);
   const epSet = (key, v) => key.startsWith("al:") ? (v ? alSet(key.slice(3), v) : alDel(key.slice(3), true)) : mySet(key, v);
+  function qtRow() {
+    const q = myVal("qt");
+    return `<div class="f"><div class="r"><b>Quantity (shares)</b><input type="number" inputmode="numeric" min="1" step="1" data-q value="${q || ""}" placeholder="not set" aria-label="Quantity in shares">
+      <button data-del="qt" title="Remove quantity" ${q ? "" : "disabled style='opacity:.35'"}>✕</button></div></div>`;
+  }
   function epDraw() {
     const el = $("#epop"); if (!el) return; const now = alPx(), base = now || myVal("bp") || 100, top = el.scrollTop, als = myAls();
     el.innerHTML = `<h4><span>${esc(SYM)}${now ? " · now ₹" + num(now) : ""}</span><button data-x title="Close">✕</button></h4>`
-      + MY.map(([k, , name, c]) => epRow(k, name, c, myVal(k), base)).join("")
+      + MY.map(([k, , name, c]) => epRow(k, name, c, myVal(k), base) + (k === "bp" ? qtRow() : "")).join("")
       + `<div class="f n" id="epinfo">${epInfo()}</div>`
       + als.map(a => epRow("al:" + a.id, `Alert ${alUp(a.op) ? "▲" : "▼"}${a.st === "Triggered" ? " (hit)" : ""}`, "#d97706", a.v, base)).join("")
       + `<div class="f"><button data-aladd style="width:100%">+ Add price alert</button></div>`
@@ -1377,6 +1394,12 @@ body.popped #po{display:none}
     if ("pl" in d) { P.npl = e.target.checked ? 0 : 1; save(); return drawPL(); }
     if ("show" in d) { P.eh = e.target.checked ? 0 : 1; save(); drawEntry(); drawAL(); return; }
     if ("lines" in d || "eline" in d) { if ("lines" in d) P.nl = e.target.checked ? 0 : 1; else P.el = e.target.checked ? 1 : 0; save(); drawEntry(); drawAL(); return epDraw(); }
+    if ("q" in d) {
+      const raw = e.target.value, n = +raw;
+      if (raw === "" && !e.target.validity.badInput) return mySet("qt", null);
+      if (e.target.validity.badInput || !Number.isInteger(n) || n < 1 || n > 1e9) { hint("Enter a whole number of shares, 1 or more"); return epDraw(); }
+      return mySet("qt", n);
+    }
     const k = d.n || d.r; if (!k) return;
     if (d.n && e.target.value === "" && !e.target.validity.badInput) return epSet(k, null);
     const v = +(+e.target.value).toFixed(2); if (e.target.validity.badInput || !(v > 0)) { hint("Enter a price above 0"); return epDraw(); }
@@ -1508,7 +1531,7 @@ body.popped #po{display:none}
   if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "chg", lists: [] };      // new visitors: best % change first in every list
   if (W.sort === "px") W.sort = "chg"; else if (W.sort === "pxup") W.sort = "chgup";
   if (!W.lists.find(l => l.id === "main")) W.lists.unshift({ id: "main", name: "My watchlist" });
-  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
+  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, qt: W.qt || {}, lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
   const wlCur = () => W.lists.find(l => l.id === W.cur) || RLB[W.cur] || W.lists[0];
   const wlOwn = () => { const l = wlCur(); return l.ro ? (W.lists.find(x => x.id === W.own) || W.lists[0]) : l; };   // where + / ★ / Alt+W add to
   const wlSyms = l => { if (l.ro) return l.syms; if (l.id === "main") { try { const a = JSON.parse(localStorage.getItem(MAIN) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return l.syms || (l.syms = []); };
@@ -1695,7 +1718,7 @@ body.popped #po{display:none}
   $("#wlist").addEventListener("click", e => { if (e.target.closest("[data-clr2]")) { e.preventDefault(); P.wf = { d: "", bo: 0, hi: 0, cap: "" }; save(); wlDraw(); } });
   $("#wlist").onclick = async e => { const rm = e.target.closest("[data-rm]"), cp = e.target.closest("[data-cp]");
     if (rm) { e.stopPropagation(); const l = wlCur(); wlSet(l, wlSyms(l).filter(x => x !== rm.dataset.rm));
-      if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
+      if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg", "qt"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
       wlDraw(); return; }
     if (cp) { e.stopPropagation(); lpOpen(cp.dataset.cp, cp); return; }
     if (e.target.closest("[data-copyall]")) { const l = wlCur(), n = (await ask("Name for your copy:", l.name) || "").trim(); if (!n) return;
@@ -1779,7 +1802,7 @@ body.popped #po{display:none}
           W.lists = W.lists.filter(y => y.id !== x.id); W.lists.push({ id: String(x.id), name: String(x.name || "List").slice(0, 40), syms: Array.isArray(x.syms) ? x.syms.map(String) : [] }); nl++; }
         if (Array.isArray(j.main) && j.main.length) wlSet(W.lists.find(l => l.id === "main"), wlSyms(W.lists.find(l => l.id === "main")).concat(j.main.map(String)));
         if (j.wl && j.wl.cur && W.lists.find(l => l.id === j.wl.cur)) W.cur = j.wl.cur;
-        for (const k of ["bp", "sl", "tg"]) if (j.wl && j.wl[k]) W[k] = Object.assign({}, W[k], j.wl[k]);
+        for (const k of ["bp", "sl", "tg", "qt"]) if (j.wl && j.wl[k]) W[k] = Object.assign({}, W[k], j.wl[k]);
         wlSave();
         if (j.alerts && Array.isArray(j.alerts.list)) { try { localStorage.setItem(ALK, JSON.stringify(j.alerts)); na = j.alerts.list.length; } catch (er) {} }
         wlDraw(); drawAL(); hint(`Restored ${nl} lists${na ? " and " + na + " alerts" : ""}`, 5000); };

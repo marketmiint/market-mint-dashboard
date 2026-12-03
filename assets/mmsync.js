@@ -70,7 +70,7 @@
     if (k === "mmwl" && A && B && Array.isArray(A.lists) && Array.isArray(B.lists)) {
       const out = B.lists.map(l => Object.assign({}, l));
       for (const l of A.lists) { const m = out.find(x => x.id === l.id); if (!m) out.push(l); else if (Array.isArray(l.syms)) m.syms = uniq((m.syms || []).concat(l.syms)); }
-      return JSON.stringify(Object.assign({}, A, B, { lists: out, bp: Object.assign({}, A.bp, B.bp), sl: Object.assign({}, A.sl, B.sl), tg: Object.assign({}, A.tg, B.tg) }));
+      return JSON.stringify(Object.assign({}, A, B, { lists: out, bp: Object.assign({}, A.bp, B.bp), sl: Object.assign({}, A.sl, B.sl), tg: Object.assign({}, A.tg, B.tg), qt: Object.assign({}, A.qt, B.qt) }));
     }
     if (k === "mmalerts" && A && B && Array.isArray(A.list) && Array.isArray(B.list)) {
       const key = x => [x.s, x.op, x.v].join("|"), seen = new Set(B.list.map(key));   // same stock + condition + price = same alert, whatever its id
