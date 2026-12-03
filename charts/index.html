@@ -1777,6 +1777,7 @@ body.popped #po{display:none}
     m.innerHTML = l.ro ? `<button data-a="copyto">Copy to a new list of mine</button><button data-a="addall">Add all to “${esc(own.name)}”</button><button data-a="new">＋ New empty list</button><hr>${out}`
       : `<button data-a="new">＋ New list</button><button data-a="ren">Rename “${esc(l.name)}”</button>${l.id !== "main" ? `<button data-a="del">Delete “${esc(l.name)}”</button>` : ""}
       <hr><div class="lab">Add many at once</div><button data-a="add">Add with price (screenshot or manual)</button><button data-a="shot">Add from screenshot</button><button data-a="file">Import a file (Zerodha, Fyers, Groww, TradingView)</button><button data-a="paste">Paste symbols or names</button>
+      <hr><div class="lab">After you buy or sell</div><button data-a="repl">Replace this list from a file</button>${undoFor(l) ? `<button data-a="undo">Undo the last replace</button>` : ""}
       <hr>${out}<button data-a="clear">Empty this list</button>`;
     m.hidden = false; const r = $("#wmb").getBoundingClientRect(), base = $("#cp").getBoundingClientRect();
     m.style.left = Math.max(6, r.right - base.left - m.offsetWidth) + "px"; m.style.top = (r.bottom - base.top + 6) + "px"; };
@@ -1799,7 +1800,8 @@ body.popped #po{display:none}
     else if (a === "copy") { const t = wlShown().join(", "); try { await navigator.clipboard.writeText(t); hint("Copied " + wlShown().length + " symbols"); } catch (err) { await ask("Copy these symbols:", t); } }
     else if (a === "tv") { dl(fnm(l.name) + ".txt", wlShown().map(tvSym).join(","), "text/plain"); hint("Downloaded. In TradingView: watchlist menu → Import list", 4000); }
     else if (a === "csv") { dl(fnm(l.name) + ".csv", "Symbol,Company,Sector,Price,Change %\n" + wlShown().map(s => { const r = BY[s] || {}, x = pxOf(s); return [s, r.n || "", r.i || "", x.p ?? "", x.c != null ? x.c.toFixed(2) : ""].map(csvQ).join(","); }).join("\n"), "text/csv"); }
-    else if (a === "add" || a === "shot" || a === "file" || a === "paste") impOpen(a);
+    else if (a === "add" || a === "shot" || a === "file" || a === "paste" || a === "repl") impOpen(a);
+    else if (a === "undo") undoReplace(l);
     else if (a === "bk") { const g = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (er) { return null; } };
       dl("market-mint-backup.json", JSON.stringify({ mm: "backup", v: 1, made: new Date().toISOString().slice(0, 10), wl: g(WK), main: g(MAIN), alerts: g(ALK) }), "application/json");
       hint("Downloaded. In the other browser: list menu ⋯ → Restore from a backup file", 5000); }
@@ -1848,7 +1850,7 @@ body.popped #po{display:none}
     }
     return [...got].map(([s, st]) => ({ s, st }));
   }
-  let IMPF = [], IMPSRC = "";
+  let IMPF = [], IMPSRC = "", IMPREP = "", IMPMISS = [];
   const toPx = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[₹,\s]/g, "")); return n > 0 && isFinite(n) ? Math.round(n * 100) / 100 : null; };
   const toQty = v => { const t = String(v == null ? "" : v).replace(/[,\s"]/g, ""), n = Number(t); return t && Number.isInteger(n) && n >= 1 && n <= 1e9 ? n : null; };
   const QTYRE = /(?:\b(?:qty|quantity|shares)\b\.?\s*[:\-]?\s*(\d[\d,]*)(?![\d.%]))|(?:(?:^|\s)(\d[\d,]*)\s*(?:qty|shares?)\b)/i;
@@ -1869,6 +1871,8 @@ body.popped #po{display:none}
     for (const f of found) {
       f.px = null; f.qty = null; f.opts = []; const i = hits.findIndex(h => h.includes(f.s)); if (i < 0) continue;
       if (IMPSRC === "file" && qcol >= 0) f.qty = toQty(cells(lines[i])[qcol]);
+      if (IMPSRC === "file" && head.includes("quantity available")) { const c = cells(lines[i]);
+        f.qty = toQty(head.reduce((t, h, k) => /^quantity (available|pledged)/.test(h) ? t + (Number(String(c[k] || "").replace(/,/g, "")) || 0) : t, 0)); }
       if (IMPSRC === "file" && col >= 0) { f.px = toPx(cells(lines[i])[col]); continue; }
       let block = above && i && !hits[i - 1].length ? lines[i - 1] + "\n" + lines[i] : lines[i];
       for (let j = i + 1; j <= i + (above ? 1 : 2) && j < lines.length && !hits[j].length; j++) block += "\n" + lines[j];
@@ -1889,6 +1893,27 @@ body.popped #po{display:none}
     W.bp = W.bp || {}; W.qt = W.qt || {}; for (const [s, px, q] of pick) { if (px != null) W.bp[s] = px; if (q != null) W.qt[s] = q; }
     wlSet(L, wlSyms(L).concat(pick.map(x => x[0]))); W.cur = W.own = L.id; wlSave(); impClose(); openSide("wl"); wlDraw(); hint(`Saved ${pick.length} stock${pick.length > 1 ? "s" : ""} to ${L.name}`, 3500);
     const priced = pick.filter(x => x[1] != null).map(x => x[0]); if (priced.length && !priced.includes(SYM)) go(priced[0]);   // show an entry line straight away
+  }
+  // replace a whole list with a holdings file; one step of undo, kept in this browser
+  const UK = "mmwl_undo";
+  const undoFor = l => { try { const u = JSON.parse(localStorage.getItem(UK) || "null"); return u && u.id === l.id ? u : null; } catch (e) { return null; } };
+  const elsewhere = (s, L) => W.lists.some(x => x !== L && wlSyms(x).includes(s));
+  async function replaceList(L, pick) {
+    const old = wlSyms(L).slice(), now = pick.map(x => x[0]), gone = old.filter(s => !now.includes(s));
+    if (!(await sure(`Replace “${L.name}” with the ${now.length} ticked stocks?${gone.length ? ` Will be removed (${gone.length}): ${gone.join(", ")}.` : ""}`))) return;
+    W.bp = W.bp || {}; W.qt = W.qt || {};
+    const u = { id: L.id, syms: old, bp: {}, qt: {} };
+    for (const s of new Set(old.concat(now))) { u.bp[s] = W.bp[s] ?? null; u.qt[s] = W.qt[s] ?? null; }
+    try { localStorage.setItem(UK, JSON.stringify(u)); } catch (e) {}
+    for (const s of gone) if (!elsewhere(s, L)) { delete W.bp[s]; delete W.qt[s]; }
+    for (const [s, px, q] of pick) { if (px != null) W.bp[s] = px; if (q != null) W.qt[s] = q; }
+    wlSet(L, now); W.cur = W.own = L.id; wlSave(); impClose(); openSide("wl"); wlDraw(); hint(`${L.name} now has ${now.length} stocks. To go back: ⋯ → Undo the last replace`, 6000);
+  }
+  async function undoReplace(L) {
+    const u = undoFor(L); if (!u || !(await sure(`Put “${L.name}” back as it was before the last replace (${u.syms.length} stocks)?`))) return;
+    W.bp = W.bp || {}; W.qt = W.qt || {};
+    for (const k of ["bp", "qt"]) for (const s in u[k]) { if (u[k][s] == null) delete W[k][s]; else W[k][s] = u[k][s]; }
+    wlSet(L, u.syms); wlSave(); try { localStorage.removeItem(UK); } catch (e) {} wlDraw(); hint("Put back", 3000);
   }
   function impChoose() {
     const m = $("#imp");
@@ -1930,6 +1955,7 @@ body.popped #po{display:none}
   function impOpen(mode) {
     const m = $("#imp"); IMPF = []; IMPSRC = "";
     if (mode === "add") return impChoose();
+    IMPREP = mode === "repl" ? wlCur().id : "";
     m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Add stocks from a screenshot or file</h3>
       <div class="sub">From a screenshot of any app (Fyers, Zerodha, Groww, Stock Scans…), a file you downloaded from your broker, or pasted text. It all happens inside your browser: nothing is uploaded.</div>
       <div class="drop" id="idrop" tabindex="0"><b>${mode === "file" ? "Choose or drop a file" : "Choose or drop a screenshot or file"}</b><br>or press <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste a screenshot<br>
@@ -1937,6 +1963,12 @@ body.popped #po{display:none}
       <input type="file" id="ifile" accept="image/*,.csv,.txt,.tsv,.xlsx,.xls" hidden>
       <textarea id="itxt" placeholder="…or paste symbols or company names here (one per line, or separated by commas)"></textarea>
       <div class="stat" id="istat"></div><div id="ifound"></div>`;
+    if (IMPREP) {
+      m.querySelector("h3").textContent = `Replace “${wlCur().name}” from a file`;
+      m.querySelector(".sub").textContent = "Choose the holdings file from your broker (CSV or Excel). The list will become exactly what is in the file. Nothing changes until you confirm, and it all stays inside your browser.";
+      $("#idrop").innerHTML = `<b>Choose or drop your holdings file</b><br><small>CSV or Excel with the stock, quantity and average price</small>`;
+      $("#ifile").accept = ".csv,.tsv,.txt,.xlsx,.xls"; $("#itxt").hidden = true;
+    }
     m.hidden = false; $("#imback").hidden = false;
     if (mode === "paste") $("#itxt").focus(); else $("#idrop").focus();
     $("#idrop").onclick = () => $("#ifile").click();
@@ -1962,6 +1994,7 @@ body.popped #po{display:none}
     $("#ifound").innerHTML = "";
     try {
       let text = "", pic = false;
+      if (IMPREP && !/\.(csv|tsv|txt|xlsx|xls)$/i.test(f.name || "")) { istat("Please choose a CSV or Excel file. A picture can miss a stock, so it cannot replace a list."); return; }
       if (/^image\//.test(f.type) || /\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name || "")) {
         pic = true; istat("Loading the free text reader (first time only, about 10 seconds)…", 0.02);
         await loadJS("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
@@ -1975,19 +2008,22 @@ body.popped #po{display:none}
         const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
         text = wb.SheetNames.map(n => XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n");
       } else text = await f.text();
-      IMPSRC = pic ? "pic" : "file"; IMPF = readPrices(text, matchText(pic ? text : nameCol(text), pic)); istat(""); impShow();
+      IMPSRC = pic ? "pic" : "file"; IMPF = readPrices(text, matchText(pic ? text : nameCol(text), pic));
+      const nc = nameCol(text);   // rows of the file that are not a stock the site knows
+      IMPMISS = nc === text ? [] : [...new Set(nc.split("\n").map(x => x.trim()).filter(x => x && /[A-Za-z]/.test(x) && !/^(total|symbol|instrument)/i.test(x) && !matchText(x, false).length))];
+      istat(""); impShow();
     } catch (err) { istat("Could not read that " + (/image/.test(f.type) ? "picture" : "file") + ". " + (err && err.message ? err.message : "") + " Check your internet connection, or paste the names in the box above."); }
   }
   function impShow() {
-    const tg = $("#itgt") ? $("#itgt").value : (wlOwn().id), T = W.lists.find(x => x.id === tg), have = new Set(T ? wlSyms(T) : []);
+    const tg = IMPREP || ($("#itgt") ? $("#itgt").value : (wlOwn().id)), T = W.lists.find(x => x.id === tg), have = new Set(T ? wlSyms(T) : []);
     if (!IMPF.length) { $("#ifound").innerHTML = `<div class="stat">No NSE stocks found${IMPSRC === "pic" ? " in the picture. Try a sharper screenshot, crop it to just the list, or type the names in the box above." : "."}</div>`; return; }
     const weak = IMPF.filter(f => f.st < 2 && !have.has(f.s)).length;
-    $("#ifound").innerHTML = `<div class="stat">Found <b>${IMPF.length}</b> stock${IMPF.length > 1 ? "s" : ""}${weak ? ` · ${weak} unsure (not ticked)` : ""}. <b>Check every price and quantity</b> and correct them if needed. An empty box means it could not be read.</div>
-      <div class="found">${IMPF.map(f => { const h = have.has(f.s); return `<div class="fr"><label><input type="checkbox" data-s="${esc(f.s)}" ${f.st >= 2 && (!h || (f.px != null && !(W.bp || {})[f.s]) || (f.qty != null && !(W.qt || {})[f.s])) ? "checked" : ""}><b>${esc(f.s)}</b><span>${esc((BY[f.s] || {}).n || "")}</span>${h ? "<em>in list</em>" : f.st < 2 ? "<em>unsure</em>" : ""}</label>
+    $("#ifound").innerHTML = `<div class="stat">Found <b>${IMPF.length}</b> stock${IMPF.length > 1 ? "s" : ""}${IMPREP && IMPMISS.length ? ` · <b>not recognised, will be left out: ${esc(IMPMISS.join(", "))}</b>` : ""}${weak ? ` · ${weak} unsure (not ticked)` : ""}. <b>Check every price and quantity</b> and correct them if needed. An empty box means it could not be read.</div>
+      <div class="found">${IMPF.map(f => { const h = have.has(f.s); return `<div class="fr"><label><input type="checkbox" data-s="${esc(f.s)}" ${f.st >= 2 && (IMPREP || !h || (f.px != null && !(W.bp || {})[f.s]) || (f.qty != null && !(W.qt || {})[f.s])) ? "checked" : ""}><b>${esc(f.s)}</b><span>${esc((BY[f.s] || {}).n || "")}</span>${h ? "<em>in list</em>" : f.st < 2 ? "<em>unsure</em>" : ""}</label>
         <input class="fp" inputmode="decimal" value="${f.px != null ? f.px : ""}" placeholder="Price ₹" aria-label="Price for ${esc(f.s)}"><input class="fq" inputmode="numeric" value="${f.qty != null ? f.qty : ""}" placeholder="Qty" aria-label="Quantity for ${esc(f.s)}">${f.opts && f.opts.length > 1 ? `<div class="alt">Other numbers seen: ${f.opts.map(v => `<button type="button" data-v="${v}">${v}</button>`).join("")}</div>` : ""}</div>`; }).join("")}</div>
-      ${tgtRow(tg)}<button class="bt pri" id="igo">Save ticked</button><button class="bt" id="iall">Tick all</button></div>`;
+      ${IMPREP ? `<div class="row">` : tgtRow(tg)}<button class="bt pri" id="igo">${IMPREP ? "Replace the list" : "Save ticked"}</button><button class="bt" id="iall">Tick all</button></div>`;
     const keep = () => $("#ifound").querySelectorAll(".fr").forEach((r, i) => { IMPF[i].px = toPx(r.querySelector(".fp").value); IMPF[i].qty = toQty(r.querySelector(".fq").value); });
-    $("#itgt").onchange = () => { if ($("#itgt").value !== "+new") { keep(); impShow(); } };
+    if ($("#itgt")) $("#itgt").onchange = () => { if ($("#itgt").value !== "+new") { keep(); impShow(); } };
     $("#ifound").querySelectorAll(".alt button").forEach(x => x.onclick = () => { const r = x.closest(".fr"); r.querySelector(".fp").value = x.dataset.v; r.querySelector("input[type=checkbox]").checked = true; });
     $("#iall").onclick = () => $("#ifound").querySelectorAll("input[type=checkbox]").forEach(x => x.checked = true);
     $("#igo").onclick = () => {
@@ -1996,6 +2032,7 @@ body.popped #po{display:none}
       if (bad.length) { istat("Please fix the price or quantity (whole shares) for: " + bad.join(", ")); return; }
       const pick = rows.map(r => [r.s, toPx(r.p), toQty(r.q)]);
       if (!pick.length) { istat("Tick at least one stock."); return; }
+      if (IMPREP) { const L = W.lists.find(x => x.id === IMPREP); if (L) replaceList(L, pick); return; }
       addPicked(pick, $("#itgt").value, IMPSRC === "pic" ? "From screenshot" : IMPSRC === "file" ? "Imported" : "My portfolio");
     };
   }
