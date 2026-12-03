@@ -1955,6 +1955,13 @@ body.popped #po{display:none}
   $("#imback").onclick = impClose;
   document.addEventListener("paste", e => { if ($("#imp").hidden) return; const it = [...(e.clipboardData && e.clipboardData.items || [])].find(i => i.type.startsWith("image/"));
     if (it) { e.preventDefault(); impFile(it.getAsFile()); } });
+  // a file with a "Symbol / Instrument / Stock" column: look for stocks only there (a sector called "IT" is also an NSE symbol)
+  function nameCol(text) {
+    const lines = text.split(/\r?\n/), cut = l => (l.match(/("[^"]*"|[^,;\t|]*)([,;\t|]|$)/g) || []).map(c => c.replace(/[,;\t|]$/, "").replace(/"/g, "").trim());
+    for (let i = 0; i < Math.min(lines.length, 40); i++) { const h = cut(lines[i]), c = h.findIndex(x => /^(symbol|instrument|trading ?symbol|scrip( name)?|stock( name| symbol)?|company( name)?|name of (the )?(stock|share|company))\.?$/i.test(x));
+      if (c >= 0 && h.filter(Boolean).length > 1) return lines.slice(i + 1).map(l => cut(l)[c] || "").join("\n"); }
+    return text;
+  }
   async function impFile(f) {
     $("#ifound").innerHTML = "";
     try {
@@ -1972,7 +1979,7 @@ body.popped #po{display:none}
         const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
         text = wb.SheetNames.map(n => XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n");
       } else text = await f.text();
-      IMPSRC = pic ? "pic" : "file"; IMPF = readPrices(text, matchText(text, pic)); istat(""); impShow();
+      IMPSRC = pic ? "pic" : "file"; IMPF = readPrices(text, matchText(pic ? text : nameCol(text), pic)); istat(""); impShow();
     } catch (err) { istat("Could not read that " + (/image/.test(f.type) ? "picture" : "file") + ". " + (err && err.message ? err.message : "") + " Check your internet connection, or paste the names in the box above."); }
   }
   function impShow() {
