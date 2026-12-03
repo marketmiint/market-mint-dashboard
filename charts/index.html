@@ -41,7 +41,7 @@ html,body{overflow-x:hidden}.ctop{overflow-x:auto;scrollbar-width:none;max-width
 .bt svg{flex:none}
 select.bt{padding-right:6px}
 .ctop .rt{margin-left:auto;display:flex;gap:5px;align-items:center}
-.ctop .bt{padding:4px 9px}.ctop .seg button{padding:4px 8px}
+.ctop .bt{padding:4px 9px}.ctop .plb{font-variant-numeric:tabular-nums}.ctop .plb[hidden]{display:none}.ctop .plb.up{color:var(--up);border-color:var(--up)}.ctop .plb.down{color:var(--down);border-color:var(--down)}.ctop .seg button{padding:4px 8px}
 @media (max-width:1180px){.ctop #rg{display:none}}
 .cbody{flex:1;display:flex;min-height:0;position:relative}
 .ctools{width:44px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;overflow-y:auto;flex:none}
@@ -387,6 +387,7 @@ body.popped #po{display:none}
       <option value="ohlc">Bars</option><option value="area">Line</option></select>
     <button class="bt" id="ib" title="Indicators"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-6 4 4 9-10"/></svg>Indicators</button>
     <div class="rt">
+      <button class="bt plb" id="plb" hidden></button>
       <button class="bt" id="epb" title="Your entry, stop-loss and target" aria-label="Your entry, stop-loss and target">E</button>
       <button class="bt" id="alb" title="Add a price alert (Alt+A)" aria-label="Add a price alert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
       <button class="bt hide-sm" id="hb" title="Keyboard shortcuts (?)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
@@ -988,6 +989,7 @@ body.popped #po{display:none}
     const live = last.live || (Lv && MM.liveOpen && MM.liveOpen(Lv) && Lv.t.slice(0, 10) === new Date(last.t * DAY).toISOString().slice(0, 10));
     $("#px").innerHTML = `<b>₹${num(last.c)}</b> <span class="${MM.cls(ch)}" style="font-weight:700">${sgn(ch, 2)}</span>
       <small>${live ? `<span style="color:${UP};font-weight:700">● Live</span> · ${Lv.t.slice(11, 16)}` : "Close " + fmtD(last.t * DAY)}</small>`;
+    drawPL();
   }
 
   // ---------- index history (Nifty 50 / 500 / Bank / Midcap 150 / Smallcap 250) for Compare and the RS line
@@ -1259,7 +1261,19 @@ body.popped #po{display:none}
       const y = TAGY[x.k] = tagY(yAxis, v, c[0].y);
       return [{ type: "text", attrs: { x: 2, y, text: x.t + " " + num(v), align: "left", baseline: "middle" },
         styles: { color: "#fff", backgroundColor: x.c, borderColor: "transparent", borderRadius: 3, paddingLeft: 4, paddingRight: 4, paddingTop: 3, paddingBottom: 3, size: 11, weight: 700 } }]; } });
+  // profit / loss from the entry price to the latest price, shown next to the E button
+  function drawPL() {
+    const el = $("#plb"); if (!el) return; const e = myVal("bp"), now = e ? alPx() : null;
+    el.hidden = !e || !!P.npl; if (el.hidden) return;
+    const g = now ? +((now / e - 1) * 100).toFixed(2) : null;
+    el.className = "bt plb " + (g == null || !g ? "" : MM.cls(g));
+    el.textContent = g == null ? "P/L –" : `${g > 0 ? "▲ +" : g < 0 ? "▼ −" : ""}${Math.abs(g).toFixed(2)}%`;
+    el.title = g == null ? "No latest price for this stock yet, so profit / loss cannot be worked out"
+      : `${g > 0 ? "Profit" : g < 0 ? "Loss" : "No change"} from your entry ₹${num(e)} to ₹${num(now)}: ${g >= 0 ? "+" : "−"}₹${num(Math.abs(now - e))} per share`;
+    el.setAttribute("aria-label", el.title);
+  }
   function drawEntry() {
+    drawPL();
     if (!chart) return; chart.removeOverlay({ groupId: "entry" });
     const btn = $("#epb"); if (btn) btn.style.color = MY.some(m => myVal(m[0])) ? "#2563eb" : "";
     if (EPS && EPS !== SYM) epClose();
@@ -1320,6 +1334,7 @@ body.popped #po{display:none}
       + als.map(a => epRow("al:" + a.id, `Alert ${alUp(a.op) ? "▲" : "▼"}${a.st === "Triggered" ? " (hit)" : ""}`, "#d97706", a.v, base)).join("")
       + `<div class="f"><button data-aladd style="width:100%">+ Add price alert</button></div>`
       + (HIST.some(h => h.s === SYM) ? `<div class="f"><button data-undo style="width:100%">Undo last change</button></div>` : "")
+      + `<label><input type="checkbox" data-pl ${P.npl ? "" : "checked"}> Show profit / loss % at the top</label>`
       + `<label><input type="checkbox" data-show ${P.eh ? "" : "checked"}> Show my levels on chart</label>`
       + `<label><input type="checkbox" data-lines ${P.nl ? "" : "checked"}> Dotted lines (stop-loss, target, alerts)</label>`
       + `<label><input type="checkbox" data-eline ${P.el ? "checked" : ""} ${P.nl ? "disabled" : ""}> Entry line too</label>`;
@@ -1345,10 +1360,10 @@ body.popped #po{display:none}
   }
   addEventListener("mousedown", tagStart, true);
   addEventListener("touchstart", tagStart, { capture: true, passive: false });
-  $("#epb").onclick = () => (EPS ? epClose() : epOpen());
+  $("#epb").onclick = $("#plb").onclick = () => (EPS ? epClose() : epOpen());
   document.addEventListener("click", e => {
     const el = $("#epop"); if (!el) return; const t = e.target;
-    if (!el.contains(t)) { if (!t.closest("#epb") && !t.closest("canvas") && t.isConnected) epClose(); return; }
+    if (!el.contains(t)) { if (!t.closest("#epb, #plb") && !t.closest("canvas") && t.isConnected) epClose(); return; }
     if (t.closest("[data-x]")) return epClose();
     const d = t.closest("[data-del]"); if (d) { e.stopPropagation(); return epSet(d.dataset.del, null); }
     if (t.closest("[data-undo]")) { e.stopPropagation(); return myUndo(); }
@@ -1359,6 +1374,7 @@ body.popped #po{display:none}
   document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.r; if (k) { const n = document.querySelector(`#epop [data-n="${k}"]`); if (n) n.value = (+e.target.value).toFixed(2); } });
   document.addEventListener("change", e => {
     if (!e.target.closest || !e.target.closest("#epop")) return; const d = e.target.dataset;
+    if ("pl" in d) { P.npl = e.target.checked ? 0 : 1; save(); return drawPL(); }
     if ("show" in d) { P.eh = e.target.checked ? 0 : 1; save(); drawEntry(); drawAL(); return; }
     if ("lines" in d || "eline" in d) { if ("lines" in d) P.nl = e.target.checked ? 0 : 1; else P.el = e.target.checked ? 1 : 0; save(); drawEntry(); drawAL(); return epDraw(); }
     const k = d.n || d.r; if (!k) return;
@@ -2108,7 +2124,7 @@ body.popped #po{display:none}
     showQ();
     $("#nm").innerHTML = "";
     $("#q").title = `${NAME} · NSE${ROW && ROW.i ? " · " + ROW.i : ""}. Click to change stock.`;
-    if (!d) { $("#msg").innerHTML = `No price history for <b>&nbsp;${esc(sym)}&nbsp;</b> yet. Try another stock in the search box.`; $("#px").innerHTML = ""; return; }
+    if (!d) { $("#msg").innerHTML = `No price history for <b>&nbsp;${esc(sym)}&nbsp;</b> yet. Try another stock in the search box.`; $("#px").innerHTML = ""; $("#plb").hidden = true; return; }
     D = { d: d.d.map(x => Object.assign({}, x)), w: d.w.map(x => Object.assign({}, x)) };
     liveMerge(); MM.liveShown && MM.liveShown();
     EV = d.ev || ev; buildEvents(); drawSide(); head();
