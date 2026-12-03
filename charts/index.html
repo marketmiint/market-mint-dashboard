@@ -287,9 +287,11 @@ body.popped #po{display:none}
 .imp .how{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.imp .how button{flex:1 1 180px;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .imp .how button:hover{border-color:#2563eb}.imp .how b{display:block;margin-bottom:4px}.imp .how span{color:var(--muted);font-size:12.5px;line-height:1.4}
 .imp .found .fr{flex-wrap:wrap;cursor:default}.imp .fr label{display:flex;flex:1;min-width:0;gap:8px;align-items:center;cursor:pointer}
-.imp .fp,.imp .mrow input{box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);min-width:0}
+.wtot{padding:7px 12px;border-bottom:1px solid var(--line);background:var(--soft);font-size:12px}.wtot div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}.wtot b{font-variant-numeric:tabular-nums}.wtot b.up{color:var(--up)}.wtot b.down{color:var(--down)}.wtot small{color:var(--muted);font-size:11px}
+.imp .fq,.imp .mrow .mq{width:70px;text-align:right}.imp .found .fr label{flex-basis:100%}.imp .found .fr>.fp{margin-left:auto}
+.imp .fp,.imp .fq,.imp .mrow input{box-sizing:border-box;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);min-width:0}
 .imp .fp{width:96px;text-align:right}.imp .alt{width:100%;font-size:11px;color:var(--muted)}.imp .alt button{margin-left:5px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:inherit;cursor:pointer}
-.imp .mrow{display:flex;gap:8px;margin:8px 0}.imp .mrow .ms{flex:1}.imp .mrow .mp{width:110px}
+.imp .mrow{display:flex;gap:8px;margin:8px 0}.imp .mrow .ms{flex:1;width:0}.imp .mrow .mp{width:96px}
 .wpadd{width:100%;margin-top:6px;padding:7px;border:1.5px dashed var(--line);border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
 .wbp{display:block;font-size:11px;color:var(--muted)}.wbp i{font-style:normal;font-weight:700}.wbp i.up{color:var(--up)}.wbp i.down{color:var(--down)}
 .imp .pri{background:#2f7a40;color:#fff;border-color:#2f7a40;font-weight:700}
@@ -1582,8 +1584,19 @@ body.popped #po{display:none}
     else if (so === "chg" || so === "px") by(retOf); else if (so === "chgup" || so === "pxup") by(retOf, true);      // px / pxup = old saved names
     else if (so === "hi") by(x => (BY[x] || {}).fh); else if (so === "cap") by(x => (BY[x] || {}).m);
     return s; };
-  function bpTag(s, now) { const b = W.bp && W.bp[s]; if (!b) return ""; const g = now != null ? (now / b - 1) * 100 : null;
-    return `<span class="wbp" title="Your buy price, and the gain or loss at the latest price">Buy ₹${b.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>`; }
+  function bpTag(s, now) { const b = W.bp && W.bp[s], q = W.qt && W.qt[s]; if (!b && !q) return "";
+    const g = b && now != null ? (now / b - 1) * 100 : null;
+    let h = b ? `<span class="wbp" title="Your buy price, and the gain or loss at the latest price">Buy ₹${b.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>` : "";
+    if (q) { const t = b && now != null ? (now - b) * q : null;
+      h += `<span class="wbp">Qty ${q.toLocaleString("en-IN")} · ${t != null ? `<i class="${MM.cls(+t.toFixed(2))}" title="Total profit or loss on your shares">${signRs(t)}</i>` : `<i title="${b ? "No latest price for this stock yet" : "Add a buy price (E button) to see profit or loss"}">–</i>`}</span>`; }
+    return h; }
+  function wlTotal(syms) {
+    let inv = 0, val = 0, n = 0, held = 0;
+    for (const s of syms) { const b = (W.bp || {})[s], q = (W.qt || {})[s]; if (!b && !q) continue; held++; const p = pxOf(s).p; if (b && q && p != null) { inv += b * q; val += p * q; n++; } }
+    if (!n) return "";
+    const t = val - inv, g = t / inv * 100;
+    return `<div class="wtot"><div><span>Total profit / loss</span><b class="${MM.cls(+t.toFixed(2))}">${signRs(t)} (${g >= 0 ? "+" : "−"}${Math.abs(g).toFixed(2)}%)</b></div>
+      <small>Invested ${rs(inv)} · now ${rs(val)}${n < held ? ` · ${held - n} left out (price or quantity missing)` : ""}</small></div>`; }
   function wlDraw() {
     drawEntry();
     const l = wlCur(), syms = wlShown(), own = wlOwn(), inOwn = new Set(wlSyms(own));
@@ -1596,7 +1609,7 @@ body.popped #po{display:none}
     const ro = l.ro ? `<div class="wro" title="${esc(l.about || `Members of the ${l.name} index. Kept in line when NSE changes the index.`)} Tap + on a stock to put it in one of your lists.">
       <span>Auto-updated daily</span><button class="bt" data-copyall>Copy to my lists</button></div>` : "";
     const keepTop = $("#wlist").scrollTop;
-    $("#wlist").innerHTML = ro + (syms.length ? syms.map(s => { const r = BY[s] || {}, x = pxOf(s), note = l.ro && l.x && l.x[s];
+    $("#wlist").innerHTML = ro + wlTotal(wlSyms(l)) + (syms.length ? syms.map(s => { const r = BY[s] || {}, x = pxOf(s), note = l.ro && l.x && l.x[s];
       const inN = W.lists.filter(o => wlSyms(o).includes(s)).length;
       return `<div class="wrow ${l.ro ? "" : "two"} ${s === SYM ? "on" : ""}" data-s="${esc(s)}" draggable="${W.sort || l.ro || wfOn() ? "false" : "true"}"><span><b>${esc(s)}</b>${l.ro ? "" : bpTag(s, x.p)}<small title="${esc(r.n || "")}">${esc(note || r.n || "")}</small></span>
         <span class="p">${x.p != null ? num(x.p) : "–"}</span>${(rv => `<span class="c ${MM.cls(rv)}">${rv != null ? sgn(rv, P.wper === "1D" ? 2 : 1) : ""}</span>`)(retOf(s))}
@@ -1841,17 +1854,32 @@ body.popped #po{display:none}
   }
   let IMPF = [], IMPSRC = "";
   const toPx = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[₹,\s]/g, "")); return n > 0 && isFinite(n) ? Math.round(n * 100) / 100 : null; };
+  const toQty = v => { const t = String(v == null ? "" : v).replace(/[,\s"]/g, ""), n = Number(t); return t && Number.isInteger(n) && n >= 1 && n <= 1e9 ? n : null; };
+  const QTYRE = /(?:\b(?:qty|quantity|shares)\b\.?\s*[:\-]?\s*(\d[\d,]*)(?![\d.%]))|(?:(?:^|\s)(\d[\d,]*)\s*(?:qty|shares?)\b)/i;
+  const cells = line => (line.match(/("[^"]*"|[^,;\t|]*)([,;\t|]|$)/g) || []).map(c => c.replace(/[,;\t|]$/, "").replace(/"/g, "").trim());
   // numbers that could be the price of each found stock: from its line and up to 2 lines below it (until the next stock)
   function readPrices(text, found) {
     const lines = String(text).split(/\r?\n/).filter(x => x.trim()), hits = lines.map(x => matchText(x, IMPSRC === "pic").map(f => f.s));
-    const head = (lines[0] || "").split(/[,;\t|]/).map(x => x.replace(/"/g, "").trim().toLowerCase());
+    // broker files often have a few title lines first, so look for the real column-heading row
+    let hr = lines.findIndex((x, i) => !hits[i].length && /qty|quantity|shares|avg|average|ltp|buy ?price/i.test(x) && cells(x).length > 1); if (hr < 0) hr = 0;
+    const head = cells(lines[hr] || "").map(x => x.toLowerCase());
     let col = -1; for (const re of [/avg|average|buy ?(price|avg|rate)/, /^(price|rate)$/, /ltp|last|close|cmp|price/]) { col = head.findIndex(h => re.test(h)); if (col >= 0) break; }
+    const qcol = head.findIndex(h => /\bqty\b|quantity|^(no\.? of )?shares$/.test(h));
+    // some apps (e.g. Zerodha on phone) write "Qty 10 · Avg 800" on the line ABOVE the stock name
+    const first = hits.findIndex(h => h.length), above = IMPSRC !== "file" && first > 0 && QTYRE.test(lines[first - 1]) && !QTYRE.test(lines[first]);
+    // a table in a picture: trust it only when "Qty" is the first number column in the heading
+    const th = lines.find((x, i) => !hits[i].length && /\bqty\b|quantity/i.test(x) && /avg|ltp|price|value/i.test(x));
+    const qFirst = !!th && th.search(/\bqty\b|quantity/i) < th.search(/avg|average|ltp|price|value/i);
     for (const f of found) {
-      f.px = null; f.opts = []; const i = hits.findIndex(h => h.includes(f.s)); if (i < 0) continue;
-      if (IMPSRC === "file" && col >= 0) { f.px = toPx((lines[i].match(/("[^"]*"|[^,;\t|]*)([,;\t|]|$)/g) || []).map(c => c.replace(/[,;\t|]$/, "").replace(/"/g, ""))[col]); continue; }
-      let block = lines[i]; for (let j = i + 1; j <= i + 2 && j < lines.length && !hits[j].length; j++) block += "\n" + lines[j];
+      f.px = null; f.qty = null; f.opts = []; const i = hits.findIndex(h => h.includes(f.s)); if (i < 0) continue;
+      if (IMPSRC === "file" && qcol >= 0) f.qty = toQty(cells(lines[i])[qcol]);
+      if (IMPSRC === "file" && col >= 0) { f.px = toPx(cells(lines[i])[col]); continue; }
+      let block = above && i && !hits[i - 1].length ? lines[i - 1] + "\n" + lines[i] : lines[i];
+      for (let j = i + 1; j <= i + (above ? 1 : 2) && j < lines.length && !hits[j].length; j++) block += "\n" + lines[j];
+      if (f.qty == null) { const q = block.match(QTYRE); if (q) f.qty = toQty(q[1] || q[2]);
+        else if (qFirst) { const n = lines[i].match(/\s(\d[\d,]*)(?=\s+₹?\d[\d,]*\.\d)/); if (n) f.qty = toQty(n[1]); } }
       const all = []; for (const m of block.matchAll(/(^|[\s₹:(])(\d[\d,]*(?:\.\d{1,2})?)(?![\d%.,]*%)(?=$|[\s)])/g)) { const v = toPx(m[2]); if (v != null) all.push({ v, dec: m[2].includes(".") }); }
-      const now = (BY[f.s] || {}).p, near = all.filter(a => !now || (a.v > now / 5 && a.v < now * 5));
+      const now = (BY[f.s] || {}).p, near = all.filter(a => !(a.v === f.qty && !a.dec) && (!now || (a.v > now / 5 && a.v < now * 5)));
       f.opts = [...new Set(near.map(a => a.v))].slice(0, 4);
       const avg = block.match(/(?:avg|average|buy)[^\d\n]{0,8}(\d[\d,]*(?:\.\d+)?)/i), d = near.find(a => a.dec);
       f.px = avg ? toPx(avg[1]) : d ? d.v : near.length === 1 ? near[0].v : null;
@@ -1859,10 +1887,10 @@ body.popped #po{display:none}
     return found;
   }
   const tgtRow = tg => `<div class="row">Add to <select id="itgt">${W.lists.map(x => `<option value="${esc(x.id)}" ${x.id === tg ? "selected" : ""}>${esc(x.name)}</option>`).join("")}<option value="+new">＋ A new list…</option></select>`;
-  async function addPicked(pick, tg, newName) {           // pick = [[symbol, price or null]]
+  async function addPicked(pick, tg, newName) {           // pick = [[symbol, price or null, quantity or null]]
     let L = W.lists.find(x => x.id === tg);
     if (!L) { const n = (await ask("Name for the new list:", newName) || "").trim(); if (!n) return; L = wlNew(n, []); }
-    W.bp = W.bp || {}; for (const [s, px] of pick) if (px != null) W.bp[s] = px;
+    W.bp = W.bp || {}; W.qt = W.qt || {}; for (const [s, px, q] of pick) { if (px != null) W.bp[s] = px; if (q != null) W.qt[s] = q; }
     wlSet(L, wlSyms(L).concat(pick.map(x => x[0]))); W.cur = W.own = L.id; wlSave(); impClose(); openSide("wl"); wlDraw(); hint(`Saved ${pick.length} stock${pick.length > 1 ? "s" : ""} to ${L.name}`, 3500);
     const priced = pick.filter(x => x[1] != null).map(x => x[0]); if (priced.length && !priced.includes(SYM)) go(priced[0]);   // show an entry line straight away
   }
@@ -1870,7 +1898,7 @@ body.popped #po{display:none}
     const m = $("#imp");
     m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Add stocks with price</h3>
       <div class="sub">How do you want to add your stocks?</div>
-      <div class="how"><button type="button" id="hshot"><b>Screenshot / file</b><span>Upload a picture of your holdings. Names and prices are read for you to check.</span></button>
+      <div class="how"><button type="button" id="hshot"><b>Screenshot / file</b><span>Upload a picture of your holdings. Names, prices and quantities are read for you to check.</span></button>
       <button type="button" id="hman"><b>Type manually</b><span>Pick each stock and enter its price yourself.</span></button></div>`;
     m.hidden = false; $("#imback").hidden = false; $("#hshot").focus();
     $("#hshot").onclick = e => { e.stopPropagation(); impOpen("shot"); };
@@ -1879,22 +1907,23 @@ body.popped #po{display:none}
   function impManual() {
     const m = $("#imp"), tg = wlOwn().id;
     m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Type your stocks</h3>
-      <div class="sub">Enter the symbol or company name, and your buy price (price can be left empty).</div>
+      <div class="sub">Enter the symbol or company name, your buy price and quantity (price and quantity can be left empty).</div>
       <datalist id="isyms">${((IDX && IDX.list) || []).map(r => `<option value="${esc(r.s)}">${esc(r.n || "")}</option>`).join("")}</datalist>
       <div id="imrows"></div><button type="button" class="bt" id="imore">＋ Another stock</button>
       <div class="stat" id="istat"></div>${tgtRow(tg)}<button class="bt pri" id="igo">Save</button><button class="bt" id="iback">Back</button></div>`;
-    const more = () => { $("#imrows").insertAdjacentHTML("beforeend", `<div class="mrow"><input class="ms" list="isyms" placeholder="Stock, e.g. TCS" autocomplete="off" aria-label="Stock"><input class="mp" inputmode="decimal" placeholder="Price ₹" aria-label="Price in rupees"></div>`); };
+    const more = () => { $("#imrows").insertAdjacentHTML("beforeend", `<div class="mrow"><input class="ms" list="isyms" placeholder="Stock, e.g. TCS" autocomplete="off" aria-label="Stock"><input class="mp" inputmode="decimal" placeholder="Price ₹" aria-label="Price in rupees"><input class="mq" inputmode="numeric" placeholder="Qty" aria-label="Quantity in shares"></div>`); };
     more(); more(); more(); $("#imrows .ms").focus();
     $("#imore").onclick = () => { more(); $("#imrows").lastElementChild.querySelector(".ms").focus(); };
     $("#iback").onclick = e => { e.stopPropagation(); impChoose(); };
     $("#igo").onclick = async () => {
       const pick = [], bad = [];
       for (const r of $("#imrows").children) {
-        const a = r.querySelector(".ms").value.trim(), b = r.querySelector(".mp").value.trim(); if (!a && !b) continue;
+        const a = r.querySelector(".ms").value.trim(), b = r.querySelector(".mp").value.trim(), c = r.querySelector(".mq").value.trim(); if (!a && !b && !c) continue;
         const g = symOf(a) ? [{ s: symOf(a), st: 2 }] : matchText(a, false).filter(f => f.st >= 2);
         if (g.length !== 1) { bad.push(a ? `“${a}” is not a clear NSE stock` : "a price has no stock"); continue; }
         if (b && toPx(b) == null) { bad.push(`“${b}” is not a price`); continue; }
-        pick.push([g[0].s, toPx(b)]);
+        if (c && toQty(c) == null) { bad.push(`“${c}” is not a whole number of shares`); continue; }
+        pick.push([g[0].s, toPx(b), toQty(c)]);
       }
       if (bad.length) { istat("Please fix: " + bad.join("; ") + "."); return; }
       if (!pick.length) { istat("Type at least one stock."); return; }
@@ -1950,16 +1979,19 @@ body.popped #po{display:none}
     const tg = $("#itgt") ? $("#itgt").value : (wlOwn().id), T = W.lists.find(x => x.id === tg), have = new Set(T ? wlSyms(T) : []);
     if (!IMPF.length) { $("#ifound").innerHTML = `<div class="stat">No NSE stocks found${IMPSRC === "pic" ? " in the picture. Try a sharper screenshot, crop it to just the list, or type the names in the box above." : "."}</div>`; return; }
     const weak = IMPF.filter(f => f.st < 2 && !have.has(f.s)).length;
-    $("#ifound").innerHTML = `<div class="stat">Found <b>${IMPF.length}</b> stock${IMPF.length > 1 ? "s" : ""}${weak ? ` · ${weak} unsure (not ticked)` : ""}. <b>Check every price</b> and correct it if needed.</div>
-      <div class="found">${IMPF.map(f => { const h = have.has(f.s); return `<div class="fr"><label><input type="checkbox" data-s="${esc(f.s)}" ${f.st >= 2 && (!h || (f.px != null && !(W.bp || {})[f.s])) ? "checked" : ""}><b>${esc(f.s)}</b><span>${esc((BY[f.s] || {}).n || "")}</span>${h ? "<em>in list</em>" : f.st < 2 ? "<em>unsure</em>" : ""}</label>
-        <input class="fp" inputmode="decimal" value="${f.px != null ? f.px : ""}" placeholder="Price ₹" aria-label="Price for ${esc(f.s)}">${f.opts && f.opts.length > 1 ? `<div class="alt">Other numbers seen: ${f.opts.map(v => `<button type="button" data-v="${v}">${v}</button>`).join("")}</div>` : ""}</div>`; }).join("")}</div>
+    $("#ifound").innerHTML = `<div class="stat">Found <b>${IMPF.length}</b> stock${IMPF.length > 1 ? "s" : ""}${weak ? ` · ${weak} unsure (not ticked)` : ""}. <b>Check every price and quantity</b> and correct them if needed. An empty box means it could not be read.</div>
+      <div class="found">${IMPF.map(f => { const h = have.has(f.s); return `<div class="fr"><label><input type="checkbox" data-s="${esc(f.s)}" ${f.st >= 2 && (!h || (f.px != null && !(W.bp || {})[f.s]) || (f.qty != null && !(W.qt || {})[f.s])) ? "checked" : ""}><b>${esc(f.s)}</b><span>${esc((BY[f.s] || {}).n || "")}</span>${h ? "<em>in list</em>" : f.st < 2 ? "<em>unsure</em>" : ""}</label>
+        <input class="fp" inputmode="decimal" value="${f.px != null ? f.px : ""}" placeholder="Price ₹" aria-label="Price for ${esc(f.s)}"><input class="fq" inputmode="numeric" value="${f.qty != null ? f.qty : ""}" placeholder="Qty" aria-label="Quantity for ${esc(f.s)}">${f.opts && f.opts.length > 1 ? `<div class="alt">Other numbers seen: ${f.opts.map(v => `<button type="button" data-v="${v}">${v}</button>`).join("")}</div>` : ""}</div>`; }).join("")}</div>
       ${tgtRow(tg)}<button class="bt pri" id="igo">Save ticked</button><button class="bt" id="iall">Tick all</button></div>`;
-    const keep = () => $("#ifound").querySelectorAll(".fr").forEach((r, i) => { IMPF[i].px = toPx(r.querySelector(".fp").value); });
+    const keep = () => $("#ifound").querySelectorAll(".fr").forEach((r, i) => { IMPF[i].px = toPx(r.querySelector(".fp").value); IMPF[i].qty = toQty(r.querySelector(".fq").value); });
     $("#itgt").onchange = () => { if ($("#itgt").value !== "+new") { keep(); impShow(); } };
     $("#ifound").querySelectorAll(".alt button").forEach(x => x.onclick = () => { const r = x.closest(".fr"); r.querySelector(".fp").value = x.dataset.v; r.querySelector("input[type=checkbox]").checked = true; });
     $("#iall").onclick = () => $("#ifound").querySelectorAll("input[type=checkbox]").forEach(x => x.checked = true);
     $("#igo").onclick = () => {
-      const pick = [...$("#ifound").querySelectorAll("input:checked")].map(x => [x.dataset.s, toPx(x.closest(".fr").querySelector(".fp").value)]);
+      const rows = [...$("#ifound").querySelectorAll("input:checked")].map(x => { const r = x.closest(".fr"); return { s: x.dataset.s, p: r.querySelector(".fp").value.trim(), q: r.querySelector(".fq").value.trim() }; });
+      const bad = rows.filter(r => (r.p && toPx(r.p) == null) || (r.q && toQty(r.q) == null)).map(r => r.s);
+      if (bad.length) { istat("Please fix the price or quantity (whole shares) for: " + bad.join(", ")); return; }
+      const pick = rows.map(r => [r.s, toPx(r.p), toQty(r.q)]);
       if (!pick.length) { istat("Tick at least one stock."); return; }
       addPicked(pick, $("#itgt").value, IMPSRC === "pic" ? "From screenshot" : IMPSRC === "file" ? "Imported" : "My portfolio");
     };
