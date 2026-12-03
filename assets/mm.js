@@ -94,7 +94,8 @@
       const x = q(o.sym); if (x) { Object.assign(o.px, { last: x[0], chg: x[1], d: day, live: liveOpen(L) ? hm : null }); used = true; }
       for (const r of o.peers || []) { const y = q(r.s); if (y) { r.p = y[0]; r.c = y[1]; } }
     }
-    if (used) { liveUsed = true; badge(); startPoll(); }
+    if (used) { liveUsed = true; badge(); }
+    startPoll();
     return used;
   }
   // small "Live 10:32" / "Close 26 Nov" tag in the header, only on pages that show live prices
@@ -106,22 +107,26 @@
     e.innerHTML = op ? `<i></i>Live prices · ${hm}` : liveD.open ? `Prices as of ${hm}, ${fmtDate(liveD.t.slice(0, 10))}` : `Closing prices · ${fmtDate(liveD.t.slice(0, 10))}`;
     e.title = "Prices from NSE, a few minutes behind. Charts update after the close.";
   }
-  // while the market is open, fetch again every minute and tell the page (MM.onLive(fn)) to redraw
+  // keep checking every minute in market hours and tell the page (MM.onLive(fn)) to redraw. It starts even when the
+  // page was opened before 9:15, so a tab left open picks up the new day by itself; it also checks on coming back to the tab.
+  const marketTime = () => { const d = new Date(Date.now() + 19800000), m = d.getUTCHours() * 60 + d.getUTCMinutes();   // India time
+    return d.getUTCDay() % 6 !== 0 && m >= 554 && m <= 960; };
+  async function pollLive() {
+    const L = await fetchLive();
+    if (!L || (liveD && L.t <= liveD.t)) { badge(); return; }
+    liveD = L;
+    liveObjs.forEach(([k, o]) => applyLive(k, o));
+    badge();
+    liveSubs.forEach(f => { try { f(L); } catch (e) { console.error(e); } });
+  }
   function startPoll() {
-    if (pollT || !liveOpen(liveD)) return;
-    pollT = setInterval(async () => {
-      const L = await fetchLive();
-      if (!L || L.t === liveD.t) { badge(); return; }
-      liveD = L;
-      liveObjs.forEach(([k, o]) => applyLive(k, o));
-      badge();
-      liveSubs.forEach(f => { try { f(L); } catch (e) { console.error(e); } });
-      if (!liveOpen(L)) { clearInterval(pollT); pollT = null; }
-    }, 60000);
+    if (pollT) return;
+    pollT = setInterval(() => { if (!document.hidden && (marketTime() || liveOpen(liveD))) pollLive(); else badge(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLive(); });
   }
   const onLive = f => liveSubs.push(f);
   // pages that patch live prices themselves (Breakout Desk) call this to show the header tag and keep polling
-  function liveShown() { if (!liveD) return; liveUsed = true; badge(); startPoll(); }
+  function liveShown() { liveUsed = true; badge(); startPoll(); }
 
   // ---------- search list (index.json), cached for the browser session
   let idxPromise = null;
