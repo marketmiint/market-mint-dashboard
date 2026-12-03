@@ -17,18 +17,18 @@ body.cpg{overflow-x:hidden}
 .cp{display:flex;flex-direction:column;height:var(--ch,calc(100vh - 110px));min-height:520px;background:var(--card,#fff);border-bottom:1px solid var(--line)}
 .ctop{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--line);flex-wrap:nowrap;font-size:13px;min-width:0}
 html,body{overflow-x:hidden}.ctop{overflow-x:auto;scrollbar-width:none;max-width:100%}.ctop::-webkit-scrollbar{display:none}
-.ctop>*{flex:none}.ctop .sym{flex:0 1 auto;min-width:0}.ctop .sym .bocat{min-width:0;flex:0 1 auto}.ctop .rt{flex:none}
-@media (max-width:1500px){.ctop #ib{font-size:0;gap:0}.ctop #ib svg{margin:0}.ctop .fs input{width:var(--qw,120px)}}
+.ctop>*{flex:none}.ctop .sym{min-width:0}.ctop .sym .bocat{min-width:0;flex:0 1 auto}.ctop .rt{flex:none}
+@media (max-width:1500px){.ctop #ib{font-size:0;gap:0}.ctop #ib svg{margin:0}}
 @media (max-width:1250px){.ctop .bocat .sw2{display:none}.ctop .px small{display:none}}
 @media (max-width:900px){.ctop{flex-wrap:wrap}}
-@media (max-width:1250px){.ctop{flex-wrap:wrap}.ctop .sym{flex:none;max-width:100%}}
+@media (max-width:1250px){.ctop{flex-wrap:wrap}.ctop .sym{max-width:100%}}
 .ctop .sym{display:flex;align-items:center;gap:10px;min-width:0;margin-right:4px}
-.ctop .sym .nm{font-weight:800;font-size:15.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.ctop .sym .nm:empty{display:none}.ctop .sym .nm{font-weight:800;font-size:15.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 .ctop .sym .nm small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
 .ctop .sym .nm a{color:inherit;text-decoration:none}
-.ctop .px{font-variant-numeric:tabular-nums;white-space:nowrap}.ctop .px b{font-size:16px}.ctop .px small{display:block;font-size:11.5px;color:var(--muted)}
+.ctop .px{font-variant-numeric:tabular-nums;white-space:nowrap}.ctop .px{width:176px;overflow:hidden}.ctop .px b{font-size:16px}.ctop .px small{display:block;font-size:11.5px;color:var(--muted)}
 .ctop .fs{position:relative}
-.ctop .fs input{width:var(--qw,150px);max-width:min(440px,70vw);text-overflow:ellipsis;padding:7px 10px 7px 30px;border:1.5px solid var(--line);border-radius:9px;font:inherit;font-weight:700;letter-spacing:.01em;background:var(--card);color:var(--ink)}
+.ctop .fs input{width:220px;text-overflow:ellipsis;padding:7px 10px 7px 30px;border:1.5px solid var(--line);border-radius:9px;font:inherit;font-weight:700;letter-spacing:.01em;background:var(--card);color:var(--ink)}
 .ctop .fs input:focus{font-weight:500;outline:0;border-color:#3b8a4c}
 .ctop .fs svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .ctop .fs .sugg{min-width:320px}
@@ -41,7 +41,7 @@ html,body{overflow-x:hidden}.ctop{overflow-x:auto;scrollbar-width:none;max-width
 .bt svg{flex:none}
 select.bt{padding-right:6px}
 .ctop .rt{margin-left:auto;display:flex;gap:5px;align-items:center}
-.ctop .bt{padding:4px 9px}.ctop .plb{font-variant-numeric:tabular-nums}.ctop .plb[hidden]{display:none}@media (max-width:600px){.ctop .plb .amt{display:none}}.ctop .plb.up{color:var(--up);border-color:var(--up)}.ctop .plb.down{color:var(--down);border-color:var(--down)}.ctop .seg button{padding:4px 8px}
+.ctop .bt{padding:4px 9px}.ctop .plb{min-width:92px;justify-content:center}@media (max-width:1500px){.ctop .fs input{width:190px}}.ctop .plb{font-variant-numeric:tabular-nums}.ctop .plb[hidden]{display:none}@media (max-width:600px){.ctop .plb .amt{display:none}}.ctop .plb.up{color:var(--up);border-color:var(--up)}.ctop .plb.down{color:var(--down);border-color:var(--down)}.ctop .seg button{padding:4px 8px}
 @media (max-width:1180px){.ctop #rg{display:none}}
 .cbody{flex:1;display:flex;min-height:0;position:relative}
 .ctools{width:44px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;overflow-y:auto;flex:none}
@@ -316,7 +316,7 @@ body.popped #po{display:none}
 @media (max-width:900px){.cside{position:absolute;right:40px;top:0;bottom:0;z-index:20;box-shadow:-8px 0 30px rgba(0,0,0,.12);width:min(330px,80vw)}.rsz{display:none}}
 @media (max-width:700px){
   .cp{height:var(--ch,calc(100vh - 120px))}
-  .ctop{gap:6px;padding:6px 8px}.ctop .fs input{width:var(--qw,130px)}.ctop .sym .nm{max-width:150px}
+  .ctop{gap:6px;padding:6px 8px}.ctop .fs input{width:130px}.ctop .px{width:142px}.ctop .px b{font-size:15px}.ctop .sym{gap:6px}.ctop .sym .nm{max-width:150px}
   .ctop .rt{margin-left:0}.ctop .hide-sm{display:none}
   .seg button{padding:5px 7px}
   .cbody{flex-direction:column-reverse}
@@ -1498,15 +1498,11 @@ body.popped #po{display:none}
   $("#q").addEventListener("focus", () => { $("#q").select(); qClick = true; });
   $("#q").addEventListener("mouseup", e => { if (qClick) { e.preventDefault(); qClick = false; } });   // keep the selection after the click
   $("#q").addEventListener("blur", () => setTimeout(() => { showQ(); }, 200));
-  // full company name in the box; the box grows to fit it (CSS caps it on small screens)
+  // company name in the box; the box keeps one fixed width, long names end in … (full name on hover)
   function showQ() {
     const q = $("#q"); if (document.activeElement === q) return;
     q.value = NAME || SYM;
-    const cs = getComputedStyle(q), cx = document.createElement("canvas").getContext("2d");
-    cx.font = `700 ${cs.fontSize} ${cs.fontFamily}`;
-    q.style.setProperty("--qw", Math.max(150, Math.ceil(cx.measureText(q.value).width * 1.04) + 70) + "px");
   }
-  document.fonts && document.fonts.ready.then(() => { if (NAME) showQ(); });
 
   // opening zoom: about a year of daily candles, 3 years of weekly, 10 years of monthly (less on phones)
   function zoomDefault() {
