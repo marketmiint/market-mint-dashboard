@@ -127,6 +127,9 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 .oth .r{display:grid;grid-template-columns:86px 80px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}.oth .r:hover{background:var(--soft)}
 .oth .r span:last-child{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:760px){.ovs{grid-template-columns:1fr 1fr}.ovs>div{border-bottom:1px solid var(--line)}.ovtop{grid-template-columns:1fr}.odt{grid-template-columns:1fr}}
+@media(max-width:600px){#ovt th,#ovt td{padding-left:6px!important;padding-right:6px!important;font-size:12px}
+#ovt th:first-child,#ovt td:first-child{width:128px;min-width:128px;max-width:128px;white-space:normal;overflow-wrap:anywhere}#ovt td:first-child *{white-space:normal;min-width:0}
+#ovt td.pc{padding-right:6px!important}#ovt .ws{width:220px}}
 </style>
 </head>
 <body data-root="../">
@@ -134,9 +137,9 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 <main class="wrap">
   <div class="ttl"><h1 class="pt">Order tracker</h1></div>
 
-  <div class="vtabs" style="margin-bottom:12px"><span class="seg2" id="views"><button data-v="ob" class="on">Order book view</button><button data-v="ov">Order view</button><button data-v="co">Company view</button><button data-v="cmp" hidden>Compare</button></span></div>
+  <div class="vtabs" style="margin-bottom:12px"><span class="seg2" id="views"><button data-v="ov" class="on">Latest orders</button><button data-v="co">Top companies</button><button data-v="ob">Order book</button><button data-v="cmp" hidden>Compare</button></span></div>
 
-  <div id="vob">
+  <div id="vob" hidden>
   <section class="panel"><div class="tool">
     <div class="grp"><span class="lb">Growth window</span><span class="seg" id="win"><button data-v="g3">3M</button><button data-v="g6">6M</button><button data-v="g1" class="on">1Y</button></span></div>
     <div class="grp"><span class="lb">Min order book</span><input type="number" id="mob" value="500" min="0" step="100"><span class="muted">₹ Cr</span></div>
@@ -168,7 +171,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   </section>
   </div>
 
-  <div id="vov" hidden>
+  <div id="vov">
     <section class="panel">
       <div class="tool">
         <div class="grp"><span class="lb">Company</span><select id="ovco" style="min-width:200px"></select></div>
@@ -401,7 +404,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 
   // ---- Order view: every order as one flat list (the video's second tab)
   const OVC = ["Company", "Order value", "% of revenue", "Size", "Order type", "Date", "Duration", "Annual value", "Company revenue", "Market cap", "Next day", "Tags", "PDF", "Customer"];
-  const OVH = new Set(JSON.parse(localStorage.getItem("mm-ob-ovh4") || "[7,8,9]"));
+  const OVH = new Set(JSON.parse(localStorage.getItem("mm-ob-ovh5") || "[3,4,6,7,8,9,10,11]"));
   const OV = { pg: 0, ps: 100, sort: "d", dir: -1, f: 0 };
   const GOVT = /railway|nhai|national highway|government|govt|ministry|defen[cs]e|navy|army|air force|department|dept|municipal|nigam|authority|ntpc|coal india|power grid|bsnl|mtnl|metro|ongc|bpcl|iocl|hpcl|npcil|bhel|\bsail\b|gail|nhpc|discom|jal |water supply|state board|\bpsu\b|public sector/i;
   const isGovt = o => GOVT.test(o.cl || "");
@@ -462,7 +465,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   // ---- keep the chosen tab + filters in the address bar so a refresh stays put
   const keep = () => {
     const q = new URLSearchParams(location.search), set = (k, v) => v ? q.set(k, v) : q.delete(k);
-    set("v", [["vov", "ov"], ["vco", "co"], ["vcmp", "cmp"]].find(x => !$(x[0]).hidden)?.[1] || "");
+    set("v", [["vov", "ov"], ["vco", "co"], ["vcmp", "cmp"], ["vob", "ob"]].find(x => !$(x[0]).hidden)?.[1] || "");
     set("p", $("ovtf").value !== "0" && !$("vov").hidden ? $("ovtf").value : "");
     set("ct", !$("vco").hidden && $("ctf").value !== "180" ? $("ctf").value : "");
     set("oc", !$("vov").hidden ? $("ovco").value : ""); set("ou", !$("vov").hidden ? $("ovcu").value : "");
@@ -564,7 +567,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   $("ovps").onchange = () => { OV.ps = +$("ovps").value; OV.pg = 0; drawOv(); };
   $("ovpp").onclick = () => { OV.pg--; drawOv(); }; $("ovpn").onclick = () => { OV.pg++; drawOv(); };
   $("ovcm").innerHTML = OVC.map((c, i) => `<label><input type="checkbox" data-i="${i}" ${OVH.has(i) ? "" : "checked"}> ${c}</label>`).join("");
-  $("ovcm").onchange = e => { const i = +e.target.dataset.i; e.target.checked ? OVH.delete(i) : OVH.add(i); localStorage.setItem("mm-ob-ovh4", JSON.stringify([...OVH])); drawOv(); };
+  $("ovcm").onchange = e => { const i = +e.target.dataset.i; e.target.checked ? OVH.delete(i) : OVH.add(i); localStorage.setItem("mm-ob-ovh5", JSON.stringify([...OVH])); drawOv(); };
   $("ovcb").onclick = e => { e.stopPropagation(); $("ovcm").hidden = !$("ovcm").hidden; $("ovfp").hidden = true; };
   $("ovfb").onclick = e => { e.stopPropagation(); $("ovfp").hidden = !$("ovfp").hidden; $("ovcm").hidden = true; };
   $("ovcsv").onclick = () => dl("orders.csv", ["Symbol", "Company", "Customer", "Date", "Value (Cr)", "Annual value (Cr)", "Order size %", "Next day %", "Filing"], OV.rows.map(o => [o.s, o.n, o.cl, o.d, o.v, Math.round(o.ann * 10) / 10, o.sz == null ? "" : o.sz.toFixed(1), o.d1, o.src]));
@@ -641,7 +644,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   if (P.get("ct") && [...$("ctf").options].some(o => o.value === P.get("ct"))) $("ctf").value = P.get("ct");
   if (P.get("p") && [...$("ovtf").options].some(o => o.value === P.get("p"))) $("ovtf").value = P.get("p");
   OV.want = { oc: P.get("oc") || "", ou: P.get("ou") || "" };
-  if (P.get("v") === "co" || P.get("v") === "ov") setView(P.get("v")); else if (S.cmp.length || P.get("v") === "cmp") setView("cmp");
+  if (P.get("v") === "co" || P.get("v") === "ov") setView(P.get("v")); else if (S.cmp.length || P.get("v") === "cmp") setView("cmp"); else setView(P.get("v") === "ob" ? "ob" : "ov");
   if (MM.updated) MM.updated(D.made);
 })();
 </script>
