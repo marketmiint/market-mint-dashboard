@@ -133,7 +133,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 </style>
 </head>
 <body data-root="../">
-<script src="../assets/mm.js?v=61d7f1c3"></script>
+<script src="../assets/mm.js?v=601fb349"></script>
 <main class="wrap">
   <div class="ttl"><h1 class="pt">Order tracker</h1></div>
 
@@ -490,7 +490,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
       <div class="px"><div><small>Price on order day</small><b>${o.p != null ? "₹" + o.p.toLocaleString("en-IN") : "–"}</b> <span class="${cls(o.c)}">${o.c != null ? pct(o.c) : ""}</span></div><div><small>Next session</small><b class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</b></div><div><small>Since the order</small><b class="${cls(o.sn)}">${o.sn == null ? "–" : pct(o.sn)}</b></div><div><small>vs Nifty 500</small><b class="${cls(o.vs)}">${o.vs == null ? "–" : pct(o.vs)}</b></div></div>
       <div class="odt">${rowv("Customer", esc(o.cl || "Not mentioned"))}${rowv("Work", esc(o.w || "Not mentioned"))}${rowv("Order type", esc(o.ty || ""))}${rowv("Deliver by", esc(o.tl || ""))}${rowv("Where", esc(o.wh || ""))}${rowv("Company revenue", o.rev ? crs(o.rev) : "")}${rowv("Market cap", o.m ? crs(o.m) + (o.pm != null ? ` <span class="muted">· this order is ${o.pm.toFixed(1)}% of it</span>` : "") : "")}</div>
       ${mbars(o)}${others.length ? `<div class="oth"><h4>Other orders from ${esc(o.n)}</h4>${others.map((x, i) => `<div class="r" data-j="${i}"><span>${fmtDate(x.d)}</span><span><b class="${x.st === "cancelled" ? "cxv" : ""}">${crs(x.v)}</b> ${MM.ost(x)}</span><span>${esc(x.cl || x.w || "Not mentioned")}</span></div>`).join("")}</div>` : ""}
-      <div class="ft" style="padding-top:12px">${o.src ? `<a class="btn s" href="${esc(o.src)}" target="_blank" rel="noopener">Source filing ↗</a>` : ""}<a class="btn s" href="${MM.stockUrl(o.s)}">Open stock page</a><button class="btn s" id="onlyco" type="button">Show only this company</button></div></div></div>`;
+      <div class="ft" style="padding-top:12px">${o.src ? `<a class="btn s" href="${esc(o.src)}" target="_blank" rel="noopener">Source filing ↗</a>${MM.noPdf(o.src)}` : ""}<a class="btn s" href="${MM.stockUrl(o.s)}">Open stock page</a><button class="btn s" id="onlyco" type="button">Show only this company</button></div></div></div>`;
     const close = () => { $("modal").innerHTML = ""; document.removeEventListener("keydown", esc3); };
     const go = d => { const j = idx + d; if (list && j >= 0 && j < list.length) { document.removeEventListener("keydown", esc3); openOrder(list[j], list, j); } };
     const esc3 = e => { if (e.key === "Escape") close(); else if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1); };

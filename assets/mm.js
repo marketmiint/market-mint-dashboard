@@ -602,7 +602,9 @@
     const t = cx ? "A later filing cancelled this order. It is not counted in totals." : o.st === "updated" ? "A later filing updated this order" + (was ? ", " + was : "") : "A later filing amended the terms of this order";
     return `<span class="ost${cx ? " cx" : ""}" title="${esc(t)}">${cx ? "Cancelled" : o.st === "updated" ? "Updated" + (was ? " · " + was : "") : "Amended"}</span>`;
   };
-  window.MM = { ost, strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
+  // an order link to NSE's data file opens as code: say so beside it
+  const noPdf = u => /REG30_PARA_B[^/]*\.xml$/i.test(u || "") ? `<span class="nopdf" style="display:inline-block;align-self:center;font-size:12px;font-weight:500;color:var(--muted)" title="The company's PDF letter has not been matched to this order yet, so the link opens NSE's raw data file, which looks like code.">No PDF letter yet: opens NSE's data file</span>` : "";
+  window.MM = { noPdf, ost, strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
                 TABS, svg, I, logo, co, STAGE, stagePill, stageOf, updated, earnViews,
                 live, applyLive, onLive, liveOpen, liveShown, _liveNow: () => liveD };
   // Show which filters are on: a filter that differs from its starting value gets a green outline,
