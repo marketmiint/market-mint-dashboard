@@ -207,7 +207,7 @@
     if (q(".nm")) q(".nm").innerHTML = `${esc(opt.name || opt.sym)}<small>${esc(opt.sym)}${opt.ex && opt.ex !== "NSE" ? " · " + esc(opt.ex) : " · NSE"}</small>`;
     if (q(".px")) q(".px").innerHTML = "";
     q(".lg").innerHTML = ""; q(".ov").innerHTML = "";
-    if (q(".ck")) q(".ck").href = ROOT + "charts/?" + encodeURIComponent(opt.sym) + "&full=1";
+    if (q(".ck")) q(".ck").href = ROOT + "charts/?" + encodeURIComponent(opt.sym);
     q(".msg").hidden = false; q(".msg").textContent = "Loading chart…";
     if (v.chart) { v.chart.remove(); v.chart = null; }
     let LW, D;
@@ -242,7 +242,7 @@
   // inline chart inside a page element (stock pages). opt as for open(); the ⤢ button opens the same chart in the popup.
   async function mount(el, opt) {
     style();
-    el.innerHTML = `<div class="mmv inl">${TB.replace("XP", `<a class="xp" href="${ROOT}charts/?${encodeURIComponent(opt.sym)}&full=1" target="_blank" rel="noopener" title="Drawing tools, indicators, every order, result, split and bonus">Open in Charts ↗</a>`)}</div>`;
+    el.innerHTML = `<div class="mmv inl">${TB.replace("XP", `<a class="xp" href="${ROOT}charts/?${encodeURIComponent(opt.sym)}" target="_blank" rel="noopener" title="Drawing tools, indicators, every order, result, split and bonus">Open in Charts ↗</a>`)}</div>`;
     const v = { root: el.querySelector(".mmv"), modal: false, chart: null, st: prefs() };
     views.push(v);
     return start(v, opt);
