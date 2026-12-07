@@ -595,7 +595,14 @@
     }, true);
     window.MMdash = { mark, why };
   }
-  window.MM = { strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
+  // label for an order a later filing cancelled / amended / updated (rows carry st + was)
+  const ost = o => {
+    if (!o || !o.st) return "";
+    const cx = o.st === "cancelled", was = o.was ? "was " + crs(o.was) : "";
+    const t = cx ? "A later filing cancelled this order. It is not counted in totals." : o.st === "updated" ? "A later filing updated this order" + (was ? ", " + was : "") : "A later filing amended the terms of this order";
+    return `<span class="ost${cx ? " cx" : ""}" title="${esc(t)}">${cx ? "Cancelled" : o.st === "updated" ? "Updated" + (was ? " · " + was : "") : "Amended"}</span>`;
+  };
+  window.MM = { ost, strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
                 TABS, svg, I, logo, co, STAGE, stagePill, stageOf, updated, earnViews,
                 live, applyLive, onLive, liveOpen, liveShown, _liveNow: () => liveD };
   // Show which filters are on: a filter that differs from its starting value gets a green outline,

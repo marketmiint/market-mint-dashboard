@@ -117,3 +117,11 @@ select.mm-on,input.mm-on{border-color:var(--mint-d)!important;background:var(--a
 .cm>button.mm-on,.cm>button:has(b:not(:empty)){background:var(--mint-d)!important;color:#fff!important;border-color:var(--mint-d)!important}
 .cm>button.mm-on b,.cm>button:has(b:not(:empty)) b{color:#fff}
 .fpan label:has(input:checked){color:var(--mint-d);font-weight:600}
+/* order cancelled / amended / updated by a later filing */
+.ost{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap;color:#8a4b06;background:#fff0da;cursor:help}
+.ost.cx{color:#b3261e;background:#fde7e5}
+.cxv{text-decoration:line-through;opacity:.6}
+[data-theme=dark] .ost,.dark .ost{background:#3a2a10;color:#f3b765}
+[data-theme=dark] .ost.cx,.dark .ost.cx{background:#3d1715;color:#ff9d94}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ost{background:#3a2a10;color:#f3b765}:root:not([data-theme="light"]) .ost.cx{background:#3d1715;color:#ff9d94}}
+.rt .ost{display:table;margin:2px 0 2px auto}

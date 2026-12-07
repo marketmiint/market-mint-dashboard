@@ -9,8 +9,8 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/nav.css?v=6aeec860">
-<link rel="stylesheet" href="../assets/mm.css?v=9887086e">
+<link rel="stylesheet" href="../assets/nav.css?v=1e07fcd4">
+<link rel="stylesheet" href="../assets/mm.css?v=4124c663">
 <style>
 .ttl{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .warn{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 14px}
@@ -133,7 +133,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
 </style>
 </head>
 <body data-root="../">
-<script src="../assets/mm.js?v=dbcd95e0"></script>
+<script src="../assets/mm.js?v=61d7f1c3"></script>
 <main class="wrap">
   <div class="ttl"><h1 class="pt">Order tracker</h1></div>
 
@@ -304,7 +304,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   // ---- popup with the history chart
   const tip = $("tip");
   document.addEventListener("mousemove", e => { const t = e.target.closest && e.target.closest("rect[data-tp]"); if (!t) { if (tip.dataset.b) { tip.hidden = true; tip.dataset.b = ""; } return; } tip.dataset.b = "1"; tip.hidden = false; tip.innerHTML = t.dataset.tp; tip.style.left = Math.min(innerWidth - 230, e.clientX + 12) + "px"; tip.style.top = (e.clientY + 16) + "px"; });
-  const qo = q => { const e = new Date(q + "T12:00:00"), b = new Date(e); b.setMonth(b.getMonth() - 3); const a = (ORD || []).concat(OLD || []).filter(o => o.s === curSym && o.d > b.toISOString().slice(0, 10) && o.d <= q); const t = a.reduce((x, o) => x + o.v, 0); return a.length ? `<br>Orders announced: ${crs(t)} (${a.length})` : ""; };
+  const qo = q => { const e = new Date(q + "T12:00:00"), b = new Date(e); b.setMonth(b.getMonth() - 3); const a = (ORD || []).concat(OLD || []).filter(o => o.st !== "cancelled" && o.s === curSym && o.d > b.toISOString().slice(0, 10) && o.d <= q); const t = a.reduce((x, o) => x + o.v, 0); return a.length ? `<br>Orders announced: ${crs(t)} (${a.length})` : ""; };
   let curSym = "";
   async function open(sym) {
     const r = R.find(x => x.s === sym); if (!r) return; curSym = sym; await loadOrders(true);
@@ -370,22 +370,22 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const all = (ORD || []).concat(needOld ? (OLD || []) : []).filter(o => o.d >= cut && o.d <= end && o.v && (o.m || 0) >= mcMin && (!only || o.s === only));
     const by = {};
     all.forEach(o => { const mo = monthsOf(o.tl, o.d); const ann = mo && mo > 12 ? o.v / (mo / 12) : o.v; (by[o.s] = by[o.s] || { s: o.s, n: o.n, m: o.m, rev: null, os: [] }).os.push({ ...o, mo, ann }); const g2 = by[o.s], rv = revFor(o); if (rv) g2.rev = g2.rev || rv; });
-    let cs = Object.values(by).map(c => { c.os.sort((a, b) => b.d.localeCompare(a.d)); c.tot = c.os.reduce((a, o) => a + o.v, 0); c.ann = c.os.reduce((a, o) => a + o.ann, 0); c.pct = c.rev && !isAll ? c.ann / c.rev * 100 : null; return c; }).filter(c => (c.pct || 0) >= minR);
+    let cs = Object.values(by).map(c => { c.os.sort((a, b) => b.d.localeCompare(a.d)); c.live = c.os.filter(o => o.st !== "cancelled"); c.tot = c.live.reduce((a, o) => a + o.v, 0); c.ann = c.live.reduce((a, o) => a + o.ann, 0); c.pct = c.rev && !isAll ? c.ann / c.rev * 100 : null; return c; }).filter(c => (c.pct || 0) >= minR);
     cs.sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1) || b.tot - a.tot);
     const pages = Math.max(1, Math.ceil(cs.length / CO.ps)); CO.pg = Math.min(CO.pg, pages - 1);
     const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
     const rows = cs.slice(CO.pg * CO.ps, CO.pg * CO.ps + CO.ps).map(c => {
       const op = CO.open.has(c.s);
-      let h = `<tr class="gr ${op ? "open" : ""}" data-s="${esc(c.s)}"><td><span class="car">▸</span></td><td style="text-align:left" class="nm">${esc(c.n)}</td><td>${rp(c.pct)}${c.rev && c.rev < 100 ? '<span class="chk" title="Company revenue is under ₹100 Cr, so the % looks big on a tiny base">small base</span>' : ""}</td><td>${c.os.length} order${c.os.length > 1 ? "s" : ""}</td><td><b>${crs(c.tot)}</b></td><td>${c.rev ? crs(c.rev) : "–"}<small class="muted" style="display:block">latest full year</small></td><td>${c.m ? crs(c.m) : "–"}</td></tr>`;
+      let h = `<tr class="gr ${op ? "open" : ""}" data-s="${esc(c.s)}"><td><span class="car">▸</span></td><td style="text-align:left" class="nm">${esc(c.n)}</td><td>${rp(c.pct)}${c.rev && c.rev < 100 ? '<span class="chk" title="Company revenue is under ₹100 Cr, so the % looks big on a tiny base">small base</span>' : ""}</td><td>${c.live.length} order${c.live.length === 1 ? "" : "s"}${c.os.length > c.live.length ? `<small class="muted" style="display:block">+ ${c.os.length - c.live.length} cancelled</small>` : ""}</td><td><b>${crs(c.tot)}</b></td><td>${c.rev ? crs(c.rev) : "–"}<small class="muted" style="display:block">latest full year</small></td><td>${c.m ? crs(c.m) : "–"}</td></tr>`;
       if (op) h += `<tr class="io"><td colspan="7"><div class="ind"><h4>Individual orders</h4><div class="tscroll"><table class="ino"><thead><tr><th>Date</th><th>Customer</th><th>Order type</th><th class="n">Contract value</th><th>Duration</th><th class="n">Annual value</th><th class="c">Revenue %</th><th>Source</th></tr></thead><tbody>` +
-        c.os.map((o, oi) => `<tr data-s="${esc(c.s)}" data-oi="${oi}"><td>${fmtDate(o.d)}</td><td>${o.cl ? esc(o.cl) : NM}</td><td>${typeOf(o.w)}<div class="w">${esc((o.w || "").slice(0, 110))}</div></td><td class="n up">${crs(o.v)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : NM}</td><td class="n">${crs(o.ann)}</td><td class="c">${rp(c.rev ? o.ann / c.rev * 100 : null)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""} ${R.find(r => r.s === c.s) ? `<a href="#" class="his" data-s="${esc(c.s)}">His</a>` : ""}</td></tr>`).join("") + "</tbody></table></div></div></td></tr>";
+        c.os.map((o, oi) => `<tr data-s="${esc(c.s)}" data-oi="${oi}"><td>${fmtDate(o.d)}</td><td>${o.cl ? esc(o.cl) : NM}</td><td>${typeOf(o.w)}<div class="w">${esc((o.w || "").slice(0, 110))}</div></td><td class="n up"><span class="${o.st === "cancelled" ? "cxv" : ""}">${crs(o.v)}</span> ${MM.ost(o)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : NM}</td><td class="n">${crs(o.ann)}</td><td class="c">${rp(c.rev ? o.ann / c.rev * 100 : null)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""} ${R.find(r => r.s === c.s) ? `<a href="#" class="his" data-s="${esc(c.s)}">His</a>` : ""}</td></tr>`).join("") + "</tbody></table></div></div></td></tr>";
       return h;
     }).join("");
     $("cot").className = "cot";
     $("cot").innerHTML = `<thead><tr><th></th><th style="text-align:left">Company name</th><th>Orders as % of revenue ↓</th><th>Order count</th><th>Total order value</th><th>Company revenue</th><th>Market cap</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="muted pad">No orders fit these filters.</td></tr>'}</tbody>`;
     $("cot").querySelectorAll("tr.gr").forEach(t => t.onclick = () => { const k = t.dataset.s; CO.open.has(k) ? CO.open.delete(k) : CO.open.add(k); drawCo(); });
     $("cot").querySelectorAll(".ino tbody tr").forEach(tr => tr.onclick = e => { if (e.target.closest("a")) return; const c = by[tr.dataset.s], o = c && c.os[+tr.dataset.oi]; if (o) { const L = c.os.map(x => ({ ...x, rev: c.rev, sz: c.rev ? x.ann / c.rev * 100 : null, ty: typeOf(x.w) })); openOrder(L[+tr.dataset.oi], L, +tr.dataset.oi); } });
-    { const tot = cs.reduce((a, c) => a + c.tot, 0), n = cs.reduce((a, c) => a + c.os.length, 0), top = cs.find(c => c.pct != null), big = cs.filter(c => (c.pct || 0) >= 100).length;
+    { const tot = cs.reduce((a, c) => a + c.tot, 0), n = cs.reduce((a, c) => a + c.live.length, 0), top = cs.find(c => c.pct != null), big = cs.filter(c => (c.pct || 0) >= 100).length;
       const cell = (t, v, sub) => `<div><small>${t}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div>`;
       $("cosum").innerHTML = cs.length ? `<div class="ovs">${cell("Companies", cs.length, "with orders in this period")}${cell("Orders", n)}${cell("Total value", crs(tot))}${cell("Highest vs revenue", top ? top.pct.toFixed(0) + "%" : "–", top ? esc(top.n) : "")}${cell("Orders above a year of sales", big, "companies at 100%+ of revenue")}</div>` : ""; }
     $("cot").querySelectorAll("a.his").forEach(a => a.onclick = e => { e.preventDefault(); open(a.dataset.s); });
@@ -474,7 +474,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   // ---- order detail panel (click a row in Order view)
   function mbars(o) {
     const a = (ORD || []).concat(OLD || []).filter(x => x.s === o.s); if (new Set(a.map(x => x.d.slice(0, 7))).size < 3) return "";
-    const m = {}; a.forEach(x => { const k = x.d.slice(0, 7); m[k] = (m[k] || 0) + x.v; });
+    const m = {}; a.filter(x => x.st !== "cancelled").forEach(x => { const k = x.d.slice(0, 7); m[k] = (m[k] || 0) + x.v; });
     const ks = Object.keys(m).sort().slice(-12), hi = Math.max(...ks.map(k => m[k])), w = Math.min(100 / ks.length, 12), hk = o.d.slice(0, 7);
     return `<div class="mbars"><h4>${esc(o.n)} · order value by month</h4><svg viewBox="0 0 100 40" preserveAspectRatio="none">${ks.map((k, i) => `<rect x="${(i * w + .6).toFixed(2)}" y="${(38 - m[k] / hi * 34).toFixed(2)}" width="${(w - 1.2).toFixed(2)}" height="${(m[k] / hi * 34 + 1).toFixed(2)}" fill="var(--mint-d)" opacity="${k === hk ? 1 : .35}"><title>${k}: ${crs(m[k])}</title></rect>`).join("")}</svg></div>`;
   }
@@ -484,12 +484,12 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const cell = (t, v) => `<div><small>${t}</small><b>${v}</b></div>`;
     const others = (ORD || []).concat(OLD || []).filter(x => x.s === o.s && !(x.d === o.d && x.v === o.v)).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 6);
     const rowv = (k, v) => v ? `<div class="k">${k}</div><div>${v}</div>` : "";
-    $("modal").innerHTML = `<div class="ov"><div class="md"><div class="hd"><div><h3>${esc(o.n)} · ${crs(o.v)} order</h3><small>NSE: ${esc(o.s)} · announced ${fmtDate(o.d)}${o.sec ? " · " + esc(o.sec) : ""}</small></div><div style="display:flex;align-items:flex-start;gap:4px">${list && list.length > 1 ? `<div class="nav2"><button id="op" aria-label="Previous order" ${idx <= 0 ? "disabled" : ""}>‹</button><span>${idx + 1} / ${list.length}</span><button id="on" aria-label="Next order" ${idx >= list.length - 1 ? "disabled" : ""}>›</button></div>` : ""}<button class="x" aria-label="Close">×</button></div></div>
+    $("modal").innerHTML = `<div class="ov"><div class="md"><div class="hd"><div><h3>${esc(o.n)} · ${crs(o.v)} order ${MM.ost(o)}</h3><small>NSE: ${esc(o.s)} · announced ${fmtDate(o.d)}${o.sec ? " · " + esc(o.sec) : ""}</small></div><div style="display:flex;align-items:flex-start;gap:4px">${list && list.length > 1 ? `<div class="nav2"><button id="op" aria-label="Previous order" ${idx <= 0 ? "disabled" : ""}>‹</button><span>${idx + 1} / ${list.length}</span><button id="on" aria-label="Next order" ${idx >= list.length - 1 ? "disabled" : ""}>›</button></div>` : ""}<button class="x" aria-label="Close">×</button></div></div>
       <p class="sent">${sentence(o)}</p>
       <div class="mk">${cell("Order value", crs(o.v))}${cell("Annual value", crs(o.ann))}${cell("Duration", mo)}${cell("% of yearly revenue", o.sz == null ? "–" : o.sz.toFixed(1) + "%")}${cell("% of market cap", o.pm == null ? "–" : o.pm.toFixed(1) + "%")}</div>
       <div class="px"><div><small>Price on order day</small><b>${o.p != null ? "₹" + o.p.toLocaleString("en-IN") : "–"}</b> <span class="${cls(o.c)}">${o.c != null ? pct(o.c) : ""}</span></div><div><small>Next session</small><b class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</b></div><div><small>Since the order</small><b class="${cls(o.sn)}">${o.sn == null ? "–" : pct(o.sn)}</b></div><div><small>vs Nifty 500</small><b class="${cls(o.vs)}">${o.vs == null ? "–" : pct(o.vs)}</b></div></div>
       <div class="odt">${rowv("Customer", esc(o.cl || "Not mentioned"))}${rowv("Work", esc(o.w || "Not mentioned"))}${rowv("Order type", esc(o.ty || ""))}${rowv("Deliver by", esc(o.tl || ""))}${rowv("Where", esc(o.wh || ""))}${rowv("Company revenue", o.rev ? crs(o.rev) : "")}${rowv("Market cap", o.m ? crs(o.m) + (o.pm != null ? ` <span class="muted">· this order is ${o.pm.toFixed(1)}% of it</span>` : "") : "")}</div>
-      ${mbars(o)}${others.length ? `<div class="oth"><h4>Other orders from ${esc(o.n)}</h4>${others.map((x, i) => `<div class="r" data-j="${i}"><span>${fmtDate(x.d)}</span><span><b>${crs(x.v)}</b></span><span>${esc(x.cl || x.w || "Not mentioned")}</span></div>`).join("")}</div>` : ""}
+      ${mbars(o)}${others.length ? `<div class="oth"><h4>Other orders from ${esc(o.n)}</h4>${others.map((x, i) => `<div class="r" data-j="${i}"><span>${fmtDate(x.d)}</span><span><b class="${x.st === "cancelled" ? "cxv" : ""}">${crs(x.v)}</b> ${MM.ost(x)}</span><span>${esc(x.cl || x.w || "Not mentioned")}</span></div>`).join("")}</div>` : ""}
       <div class="ft" style="padding-top:12px">${o.src ? `<a class="btn s" href="${esc(o.src)}" target="_blank" rel="noopener">Source filing ↗</a>` : ""}<a class="btn s" href="${MM.stockUrl(o.s)}">Open stock page</a><button class="btn s" id="onlyco" type="button">Show only this company</button></div></div></div>`;
     const close = () => { $("modal").innerHTML = ""; document.removeEventListener("keydown", esc3); };
     const go = d => { const j = idx + d; if (list && j >= 0 && j < list.length) { document.removeEventListener("keydown", esc3); openOrder(list[j], list, j); } };
@@ -527,21 +527,21 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     $("ovfp").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? OV.chips.add(i.dataset.k) : OV.chips.delete(i.dataset.k); OV.pg = 0; drawOv(); });
     $("ovfc").onclick = () => { OV.chips.clear(); OV.pg = 0; drawOv(); };
     { // summary strip
-      const tot = rs.reduce((a, o) => a + o.v, 0), cos = new Map(); rs.forEach(o => { const c = cos.get(o.s) || { n: o.n, s: o.s, v: 0, k: 0 }; c.v += o.v; c.k++; cos.set(o.s, c); });
-      const big = rs.reduce((b, o) => !b || o.v > b.v ? o : b, null), szs = rs.map(o => o.sz).filter(x => x != null).sort((a, b) => a - b);
-      const med = szs.length ? szs[Math.floor(szs.length / 2)] : null, strong = rs.filter(o => (o.sz || 0) >= 20).length;
+      const lv = rs.filter(o => o.st !== "cancelled"), tot = lv.reduce((a, o) => a + o.v, 0), cos = new Map(); lv.forEach(o => { const c = cos.get(o.s) || { n: o.n, s: o.s, v: 0, k: 0 }; c.v += o.v; c.k++; cos.set(o.s, c); });
+      const big = lv.reduce((b, o) => !b || o.v > b.v ? o : b, null), szs = lv.map(o => o.sz).filter(x => x != null).sort((a, b) => a - b);
+      const med = szs.length ? szs[Math.floor(szs.length / 2)] : null, strong = lv.filter(o => (o.sz || 0) >= 20).length;
       const top = [...cos.values()].sort((a, b) => b.v - a.v).slice(0, 5), hi = top.length ? top[0].v : 1;
       const cell = (t, v, sub) => `<div><small>${t}</small><b>${v}</b>${sub ? `<i>${sub}</i>` : ""}</div>`;
-      $("ovsum").innerHTML = rs.length ? `<div class="ovl"><b>${rs.length.toLocaleString("en-IN")} orders</b> · ${crs(tot)} · ${cos.size} companies · ${strong} big for the company (20%+ of revenue)</div>` : "";
+      $("ovsum").innerHTML = rs.length ? `<div class="ovl"><b>${lv.length.toLocaleString("en-IN")} orders</b> · ${crs(tot)} · ${cos.size} companies · ${strong} big for the company (20%+ of revenue)${rs.length > lv.length ? ` · ${rs.length - lv.length} cancelled, not counted` : ""}</div>` : "";
           }
     { // this week's biggest orders + repeat customers
       const wkc = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10), mcm = +$("ovmc").value || 0;
-      const wk = (ORD || []).filter(o => o.d >= wkc && o.v && (o.m || 0) >= mcm).sort((a, b) => b.v - a.v).slice(0, 5);
-      const cc = {}; rs.forEach(o => { const c = o.cl && o.cl.trim(); if (!c || /not mentioned|^(domestic|international|overseas)\b|^(a|an)\s|(client|customer|partner)s?$|developer|company based/i.test(c)) return; (cc[c] = cc[c] || { k: 0, v: 0 }); cc[c].k++; cc[c].v += o.v; });
+      const wk = (ORD || []).filter(o => o.st !== "cancelled" && o.d >= wkc && o.v && (o.m || 0) >= mcm).sort((a, b) => b.v - a.v).slice(0, 5);
+      const cc = {}; rs.filter(o => o.st !== "cancelled").forEach(o => { const c = o.cl && o.cl.trim(); if (!c || /not mentioned|^(domestic|international|overseas)\b|^(a|an)\s|(client|customer|partner)s?$|developer|company based/i.test(c)) return; (cc[c] = cc[c] || { k: 0, v: 0 }); cc[c].k++; cc[c].v += o.v; });
       const rc = Object.entries(cc).filter(e => e[1].k >= 3).sort((a, b) => b[1].k - a[1].k || b[1].v - a[1].v).slice(0, 6);
       const cu = Object.entries(cc).sort((x, y) => y[1].v - x[1].v).slice(0, 5);
       const bar = (e, w, val, sub) => `<div class="lbr" data-c="${esc(e[0])}" title="Show only ${esc(e[0])}"><span class="nm">${esc(e[0])}</span><i style="width:${Math.max(3, w).toFixed(0)}%"></i><u>${val}<small>${sub}</small></u></div>`;
-      const co = new Map(); rs.forEach(o => { const c = co.get(o.s) || { n: o.n, s: o.s, v: 0, k: 0 }; c.v += o.v; c.k++; co.set(o.s, c); });
+      const co = new Map(); rs.filter(o => o.st !== "cancelled").forEach(o => { const c = co.get(o.s) || { n: o.n, s: o.s, v: 0, k: 0 }; c.v += o.v; c.k++; co.set(o.s, c); });
       const tc = [...co.values()].sort((a, b) => b.v - a.v).slice(0, 5);
       const barS = (c, w) => `<div class="lbr" data-s="${esc(c.s)}" title="Show only ${esc(c.n)}"><span class="nm">${esc(c.n)}</span><i style="width:${Math.max(3, w).toFixed(0)}%"></i><u>${crs(c.v)}<small>${c.k} order${c.k > 1 ? "s" : ""}</small></u></div>`;
       const topMax = cu.length ? cu[0][1].v : 1, tcMax = tc.length ? tc[0].v : 1;
@@ -552,7 +552,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
     const th = (k, t, l) => `<th class="s ${OV.sort === k ? "on" : ""}" data-k="${k}" style="${l ? "text-align:left" : ""}">${t}${OV.sort === k ? (OV.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
     const rp = v => v == null ? '<span class="muted">–</span>' : `<span class="rp ${v >= 20 ? "h" : v >= 5 ? "m" : "l"}">${v.toFixed(v < 10 ? 1 : 2)}%</span>`;
     $("ovt").innerHTML = `<thead><tr>${th("n", "Company", 1)}${th("v", "Order value")}${th("sz", "% of revenue")}${th("sz", "Size", 1)}${th("ty", "Order type", 1)}${th("d", "Date")}${th("mo", "Duration")}${th("ann", "Annual value")}${th("rev", "Company revenue")}${th("m", "Market cap")}${th("d1", "Next day")}<th style="text-align:left">Tags</th><th>PDF</th><th style="text-align:left">Customer</th></tr></thead><tbody>` +
-      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td class="up"><b style="font-size:15px">${crs(o.v)}</b></td><td class="pc">${pctTxt(o)}</td><td style="text-align:left">${sizeHtml(o)}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : NM}</td><td>${crs(o.ann)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td style="text-align:left">${extraTags(o)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td><td style="text-align:left">${o.cl ? esc(o.cl) : NM}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td></tr>`).join("") || `<tr><td colspan="14" class="muted pad">${sz && OV.maxSz < sz ? `No single order is ${sz}% of revenue or more in this period. The biggest is <b>${OV.maxSz.toFixed(0)}%</b>. <a href="#" id="clrsz">Clear the size filter</a>. (This filter looks at one order at a time; the Company view adds a company’s orders together.)` : "No orders fit these filters."}</td></tr>`) + "</tbody>";
+      (rs.slice(OV.pg * OV.ps, OV.pg * OV.ps + OV.ps).map((o, ri) => `<tr data-i="${OV.pg * OV.ps + ri}"><td style="text-align:left"><a href="${MM.stockUrl(o.s)}" onclick="event.stopPropagation()" title="Open company page"><b>${esc(o.n)}</b></a><small class="muted" style="display:block">NSE: ${esc(o.s)}</small></td><td class="up"><b style="font-size:15px" class="${o.st === "cancelled" ? "cxv" : ""}">${crs(o.v)}</b>${o.st ? `<div>${MM.ost(o)}</div>` : ""}</td><td class="pc">${pctTxt(o)}</td><td style="text-align:left">${sizeHtml(o)}</td><td style="text-align:left">${o.ty}</td><td>${fmtDate(o.d)}</td><td>${o.mo ? (o.mo >= 24 ? Math.round(o.mo / 12 * 10) / 10 + " years" : Math.round(o.mo) + " months") : NM}</td><td>${crs(o.ann)}</td><td>${o.rev ? crs(o.rev) : "–"}</td><td>${o.m ? crs(o.m) : "–"}</td><td class="${cls(o.d1)}">${o.d1 == null ? "–" : pct(o.d1)}</td><td style="text-align:left">${extraTags(o)}</td><td>${o.src ? `<a href="${esc(o.src)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">PDF ↗</a>` : ""}</td><td style="text-align:left">${o.cl ? esc(o.cl) : NM}${o.w ? `<small class="muted ws" title="${esc(o.w)}">${esc(o.w.length > 120 ? o.w.slice(0, 117) + "…" : o.w)}</small>` : ""}</td></tr>`).join("") || `<tr><td colspan="14" class="muted pad">${sz && OV.maxSz < sz ? `No single order is ${sz}% of revenue or more in this period. The biggest is <b>${OV.maxSz.toFixed(0)}%</b>. <a href="#" id="clrsz">Clear the size filter</a>. (This filter looks at one order at a time; the Company view adds a company’s orders together.)` : "No orders fit these filters."}</td></tr>`) + "</tbody>";
     $("ovt").querySelectorAll("tr").forEach(tr => [...tr.children].forEach((c, i) => { if (OVH.has(i)) c.style.display = "none"; }));
     $("ovt").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => openOrder(OV.rows[+tr.dataset.i], OV.rows, +tr.dataset.i));
     if ($("clrsz")) $("clrsz").onclick = e => { e.preventDefault(); $("ovsz").value = ""; OV.pg = 0; drawOv(); };
@@ -570,7 +570,7 @@ th.s{cursor:pointer;user-select:none;white-space:nowrap}th.s:hover,th.s.on{color
   $("ovcm").onchange = e => { const i = +e.target.dataset.i; e.target.checked ? OVH.delete(i) : OVH.add(i); localStorage.setItem("mm-ob-ovh5", JSON.stringify([...OVH])); drawOv(); };
   $("ovcb").onclick = e => { e.stopPropagation(); $("ovcm").hidden = !$("ovcm").hidden; $("ovfp").hidden = true; };
   $("ovfb").onclick = e => { e.stopPropagation(); $("ovfp").hidden = !$("ovfp").hidden; $("ovcm").hidden = true; };
-  $("ovcsv").onclick = () => dl("orders.csv", ["Symbol", "Company", "Customer", "Date", "Value (Cr)", "Annual value (Cr)", "Order size %", "Next day %", "Filing"], OV.rows.map(o => [o.s, o.n, o.cl, o.d, o.v, Math.round(o.ann * 10) / 10, o.sz == null ? "" : o.sz.toFixed(1), o.d1, o.src]));
+  $("ovcsv").onclick = () => dl("orders.csv", ["Symbol", "Company", "Customer", "Date", "Value (Cr)", "Annual value (Cr)", "Order size %", "Next day %", "Filing", "Status", "Was (Cr)"], OV.rows.map(o => [o.s, o.n, o.cl, o.d, o.v, Math.round(o.ann * 10) / 10, o.sz == null ? "" : o.sz.toFixed(1), o.d1, o.src, o.st, o.was]));
   $("ovrf").onclick = () => { ORD = OLD = null; OV.f = 0; drawOv(); };
 
   // ---- compare

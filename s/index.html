@@ -9,8 +9,8 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/nav.css?v=6aeec860">
-<link rel="stylesheet" href="../assets/mm.css?v=9887086e">
+<link rel="stylesheet" href="../assets/nav.css?v=1e07fcd4">
+<link rel="stylesheet" href="../assets/mm.css?v=4124c663">
 <style>
 .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;padding:20px 0 14px}
 .tl{display:flex;gap:14px;align-items:flex-start}.tr{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
@@ -158,7 +158,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=dbcd95e0"></script>
+<script src="../assets/mm.js?v=61d7f1c3"></script>
 <script src="../assets/mmchart.js?v=d2f78414"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
@@ -290,7 +290,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     // our own full chart (assets/mmchart.js): candles, volume, 50/200-day, order + result markers.
     // Stocks without a chart file (very new or illiquid) keep the simple 1-year line above.
     const cmarks = [], clines = [];
-    (c.orders || []).forEach(o => o.date && cmarks.push({ date: String(o.date).slice(0, 10), kind: "order", text: "Order" + (o.value_cr ? " " + crs(o.value_cr) : "") }));
+    (c.orders || []).forEach(o => o.date && cmarks.push({ date: String(o.date).slice(0, 10), kind: "order", text: (o.st === "cancelled" ? "Cancelled order" : "Order") + (o.value_cr ? " " + crs(o.value_cr) : "") }));
     (c.results || []).forEach(o => o.filed && cmarks.push({ date: String(o.filed).slice(0, 10), kind: "result", text: "Result" + (o.rating ? " · " + MM.rtName(o.rating) : "") }));
     const copt = { sym: c.sym, name: c.name, ex: "NSE", lines: clines, marks: cmarks, range: "1Y" };
     const fallback = () => { const m = document.getElementById("mmchart"); if (m) m.remove();
@@ -967,11 +967,11 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     });
     os.sort((x, y) => String(y.date) < String(x.date) ? -1 : 1);
     if (!os.length) return `<h2>Order wins</h2><div class="empty">NSE has no order announcements on record for this company, from 2005 to today. Only companies that announce orders to the exchange have entries here.</div>`;
-    const tot = os.reduce((s, o) => s + (o.value_cr || 0), 0);
-    return `<h2>Order wins <small>${os.length} since ${String(os[os.length - 1].date || "").slice(0, 4)} · ${crs(tot)} in all</small></h2>
+    const tot = os.reduce((s, o) => s + (o.st === "cancelled" ? 0 : o.value_cr || 0), 0);
+    return `<h2>Order wins <small>${os.length} since ${String(os[os.length - 1].date || "").slice(0, 4)} · ${crs(tot)} in all${os.some(o => o.st === "cancelled") ? ` · ${os.filter(o => o.st === "cancelled").length} cancelled, not counted` : ""}</small></h2>
       ${(() => { const ys = [...new Set(os.map(o => String(o.date).slice(0, 4)))]; return ys.length > 1 ? `<div class="fyt" id="oyr"><button class="fyb on" data-oy="all">All ${os.length}</button>${ys.map(y => `<button class="fyb" data-oy="${y}">${y}</button>`).join("")}</div>` : ""; })()}
-      ${os.map(o => `<div class="item" data-oy="${String(o.date).slice(0, 4)}"><div class="amt">${o.value_cr == null ? "–" : crs(o.value_cr)}</div><div class="main">
-        <b>${esc(o.client || "Order win")}</b>${o.work ? `<div class="sub">${esc(o.work)}</div>` : ""}
+      ${os.map(o => `<div class="item" data-oy="${String(o.date).slice(0, 4)}"><div class="amt"><span class="${o.st === "cancelled" ? "cxv" : ""}">${o.value_cr == null ? "–" : crs(o.value_cr)}</span></div><div class="main">
+        <b>${esc(o.client || "Order win")}</b> ${MM.ost(o)}${o.work ? `<div class="sub">${esc(o.work)}</div>` : ""}
         <div class="meta"><span>${fmtDate(o.date)}</span>${o.pct != null ? `<span>${o.pct}% of yearly revenue</span>` : ""}
           ${o.source ? `<a href="${esc(o.source)}" target="_blank" rel="noopener">Filing</a>` : ""}
           ${o.url ? MM.shareBtn(o.url, `${name || ""} wins ${crs(o.value_cr)} order${o.client ? " from " + o.client : ""} | Market Mint`, "Share") : ""}</div></div></div>`).join("")}

@@ -10,8 +10,8 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/nav.css?v=6aeec860">
-<link rel="stylesheet" href="assets/mm.css?v=9887086e">
+<link rel="stylesheet" href="assets/nav.css?v=1e07fcd4">
+<link rel="stylesheet" href="assets/mm.css?v=4124c663">
 <style>
 .lay{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-top:18px;align-items:start}
 @media (max-width:960px){
@@ -67,7 +67,7 @@
 </style>
 </head>
 <body data-root="./">
-<script src="assets/mm.js?v=dbcd95e0"></script>
+<script src="assets/mm.js?v=61d7f1c3"></script>
 <main class="wrap">
 <div class="lay">
   <div>
@@ -232,9 +232,9 @@
   };
   if (od) {
     document.getElementById("ord").innerHTML = od.orders.slice(0, 6).map(o => `<a href="${stockUrl(o.s)}">${co(o.s, o.n, o.lg, esc(who(o)), false)}
-      <span class="rt"><b>${crs(o.v)}</b><span class="muted">${[fmtShort(o.d), o.pr != null ? o.pr + "% of rev." : ""].filter(Boolean).join(" · ")}</span></span></a>`).join("") || empty;
+      <span class="rt"><b class="${o.st === "cancelled" ? "cxv" : ""}">${crs(o.v)}</b>${MM.ost(o)}<span class="muted">${[fmtShort(o.d), o.pr != null ? o.pr + "% of rev." : ""].filter(Boolean).join(" · ")}</span></span></a>`).join("") || empty;
     const wk = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), seen = new Set();
-    const big = od.orders.filter(o => (o.d || "") >= wk && o.pr != null && o.pr >= 5).sort((a, b) => b.pr - a.pr)
+    const big = od.orders.filter(o => o.st !== "cancelled" && (o.d || "") >= wk && o.pr != null && o.pr >= 5).sort((a, b) => b.pr - a.pr)
       .filter(o => !seen.has(o.s) && seen.add(o.s)).slice(0, 3);
     if (big.length) {
       document.getElementById("bigp").hidden = false;
