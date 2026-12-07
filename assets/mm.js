@@ -257,6 +257,10 @@
     // wait for the whole page: pages with their own (versioned) mmsync.js tag must not also get an old cached copy
     const addSync = () => { if (!window.MMSync && !document.querySelector('script[src*="mmsync.js"]')) { const sc = document.createElement("script"); sc.src = ROOT + "assets/mmsync.js"; document.head.appendChild(sc); } };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addSync); else addSync();
+    // the Products menu must stay on the screen (on tablets it spilled 90px off the right edge)
+    tb.addEventListener("click", () => requestAnimationFrame(() => { if (tm.hidden) return; tm.style.marginLeft = "";
+      const over = tm.getBoundingClientRect().right - (document.documentElement.clientWidth - 12);
+      if (over > 0) tm.style.marginLeft = -over + "px"; }));
     attachSearch(h.querySelector(".hs input"));
     // phone bottom bar: 4 main sections + More
     const main = TABS.slice(0, 4), rest = TABS.slice(4);

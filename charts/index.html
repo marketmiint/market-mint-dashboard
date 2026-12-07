@@ -58,7 +58,7 @@ select.bt{padding-right:6px}
 .clg .ev>span{display:inline-flex;align-items:center;margin:0 6px 0 0;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:600;cursor:pointer}
 #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;z-index:6;background:var(--card);text-align:center;padding:20px}
 #msg[hidden]{display:none}
-.hint{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:#111827;color:#fff;padding:7px 12px;border-radius:9px;font-size:12.5px;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap}
+.hint{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:#111827;color:#fff;padding:7px 12px;border-radius:9px;font-size:12.5px;z-index:7;pointer-events:none;opacity:0;transition:opacity .2s;width:max-content;max-width:calc(100% - 24px);text-align:center}
 .hint.on{opacity:.92}
 /* side panel: events */
 .cside{width:var(--sw,330px);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;flex:none;background:var(--card);position:relative;animation:slin .18s ease-out}
@@ -185,7 +185,7 @@ body.popped #po{display:none}
 .hdl-t{top:3px;left:50%;transform:translateX(-50%);width:44px;height:4px}
 .hdl-b{bottom:34px;left:50%;transform:translateX(-50%);width:44px;height:4px}
 .hdl-l{left:3px;top:50%;transform:translateY(-50%);width:4px;height:44px}
-.hdl-r{right:3px;top:50%;transform:translateY(-50%);width:4px;height:44px}
+.hdl-r{right:3px;top:50%;transform:translateY(-50%);width:4px;height:44px}.hdl-r::before{right:-3px}   /* its click area stuck 4px off the screen */
 .cp.h-t .ctop,.cp.h-l .ctools,.cp.h-b .cbot,.cp.h-r .crail,.cp.h-r .cside{display:none!important}
 .cp.h-b .hdl-b{bottom:4px}
 .dbar{top:20px}
@@ -373,7 +373,7 @@ body.popped #po{display:none}
 </head>
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
-<script src="../assets/mm.js?v=601fb349"></script>
+<script src="../assets/mm.js?v=e81916db"></script>
 <script src="../assets/mmsync.js?v=fa5591ec"></script>
 <script src="../assets/mmchart.js?v=fe36e06f"></script>
 <script src="../assets/klc.js"></script>
@@ -781,6 +781,8 @@ body.popped #po{display:none}
         else rows.push({ k, t: x.t, o: x.o ?? x.c, h: x.h ?? x.c, l: x.l ?? x.c, c: x.c, v: x.v || 0 }); }
     }
     let out = rows.map(x => ({ timestamp: ts(x.t), open: x.o ?? x.c, high: x.h ?? Math.max(x.o, x.c), low: x.l ?? Math.min(x.o, x.c), close: x.c, volume: x.v || 0 }));
+    // one-price days (share locked at its limit: open = close) are coloured by the move from the day before, not grey
+    for (let i = 1; i < out.length; i++) { const k = out[i], p = out[i - 1].close; if (k.open === k.close && k.close !== p) k.open = k.close * (k.close > p ? 1 - 1e-9 : 1 + 1e-9); }
     if (SPAN > 1) {                       // N candles in one (2D, 2W, 3M, 12M = yearly), counted from the first candle
       const g = []; out.forEach((k, i) => { const j = Math.floor(i / SPAN), p = g[j];
         if (!p) g[j] = Object.assign({}, k); else { p.high = Math.max(p.high, k.high); p.low = Math.min(p.low, k.low); p.close = k.close; p.volume += k.volume; p.timestamp = k.timestamp; } });
