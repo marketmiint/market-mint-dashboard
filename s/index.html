@@ -686,6 +686,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
 
   // Screener-style P&L rows (oldest column first). per = [{label, d, yoy, qoq, y3, old}]; arrows open the extra rows under a line.
   const sameBasis = (a, b) => a && b && (a.nature || null) === (b.nature || null) ? b : null;   // growth is only worked out between filings of the same kind
+  const esc4 = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const whyAttr = w => ` data-why="${esc4("January–March is blank: " + w + ".")}"`;
   function pnlBody(per, quarterly, bank, lend) {
     const last = per.length ? per[per.length - 1].d : {};
     const L = bank || !!lend;   // lenders are flagged by the server (finance industries only), not guessed from interest cost
@@ -728,7 +730,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
         else if (u === "%") h = v.toFixed(1);
         else h = u === "Cr" && Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-IN") : Number(v).toLocaleString("en-IN", { minimumFractionDigits: 1, maximumFractionDigits: u === "₹" ? 2 : 1 });
         const c = (p.old ? "qold " : "") + (o.col && v != null ? cls(v) : "");
-        return `<td${c ? ` class="${c.trim()}"` : ""}${p.old ? " hidden" : ""}>${h}</td>`; }).join("");
+        const w = h !== "–" ? "" : p.d.nil ? whyAttr(p.d.nil) : p.d.calc && u === "₹" ? ` data-why="EPS is not worked out for this quarter: the number of shares can change during a year."` : "";
+        return `<td${c ? ` class="${c.trim()}"` : ""}${p.old ? " hidden" : ""}${w}>${h}</td>`; }).join("");
       return `<tr class="${o.b ? "b " : ""}${o.sub ? "sub" : ""}${o.g ? " g" + o.g : ""}"${o.par ? ` data-par="${o.par}" hidden` : ""}><td>${t}${o.g && quarterly ? ` <span class="gl">${o.g === "y" ? "YoY" : "QoQ"}</span>` : ""} <u>${u}</u>${o.kids ? `<button class="chev" data-k="${o.kids}" aria-label="Show more rows">${chev}</button>` : ""}</td>${cells}</tr>`;
     }).join("");
   }
@@ -742,6 +745,10 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const by = Object.fromEntries(qs.map(q => [q.q, q]));
     const yago = q => by[(+q.slice(0, 4) - 1) + q.slice(4)];
     // quarters run left (oldest) to right (newest); only the latest 12 show until "Show all"
+    // a March quarter NSE has no usable filing for still gets its own (blank) column, with the reason on hover
+    const holes = Object.entries(h.gaps || {}).filter(([d]) => d > qs[0].q && d < qs[qs.length - 1].q && !by[d]);
+    const real = qs.length;
+    qs = qs.concat(holes.map(([d, why]) => ({ q: d, nil: why, nature: (qs.find(x => x.q > d) || {}).nature }))).sort((a, b) => a.q < b.q ? -1 : 1);
     const cols = qs.map((q, i) => {
       const p = sameBasis(q, yago(q.q)), sy = p && p.sales ? (q.sales / p.sales - 1) * 100 : null, py = p && p.pat && p.pat > 0 && q.pat != null ? (q.pat / p.pat - 1) * 100 : null;
       const opm = q.op != null && q.sales ? q.op / q.sales * 100 : null;
@@ -750,7 +757,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       return { q, sy, py, opm, sq: pv ? g(q.sales, pv.sales) : null, oq: pv ? g(q.op, pv.op) : null, pq: pv ? g(q.pat, pv.pat) : null, old: i < qs.length - 12 };
     });
     const hid = c => c.old ? ` class="qold" hidden` : "";
-    const cell = (c, v, k) => `<td${c.old ? " hidden" : ""} class="${c.old ? "qold " : ""}${k || ""}">${v}</td>`;
+    const cell = (c, v, k) => `<td${c.old ? " hidden" : ""}${c.q.nil ? whyAttr(c.q.nil) : ""} class="${c.old ? "qold " : ""}${k || ""}">${v}</td>`;
     const line = (title, f) => `<tr><td>${title}</td>${cols.map(c => f(c)).join("")}</tr>`;
     const gr = (q, p, f) => p && p[f] != null && p[f] > 0 && q[f] != null ? (q[f] / p[f] - 1) * 100 : null;
     cols.forEach((c, i) => { const pv = i ? cols[i - 1].q : null, y = sameBasis(c.q, yago(c.q.q)), q = c.q;
@@ -764,13 +771,13 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       line("Net margin", c => cell(c, c.nm == null ? "–" : c.nm.toFixed(1) + "%")), line("EPS growth YoY", c => cell(c, pct(c.ey), cls(c.ey))),
     ].join("");
     const mixed = new Set(qs.map(x => x.nature || null)).size > 1, tg = n => mixed && n === "stan" ? `<sup title="Standalone figures">S</sup>` : "";
-    const thead = `<thead><tr><th>Quarter</th>${cols.map(c => `<th${hid(c)}>${qlabel(c.q.q)}${tg(c.q.nature)}</th>`).join("")}</tr></thead>`;
-    return `<h2>Quarterly results <span class="qh"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div> <small>${qs.length} quarters · ₹ Cr</small></span></h2>
+    const thead = `<thead><tr><th>Quarter</th>${cols.map(c => `<th${hid(c)}${c.q.nil ? ` title="${esc4(c.q.nil)}"` : ""}>${qlabel(c.q.q)}${tg(c.q.nature)}${c.q.calc ? `<sup title="Worked out: full year minus the April to December quarters">C</sup>` : ""}</th>`).join("")}</tr></thead>`;
+    return `<h2>Quarterly results <span class="qh"><div class="seg" id="qv"><button data-v="n" class="on">Numbers</button><button data-v="p">Percentage</button></div> <small>${real} quarters · ₹ Cr</small></span></h2>
       <div class="qchart" id="qchart">${qcInner(qs)}</div>
       <div class="tscroll qtable pln" id="qtn" data-g="y"><table>${thead}<tbody>${rows}</tbody></table></div>
       <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
-      ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${qs.length} quarters</button>` : ""}
-      <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, revenue = interest earned, financing profit = profit before provisions (after other income) and expenses = operating expenses. For NBFCs and other lenders, financing profit = revenue minus interest and other expenses (before other income and depreciation). For insurers, operating profit = profit before tax and other income (after interest cost)."}</div>`;
+      ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${real} quarters</button>` : ""}
+      <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, revenue = interest earned, financing profit = profit before provisions (after other income) and expenses = operating expenses. For NBFCs and other lenders, financing profit = revenue minus interest and other expenses (before other income and depreciation). For insurers, operating profit = profit before tax and other income (after interest cost)."}${qs.some(x => x.calc) ? " C = the company's full-year filing minus its April to December quarters (NSE has no separate January–March filing)." : ""}</div>`;
   }
 
 
