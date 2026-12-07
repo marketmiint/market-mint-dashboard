@@ -24,7 +24,7 @@
     s.onload = () => ok(window.LightweightCharts); s.onerror = () => no(new Error("chart library did not load"));
     document.head.appendChild(s);
   }));
-  const DATA = () => (window.MM && MM.DATA) || "https://raw.githubusercontent.com/marketmiint/market-mint-dashboard/data/";
+  const DATA = () => (window.MM && MM.DATA) || "https://raw.githubusercontent.com/marketmiint/marketmiint.github.io/data/";
   const getJ = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   const dayNum = s => Math.round(Date.parse(s + "T00:00:00Z") / 86400000);
   const dayStr = n => new Date(n * 86400000).toISOString().slice(0, 10);

@@ -5,7 +5,7 @@
   const ROOT = new URL("../", ME.src).href;                  // site root, absolute
   const ON_PAGES = location.hostname.endsWith("github.io");
   // big daily files live on the repo's "data" branch (force-pushed, so they never bloat the site)
-  const DATA = ON_PAGES ? "https://raw.githubusercontent.com/marketmiint/market-mint-dashboard/data/" : ROOT + "_data/";
+  const DATA = ON_PAGES ? "https://raw.githubusercontent.com/marketmiint/marketmiint.github.io/data/" : ROOT + "_data/";
   const TG = "https://t.me/addlist/nbJ1it_56oo0MzM1";
   if (!document.querySelector('link[href*="assets/nav.css"]')) {
     const l = document.createElement("link"); l.rel = "stylesheet"; l.href = ROOT + "assets/nav.css"; document.head.appendChild(l);
@@ -57,13 +57,13 @@
   // ---------- live prices: site/live_prices.py on the server pushes NSE's last price + day % for every stock
   // and index every 2 minutes in market hours to the repo's one-file "live" branch. They replace the last close
   // wherever a price is shown; stages, pivots, charts and the safety light stay end-of-day.
-  const LIVE_URL = "https://raw.githubusercontent.com/marketmiint/market-mint-dashboard/live/live.json";
+  const LIVE_URL = "https://raw.githubusercontent.com/marketmiint/marketmiint.github.io/live/live.json";
   let liveP = null, liveD = null, liveUsed = false, pollT = null;
   const liveSubs = [], liveObjs = [];
   // GitHub's API serves the newest file within ~1 minute (raw.githubusercontent caches it ~5 min). Each visitor
   // may make 60 API calls an hour (unchanged answers, 304, are free), so a copy from the last minute is reused
   // across pages and the old raw link is the fallback when the limit is hit.
-  const LIVE_API = "https://api.github.com/repos/marketmiint/market-mint-dashboard/contents/live.json?ref=live";
+  const LIVE_API = "https://api.github.com/repos/marketmiint/marketmiint.github.io/contents/live.json?ref=live";
   const okL = L => L && L.s && L.t ? L : null;
   const fetchRaw = () => fetch(LIVE_URL + "?m=" + Math.floor(Date.now() / 60000), { cache: "no-cache" })
     .then(r => r.ok ? r.json() : null).then(okL).catch(() => null);
