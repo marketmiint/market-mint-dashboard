@@ -51,6 +51,10 @@ h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
 .sg-rk .nm{display:flex;align-items:center;gap:6px;min-width:0}.sg-rk .nm i{flex:none;width:9px;height:9px;border-radius:2px}.sg-rk .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sg-rk .tr{background:var(--soft);border-radius:4px;height:14px}.sg-rk .tr div{height:100%;border-radius:4px}
 .sg-rk .v{text-align:right;font-variant-numeric:tabular-nums}.sg-rk .y{text-align:center;font-size:12.5px;padding:2px 6px;border-radius:99px;background:var(--soft)}
+.sg-sw{display:flex;justify-content:flex-end;padding:12px 14px 0}
+.sg-geo{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;align-items:center}.sg-geo>svg{width:100%;display:block}.sg-geo .tt td{font-weight:700}
+@media (max-width:800px){.sg-geo{grid-template-columns:minmax(0,1fr)}.sg-geo>svg{max-width:210px;margin:0 auto}}
+@media (max-width:640px){.sg-geo .sg-t th,.sg-geo .sg-t td{padding:7px 8px}.sg-geo .sg-t th:first-child,.sg-geo .sg-t td:first-child{min-width:112px;max-width:130px}}
 .sg-tot{font-size:12.5px;color:var(--muted);text-align:right}
 @media (max-width:640px){.sg-rk{grid-template-columns:minmax(80px,120px) 1fr 62px;gap:8px}.sg-rk .y{display:none}}
 @media (max-width:640px){.sg-top{grid-template-columns:minmax(0,1fr)}.sg-top>div:first-child{display:flex;justify-content:center}}
@@ -471,12 +475,63 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     }
     return `<h2>Business segments <small>from the company's own filings</small></h2><div class="pad"><p class="sg-note" style="margin:2px 0 8px">${note}</p>${chart}</div>`;
   }
+  // ---- sales by country / region: donut + table (data built by site/geo.py from the annual report)
+  function geography(g, name) {
+    const dash = why => `<span class="dsh" title="${esc(why)}" style="cursor:help;border-bottom:1px dotted currentColor;color:var(--muted)">–</span>`;
+    const extra = g.countries ? ` ${esc(name)} says it sells in ${g.countries} ${g.countries === 1 ? "country" : "countries"} (sustainability report).` : "";
+    if (!(g.rows || []).length) return `<p class="sg-note" style="margin:2px 0">No India and overseas split that adds up to the revenue was found in the annual report of ${esc(name)}, so none is shown.${extra}</p>`;
+    const pctOnly = g.src === "brsr", years = g.fy.map(String), cur = years[years.length - 1], prev = String(+cur - 1);
+    const rows = g.rows.map((r, i) => ({ name: r.name, v: (pctOnly ? r.p : r.v) || {}, col: SEGCOL[i % SEGCOL.length] }));
+    const sum = y => rows.reduce((a, r) => a + (r.v[y] || 0), 0), tot = sum(cur) || 1;
+    const home = rows.find(r => r.name === "India"), big = rows.slice().sort((a, b) => (b.v[cur] || 0) - (a.v[cur] || 0))[0];
+    const midLabel = home ? "Outside India" : big.name.length > 17 ? big.name.slice(0, 16) + "…" : big.name;
+    const mid = (home ? 100 - (home.v[cur] || 0) / tot * 100 : (big.v[cur] || 0) / tot * 100).toFixed(0) + "%";
+    let ang = -Math.PI / 2, arcs = "";
+    rows.filter(r => r.v[cur] > 0).forEach(r => {
+      const f = r.v[cur] / tot, a2 = ang + f * 2 * Math.PI, big2 = f > 0.5 ? 1 : 0, pt = (rad, a) => (100 + rad * Math.cos(a)).toFixed(2) + " " + (100 + rad * Math.sin(a)).toFixed(2), t = `<title>${esc(r.name)}: ${(f * 100).toFixed(1)}%</title>`;
+      arcs += f > 0.9995 ? `<circle cx="100" cy="100" r="74" fill="none" stroke="${r.col}" stroke-width="32">${t}</circle>` : `<path d="M${pt(90, ang)}A90 90 0 ${big2} 1 ${pt(90, a2)}L${pt(58, a2)}A58 58 0 ${big2} 0 ${pt(58, ang)}Z" fill="${r.col}">${t}</path>`;
+      ang = a2; });
+    const donut = `<svg viewBox="0 0 200 200" role="img" aria-label="Sales by market"><g>${arcs}</g><text x="100" y="94" text-anchor="middle" style="font-size:12px;fill:var(--muted)">${esc(midLabel)}</text><text x="100" y="118" text-anchor="middle" style="font-size:24px;font-weight:800;fill:var(--ink)">${mid}</text><text x="100" y="134" text-anchor="middle" style="font-size:10px;fill:var(--muted)">FY${cur.slice(2)}</text></svg>`;
+    const sign = (v, unit) => `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}${unit}</span>`;
+    let head, body;
+    if (pctOnly) {
+      head = `<tr><th>Market (% of sales)</th>${years.map(y => `<th>FY${y.slice(2)}</th>`).join("")}</tr>`;
+      body = rows.map(r => `<tr><td><i class="d" style="background:${r.col}"></i>${esc(r.name)}</td>${years.map(y => `<td>${r.v[y] != null ? r.v[y].toFixed(1) + "%" : dash("Not given in that year's sustainability report.")}</td>`).join("")}</tr>`).join("");
+    } else {
+      const hasPrev = rows.some(r => r.v[prev] != null);
+      // longest span every market can be compared over (at least 3 years)
+      const base = years.find(y => +cur - +y >= 3 && rows.every(r => r.v[y] != null)) || years.find(y => +cur - +y >= 3);
+      const n = base ? +cur - +base : 0, m = v => Math.round(v).toLocaleString("en-IN");
+      const g1 = (now, was) => was > 0 && now != null ? sign((now / was - 1) * 100, "%") : dash("Growth is not shown: this market was not reported on the same basis a year earlier.");
+      const cg = (now, was) => was > 0 && now > 0 ? sign((Math.pow(now / was, 1 / n) - 1) * 100, "%") : dash(base ? "Not reported under this name in FY" + base.slice(2) + "." : "Needs at least 3 years of the same market split.");
+      head = `<tr><th>Market (₹ Cr)</th>${hasPrev ? `<th>FY${prev.slice(2)}</th>` : ""}<th>FY${cur.slice(2)}</th><th>Share</th><th>1 year</th>${base ? `<th>${n}-yr CAGR</th>` : ""}</tr>`;
+      const line = (label, v, share, cl) => `<tr${cl || ""}><td>${label}</td>${hasPrev ? `<td>${v[prev] != null ? m(v[prev]) : dash("This market was not reported under this name in FY" + prev.slice(2) + ".")}</td>` : ""}<td>${v[cur] != null ? m(v[cur]) : dash("Not reported this year.")}</td><td>${share.toFixed(1)}%</td><td>${g1(v[cur], v[prev])}</td>${base ? `<td>${cg(v[cur], v[base])}</td>` : ""}</tr>`;
+      const total = { [cur]: tot };
+      [prev, base].forEach(y => { if (y && rows.every(r => r.v[y] != null)) total[y] = sum(y); });
+      body = rows.map(r => line(`<i class="d" style="background:${r.col}"></i>${esc(r.name)}`, r.v, (r.v[cur] || 0) / tot * 100)).join("") + line("Total", total, 100, ' class="tt"');
+    }
+    const src = pctOnly ? `From the company's sustainability report, which gives only the export percentage, not amounts or countries.`
+      : `From the geographical note in the company's annual report${/^https:\/\//.test(g.report || "") ? ` (<a href="${esc(g.report)}" target="_blank" rel="noopener">open ↗</a>)` : ""}. Market names are as the company reports them.`;
+    return `<div class="sg-geo">${donut}<div class="sg-w"><table class="sg-t"><thead>${head}</thead><tbody>${body}</tbody></table></div></div><p class="sg-note">${src}${extra} Yearly figures.</p>`;
+  }
   function loadSegments(c) {
     const el = document.getElementById("seg"), t = document.querySelector('#tabs2 a[data-t="seg"]'); if (!el) return;
-    const put = html => { el.innerHTML = html; el.classList.remove("nodata"); if (t) t.classList.remove("nodata"); el.querySelectorAll(".sg-w").forEach(w => { w.scrollLeft = w.scrollWidth; }); segTip(el); };
-    // only companies with a real segment split get the section (single-segment / no NSE segment data: hidden; segFallback() above is kept in case we want it back)
-    MM.getJSON("seg/" + c.sym + ".json").then(sg => { if (sg && sg.quarterly && sg.quarterly.length) put(segments(sg)); })
-      .catch(() => {});
+    // shown when the company has a business split or a country split
+    const get = p => MM.getJSON(p).catch(() => null);
+    Promise.all([get("seg/" + c.sym + ".json"), get("geo/" + c.sym + ".json")]).then(([sg, geo]) => {
+      const hasB = !!(sg && sg.quarterly && sg.quarterly.length), hasG = !!(geo && geo.rows && geo.rows.length), name = c.name || c.sym;
+      if (!hasB && !hasG) return;
+      const views = {
+        biz: () => hasB ? segments(sg) : `<h2>Business segments</h2><div class="pad"><p class="sg-note" style="margin:2px 0">${sg && sg.single ? esc(name) + " reports a single business segment, so there is no split by business." : esc(name) + "'s filings on NSE do not carry a split by business."}</p></div>`,
+        geo: () => `<h2>Sales by country <small>from the company's own reports</small></h2><div class="pad">${geo ? geography(geo, name) : `<p class="sg-note" style="margin:2px 0">The country split for ${esc(name)} has not been collected yet.</p>`}</div>` };
+      const draw = v => {
+        el.innerHTML = `<div class="sg-sw"><div class="seg">${[["biz", "By business"], ["geo", "By country"]].map(b => `<button data-v="${b[0]}" class="${b[0] === v ? "on" : ""}">${b[1]}</button>`).join("")}</div></div>` + views[v]();
+        el.querySelectorAll(".sg-sw button").forEach(b => b.onclick = () => { try { localStorage.setItem("mm-segview", b.dataset.v); } catch (e) {} draw(b.dataset.v); });
+        el.querySelectorAll(".sg-w").forEach(w => { w.scrollLeft = v === "biz" ? w.scrollWidth : 0; }); segTip(el); };
+      let pref = null; try { pref = localStorage.getItem("mm-segview"); } catch (e) {}
+      el.classList.remove("nodata"); if (t) t.classList.remove("nodata");
+      draw(pref === "geo" && hasG ? "geo" : hasB ? "biz" : "geo");
+    });
   }
 
   // ---- which indices the stock is in
