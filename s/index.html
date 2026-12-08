@@ -373,7 +373,9 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const fm = v => v == null ? "–" : Math.round(v).toLocaleString("en-IN");
     const dash = (why) => `<span class="dsh sg-dash" title="${esc(why)}" style="cursor:help;border-bottom:1px dotted currentColor">–</span>`;
     const pc = (v, why) => v == null ? `<span class="dsh" style="color:var(--muted)" title="${esc(why || "Growth is not shown: it needs the same period a year earlier (or the previous quarter) reported on the same basis.")}">–</span>` : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
-    const qs = sg.quarters, last = sg.latest, N = qs.length;
+    const qs = sg.quarters, N = qs.length;
+    // the newest quarter that has figures (a company's latest file can leave them out)
+    const last = [...qs].reverse().find(q => sg.quarterly.some(r => r.points.some(p => p.p === q && p.rev > 0 && !p.bad))) || sg.latest;
     const rows = sg.quarterly.map((r, i) => { const m = {}; r.points.forEach(p => m[p.p] = p); return { name: r.segment, m, col: SEGCOL[i % SEGCOL.length], cur: m[last] }; });
     const tot = rows.reduce((a, r) => a + (r.cur && r.cur.rev > 0 ? r.cur.rev : 0), 0) || 1;
     // donut of the latest quarter
@@ -394,6 +396,9 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       rows.forEach(r => { const p = r.m[q]; if (!p || !(p.rev > 0) || p.bad) return; const h = p.rev / mx * (H - B - T); y -= h;
         bars += `<rect x="${x0.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.72).toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" fill="${r.col}" class="sg-b" data-n="${esc(r.name)}" data-q="${esc(qlabel(q))}" data-v="₹${fm(p.rev)} Cr" data-qoq="${p.qoq == null ? "–" : (p.qoq > 0 ? "+" : "") + p.qoq + "%"}" data-yoy="${p.yoy == null ? "–" : (p.yoy > 0 ? "+" : "") + p.yoy + "%"}" data-c="${r.col}"></rect>`; });
       if (i % 4 === (N - 1) % 4) bars += `<text x="${(x0 + bw * 0.36).toFixed(1)}" y="${H - 8}" text-anchor="middle">${qlabel(q).replace(" ", " '").replace(/ '20/, " '")}</text>`; });
+    // an empty slot must say why
+    const first = sums.findIndex(v => v > 0), empty = qs.map((q, i) => i).filter(i => i > first && !(sums[i] > 0));
+    empty.forEach(i => { bars += `<text x="${(L + i * bw + bw * 0.5).toFixed(1)}" y="${H - B - 6}" text-anchor="middle" style="cursor:help">–<title>${esc(qlabel(qs[i]))}: the company's filing on NSE has no segment figures for this quarter.</title></text>`; });
     const chart = `<div class="sg-w"><svg class="sg-bars" viewBox="0 0 ${W} ${H}" style="min-width:560px;width:100%;display:block" role="img" aria-label="Segment revenue by quarter">${bars}</svg></div>`;
     const leg = `<div class="sg-leg">${rows.map(r => `<span><i style="background:${r.col}"></i>${esc(r.name)}</span>`).join("")}</div>`;
     // table: latest quarter with QoQ / YoY / 5-year CAGR / margin
@@ -423,7 +428,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const rank = `<div class="dsec"><h3>${esc(qlabel(last))} · ranked</h3><span class="dn">₹ Cr · YoY</span></div><div class="sg-rank">${rk.map(r => { const y = r.cur.yoy; return `<div class="sg-rk"><div class="nm"><i style="background:${r.col}"></i><span title="${esc(r.name)}">${esc(r.name)}</span></div><div class="tr"><div style="width:${Math.max(r.cur.rev / rmx * 100, 1.5).toFixed(1)}%;background:${r.col}"></div></div><div class="v">${fm(r.cur.rev)}</div><div class="y">${y == null ? "–" : `<span class="${cls(y)}">${y > 0 ? "▲" : "▼"} ${Math.abs(y).toFixed(1)}%</span>`}</div></div>`; }).join("")}<div class="sg-tot">Total ₹${fm(tot)} Cr</div></div>`;
     const gaps = sg.quarterly.some(r => r.points.some(p => p.rev == null || p.bad));
     return `<h2>Business segments <small>from the company's own filings</small></h2>
-      <div class="pad">${chips}${rank}<div class="dsec"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}${leg}
+      <div class="pad">${chips}${rank}<div class="dsec"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}${leg}${empty.length ? `<p class="sg-note" style="margin-top:8px">No segment figures in the company's NSE filing for ${empty.map(i => esc(qlabel(qs[i]))).join(", ")}.</p>` : ""}${sg.pdf && sg.pdf.length ? `<p class="sg-note" style="margin-top:8px">Taken from the company's results PDF because its NSE data file left them out: ${sg.pdf.map(q => esc(qlabel(q))).join(", ")}.</p>` : ""}
       <div class="dsec"><h3>Latest quarter</h3></div>${table}
       <div class="dsec"><h3>By financial year</h3></div>${atable}
       <p class="sg-note">Segment names are exactly as the company reports them, so they differ from company to company. Revenue is before inter-segment sales are removed, so shares are of the segment total.${gaps ? " A dash means the segment was not reported on the same basis in that period (added, renamed, merged or restated), so growth is not shown." : ""}</p></div>`;
