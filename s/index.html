@@ -402,7 +402,14 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       if (i % 4 === (N - 1) % 4) bars += `<text x="${(x0 + bw * 0.36).toFixed(1)}" y="${H - 8}" text-anchor="middle">${qlabel(q).replace(" ", " '").replace(/ '20/, " '")}</text>`; });
     // an empty slot must say why
     const first = sums.findIndex(v => v > 0), empty = qs.map((q, i) => i).filter(i => i > first && !(sums[i] > 0));
-    empty.forEach(i => { bars += `<text x="${(L + i * bw + bw * 0.5).toFixed(1)}" y="${H - B - 6}" text-anchor="middle" style="cursor:help">–<title>${esc(qlabel(qs[i]))}: the company's filing on NSE has no segment figures for this quarter.</title></text>`; });
+    // quarters where the company itself says it is one business: nothing was left out
+    const one = sg.one || {}, solo = empty.filter(i => qs[i] in one), other = empty.filter(i => !(qs[i] in one));
+    const biz = n => n ? ` (${esc(n)})` : "";
+    empty.forEach(i => { bars += `<text x="${(L + i * bw + bw * 0.5).toFixed(1)}" y="${H - B - 6}" text-anchor="middle" style="cursor:help">–<title>${esc(qlabel(qs[i]))}: ${qs[i] in one ? "the company reported only one business" + biz(one[qs[i]]) + ", so it published no segment split." : "the company's filing on NSE has no segment figures for this quarter."}</title></text>`; });
+    const oneName = solo.length ? one[qs[solo[solo.length - 1]]] : "";
+    // if the split has stopped altogether, say so first: the figures below are old
+    const stopped = qs[N - 1] in one && last < qs[N - 1];
+    const top = stopped ? `<p class="sg-note" style="margin:0 0 12px;font-size:14px;color:var(--ink)"><b>The company now reports only one business${biz(one[qs[N - 1]])}</b>, so it publishes no segment split. The figures below are old: the last split was for ${esc(qlabel(last))}.</p>` : "";
     const chart = `<div class="sg-w"><svg class="sg-bars" viewBox="0 0 ${W} ${H}" style="min-width:560px;width:100%;display:block" role="img" aria-label="Segment revenue by quarter">${bars}</svg></div>`;
     const leg = `<div class="sg-leg">${rows.map(r => `<span><i style="background:${r.col}"></i>${esc(r.name)}</span>`).join("")}</div>`;
     // table: latest quarter with QoQ / YoY / 5-year CAGR / margin
@@ -432,7 +439,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const rank = `<div class="dsec"><h3>${esc(qlabel(last))} · ranked</h3><span class="dn">₹ Cr · YoY</span></div><div class="sg-rank">${rk.map(r => { const y = r.cur.yoy; return `<div class="sg-rk"><div class="nm"><i style="background:${r.col}"></i><span title="${esc(r.name)}">${esc(r.name)}</span></div><div class="tr"><div style="width:${Math.max(r.cur.rev / rmx * 100, 1.5).toFixed(1)}%;background:${r.col}"></div></div><div class="v">${fm(r.cur.rev)}</div><div class="y">${y == null ? "–" : `<span class="${cls(y)}">${y > 0 ? "▲" : "▼"} ${Math.abs(y).toFixed(1)}%</span>`}</div></div>`; }).join("")}<div class="sg-tot">Total ₹${fm(tot)} Cr</div></div>`;
     const gaps = sg.quarterly.some(r => r.points.some(p => p.rev == null || p.bad));
     return `<h2>Business segments <small>from the company's own filings</small></h2>
-      <div class="pad">${chips}${rank}<div class="dsec"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}${leg}${empty.length ? `<p class="sg-note" style="margin-top:8px">No segment figures in the company's NSE filing for ${empty.map(i => esc(qlabel(qs[i]))).join(", ")}.</p>` : ""}${sg.pdf && sg.pdf.length ? `<p class="sg-note" style="margin-top:8px">Taken from the company's results PDF because its NSE data file left them out: ${sg.pdf.map(q => esc(qlabel(q))).join(", ")}.</p>` : ""}
+      <div class="pad">${top}${chips}${rank}<div class="dsec"><h3>Revenue by quarter</h3><span class="dn">₹ Cr · hover a bar for QoQ and YoY</span></div>${chart}${leg}${solo.length ? `<p class="sg-note" style="margin-top:8px">Only one business reported${biz(oneName)}, so no split was published for ${solo.map(i => esc(qlabel(qs[i]))).join(", ")}.</p>` : ""}${other.length ? `<p class="sg-note" style="margin-top:8px">No segment figures in the company's NSE filing for ${other.map(i => esc(qlabel(qs[i]))).join(", ")}.</p>` : ""}${sg.pdf && sg.pdf.length ? `<p class="sg-note" style="margin-top:8px">Taken from the company's results PDF because its NSE data file left them out: ${sg.pdf.map(q => esc(qlabel(q))).join(", ")}.</p>` : ""}
       <div class="dsec"><h3>Latest quarter</h3></div>${table}
       <div class="dsec"><h3>By financial year</h3></div>${atable}
       <p class="sg-note">Segment names are exactly as the company reports them, so they differ from company to company. Revenue is before inter-segment sales are removed, so shares are of the segment total.${gaps ? " A dash means the segment was not reported on the same basis in that period (added, renamed, merged or restated), so growth is not shown." : ""}</p></div>`;
