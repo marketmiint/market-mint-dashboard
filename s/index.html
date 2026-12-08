@@ -493,7 +493,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       ang = a2; });
     const donut = `<svg viewBox="0 0 200 200" role="img" aria-label="Sales by market"><g>${arcs}</g><text x="100" y="94" text-anchor="middle" style="font-size:12px;fill:var(--muted)">${esc(midLabel)}</text><text x="100" y="118" text-anchor="middle" style="font-size:24px;font-weight:800;fill:var(--ink)">${mid}</text><text x="100" y="134" text-anchor="middle" style="font-size:10px;fill:var(--muted)">FY${cur.slice(2)}</text></svg>`;
     const sign = (v, unit) => `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}${unit}</span>`;
-    let head, body;
+    let head, body, foot = "";
     if (pctOnly) {
       head = `<tr><th>Market (% of sales)</th>${years.map(y => `<th>FY${y.slice(2)}</th>`).join("")}</tr>`;
       body = rows.map(r => `<tr><td><i class="d" style="background:${r.col}"></i>${esc(r.name)}</td>${years.map(y => `<td>${r.v[y] != null ? r.v[y].toFixed(1) + "%" : dash("Not given in that year's sustainability report.")}</td>`).join("")}</tr>`).join("");
@@ -508,11 +508,12 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       const line = (label, v, share, cl) => `<tr${cl || ""}><td>${label}</td>${hasPrev ? `<td>${v[prev] != null ? m(v[prev]) : dash("This market was not reported under this name in FY" + prev.slice(2) + ".")}</td>` : ""}<td>${v[cur] != null ? m(v[cur]) : dash("Not reported this year.")}</td><td>${share.toFixed(1)}%</td><td>${g1(v[cur], v[prev])}</td>${base ? `<td>${cg(v[cur], v[base])}</td>` : ""}</tr>`;
       const total = { [cur]: tot };
       [prev, base].forEach(y => { if (y && rows.every(r => r.v[y] != null)) total[y] = sum(y); });
-      body = rows.map(r => line(`<i class="d" style="background:${r.col}"></i>${esc(r.name)}`, r.v, (r.v[cur] || 0) / tot * 100)).join("") + line("Total", total, 100, ' class="tt"');
+      body = rows.map(r => line(`<i class="d" style="background:${r.col}"></i>${esc(r.name)}`, r.v, (r.v[cur] || 0) / tot * 100)).join("");
+      foot = `<tfoot>${line("Total", total, 100, ' class="tt"')}</tfoot>`;     // tfoot: column sorting leaves it at the bottom
     }
     const src = pctOnly ? `From the company's sustainability report, which gives only the export percentage, not amounts or countries.`
       : `From the geographical note in the company's annual report${/^https:\/\//.test(g.report || "") ? ` (<a href="${esc(g.report)}" target="_blank" rel="noopener">open ↗</a>)` : ""}. Market names are as the company reports them.`;
-    return `<div class="sg-geo">${donut}<div class="sg-w"><table class="sg-t"><thead>${head}</thead><tbody>${body}</tbody></table></div></div><p class="sg-note">${src}${extra} Yearly figures.</p>`;
+    return `<div class="sg-geo">${donut}<div class="sg-w"><table class="sg-t"><thead>${head}</thead><tbody>${body}</tbody>${foot}</table></div></div><p class="sg-note">${src}${extra} Yearly figures.</p>`;
   }
   function loadSegments(c) {
     const el = document.getElementById("seg"), t = document.querySelector('#tabs2 a[data-t="seg"]'); if (!el) return;
