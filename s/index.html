@@ -963,14 +963,14 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       if (x.u && have.has(x.u)) return;
       const same = days[x.d];
       if (same && (x.v == null || same.some(v => v != null && Math.abs(v - x.v) <= Math.max(1, x.v * .02)) || same.length)) return;
-      os.push({ date: x.d, client: "", work: x.tx || "Order win", value_cr: x.v, fx: x.fx, source: x.u && x.u !== "-" ? x.u : "" });
+      os.push({ date: x.d, client: "", work: x.tx || "Order win", value_cr: x.v, fx: x.fx, hi: x.hi, pdf: x.pdf, dup: x.dup, source: x.u && x.u !== "-" ? x.u : "" });
     });
     os.sort((x, y) => String(y.date) < String(x.date) ? -1 : 1);
     if (!os.length) return `<h2>Order wins</h2><div class="empty">NSE has no order announcements on record for this company, from 2005 to today. Only companies that announce orders to the exchange have entries here.</div>`;
-    const tot = os.reduce((s, o) => s + (o.st === "cancelled" ? 0 : o.value_cr || 0), 0);
+    const tot = os.reduce((s, o) => s + (o.st === "cancelled" || o.dup ? 0 : o.value_cr || 0), 0);
     return `<h2>Order wins <small>${os.length} since ${String(os[os.length - 1].date || "").slice(0, 4)} · ${crs(tot)} in all${os.some(o => o.st === "cancelled") ? ` · ${os.filter(o => o.st === "cancelled").length} cancelled, not counted` : ""}</small></h2>
       ${(() => { const ys = [...new Set(os.map(o => String(o.date).slice(0, 4)))]; return ys.length > 1 ? `<div class="fyt" id="oyr"><button class="fyb on" data-oy="all">All ${os.length}</button>${ys.map(y => `<button class="fyb" data-oy="${y}">${y}</button>`).join("")}</div>` : ""; })()}
-      ${os.map(o => `<div class="item" data-oy="${String(o.date).slice(0, 4)}"><div class="amt"><span class="${o.st === "cancelled" ? "cxv" : ""}"${o.fx ? ` title="Converted from ${esc(o.fx)} (rate that month)"` : ""}>${o.fx ? "≈ " : ""}${o.value_cr == null ? "–" : crs(o.value_cr)}</span></div><div class="main">
+      ${os.map(o => `<div class="item" data-oy="${String(o.date).slice(0, 4)}"><div class="amt"><span class="${o.st === "cancelled" ? "cxv" : ""}"${o.fx || o.hi || o.pdf ? ` title="${esc([o.fx && `Converted from ${o.fx} (rate that month)`, o.hi && `The company gave only a range: ${crs(o.value_cr)} to ${crs(o.hi)}`, o.pdf && "Read from the filing PDF", o.dup && "Same amount filed again, counted once in the total"].filter(Boolean).join(". "))}"` : ""}>${o.fx ? "≈ " : ""}${o.value_cr == null ? "–" : crs(o.value_cr) + (o.hi ? "+" : "")}</span></div><div class="main">
         <b>${esc(o.client || "Order win")}</b> ${MM.ost(o)}${o.work ? `<div class="sub">${esc(o.work)}</div>` : ""}
         <div class="meta"><span>${fmtDate(o.date)}</span>${o.pct != null ? `<span>${o.pct}% of yearly revenue</span>` : ""}
           ${o.source ? `<a href="${esc(o.source)}" target="_blank" rel="noopener">Filing</a>${MM.noPdf(o.source)}` : ""}
