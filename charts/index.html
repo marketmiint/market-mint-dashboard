@@ -9,7 +9,7 @@
 <link rel="icon" href="../logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/nav.css?v=1e07fcd4">
+<link rel="stylesheet" href="../assets/nav.css?v=d74b52f0">
 <link rel="stylesheet" href="../assets/mm.css?v=4124c663">
 <style>
 /* Charts page: full-height app under the site header. Library: KLineChart v10 (Apache-2.0, assets/klc.js). */
@@ -379,9 +379,9 @@ body.popped #po{display:none}
 </head>
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
-<script src="../assets/mm.js?v=e81916db"></script>
+<script src="../assets/mm.js?v=e062fea2"></script>
 <script src="../assets/mmsync.js?v=eabadd16"></script>
-<script src="../assets/mmchart.js?v=61846a8b"></script>
+<script src="../assets/mmchart.js?v=f7162288"></script>
 <script src="../assets/klc.js"></script>
 <main class="cp" id="cp">
   <div class="ctop">
@@ -2269,9 +2269,10 @@ body.popped #po{display:none}
   let kItems = [], kOn = 0, KMODE = "";
   function findStocks(q) {
     q = q.trim().toUpperCase(); if (!q || !IDX) return [];
-    const words = q.split(/\s+/), out = [];
-    for (const r of IDX.list) { const s = r.s, n = (r.n || "").toUpperCase(), nw = n.split(/[\s&.,()-]+/); let sc = -1;
+    const words = q.split(/\s+/), out = [], qc = q.replace(/\s+/g, "");
+    for (const r of IDX.list.concat(MMChart.idxRows())) { const s = r.s, n = (r.n || "").toUpperCase(), nw = n.split(/[\s&.,()-]+/); let sc = -1;
       if (s === q) sc = 1000; else if (s.startsWith(q)) sc = 600 - s.length; else if (n.startsWith(q)) sc = 500;
+      else if (n.replace(/\s+/g, "").startsWith(qc)) sc = 450;
       else if (words.every(w => s.includes(w) || nw.some(x => x.startsWith(w)))) sc = 200;
       if (sc >= 0) out.push([sc + Math.log10((r.m || 1) + 1) * 10, r]); }
     return out.sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]);
@@ -2294,7 +2295,7 @@ body.popped #po{display:none}
       $("#kh").innerHTML = !t ? "Candle size: a number and <b>D</b>, <b>W</b>, <b>M</b> or <b>Y</b>. <kbd>1D</kbd> daily · <kbd>2W</kbd> two weeks · <kbd>3M</kbd> three months · <kbd>1Y</kbd> yearly"
         : t.err ? esc(t.err) : `Press <kbd>Enter</kbd> for <b>${tfName(t.p, t.n)}</b> candles`; return; }
     kItems = findStocks(v); kOn = Math.min(kOn, Math.max(0, kItems.length - 1));
-    $("#kl").innerHTML = kItems.map((r, i) => { const x = pxOf(r.s); return `<div class="ki ${i === kOn ? "on" : ""}" data-i="${i}"><b>${esc(r.s)}</b><span>${esc(r.n)}${r.i ? " · " + esc(r.i) : ""}</span>
+    $("#kl").innerHTML = kItems.map((r, i) => { const x = pxOf(r.s); return `<div class="ki ${i === kOn ? "on" : ""}" data-i="${i}"><b>${esc(r.s)}</b><span>${esc(r.n)}${r.i ? " · " + esc(r.i) : ""}</span><em style="font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:${r.idx ? "#fff1e0;color:#b45309" : r.t === "ETF" ? "#e8f1ff;color:#2457c5" : "#eef1f5;color:#4b5563"}">${r.idx ? "Index" : r.t || "Stock"}</em>
       <span class="r">${x.p != null ? num(x.p) : ""} <span class="${MM.cls(x.c)}" style="color:inherit">${x.c != null ? `<b class="${MM.cls(x.c)}" style="min-width:0;font-weight:600">${sgn(x.c, 2)}</b>` : ""}</span></span></div>`; }).join("");
     $("#kh").innerHTML = !IDX ? "Loading the stock list…" : kItems.length ? "<kbd>↑</kbd> <kbd>↓</kbd> choose · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close · type <kbd>1D</kbd> <kbd>1W</kbd> <kbd>1M</kbd> for candle size"
       : v ? `No NSE company matches “${esc(v)}”.` : "Type a company name or NSE symbol";
