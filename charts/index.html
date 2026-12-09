@@ -1250,7 +1250,7 @@ body.popped #po{display:none}
     afterData(); segOn(); zoomDefault();
   }
   // my levels per stock: entry (W.bp, a tag on the price scale only), stop-loss (W.sl) and target (W.tg) with draggable lines
-  const MY = [["bp", "E", "Entry price", "#2563eb"], ["sl", "SL", "Stop-loss", "#dc2626"], ["tg", "T", "Target", "#15803d"]];
+  const MY = [["bp", "E", "Entry price", "#2563eb"], ["mj", "MJ", "Mojo entry price", "#7c3aed"], ["eq", "EQ", "Equentis entry price", "#ea580c"], ["sl", "SL", "Stop-loss", "#dc2626"], ["tg", "T", "Target", "#15803d"]];
   const myVal = k => (SYM && W[k] && W[k][SYM]) || null;
   let TAGY = {};                                   // where each of my tags was drawn on the price scale (for dragging the E tag)
   // price-scale tags (my levels + alerts) are stacked so they never cover each other or the live price tag
@@ -1535,7 +1535,7 @@ body.popped #po{display:none}
   if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "chg", lists: [] };      // new visitors: best % change first in every list
   if (W.sort === "px") W.sort = "chg"; else if (W.sort === "pxup") W.sort = "chgup";
   if (!W.lists.find(l => l.id === "main")) W.lists.unshift({ id: "main", name: "My watchlist" });
-  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, qt: W.qt || {}, zu: W.zu || "", lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
+  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, mj: W.mj || {}, eq: W.eq || {}, qt: W.qt || {}, zu: W.zu || "", lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
   const wlCur = () => W.lists.find(l => l.id === W.cur) || RLB[W.cur] || W.lists[0];
   const wlOwn = () => { const l = wlCur(); return l.ro ? (W.lists.find(x => x.id === W.own) || W.lists[0]) : l; };   // where + / ★ / Alt+W add to
   const wlSyms = l => { if (l.ro) return l.syms; if (l.id === "main") { try { const a = JSON.parse(localStorage.getItem(MAIN) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return l.syms || (l.syms = []); };
@@ -1586,12 +1586,15 @@ body.popped #po{display:none}
     else if (so === "chg" || so === "px") by(retOf); else if (so === "chgup" || so === "pxup") by(retOf, true);      // px / pxup = old saved names
     else if (so === "hi") by(x => (BY[x] || {}).fh); else if (so === "cap") by(x => (BY[x] || {}).m);
     return s; };
-  function bpTag(s, now) { const b = W.bp && W.bp[s], q = W.qt && W.qt[s]; if (!b && !q) return "";
+  const recTag = (s, now) => [["mj", "Mojo entry"], ["eq", "Equentis entry"]].map(([k, nm]) => { const v = W[k] && W[k][s]; if (!v) return "";
+    const g = now != null ? (now / v - 1) * 100 : null;
+    return `<span class="wbp" title="${nm} price, and the gain or loss since then at the latest price">${nm} ₹${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>`; }).join("");
+  function bpTag(s, now) { const b = W.bp && W.bp[s], q = W.qt && W.qt[s]; if (!b && !q) return recTag(s, now);
     const g = b && now != null ? (now / b - 1) * 100 : null;
     let h = b ? `<span class="wbp" title="Your buy price, and the gain or loss at the latest price">Buy ₹${b.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>` : "";
     if (q) { const t = b && now != null ? (now - b) * q : null;
       h += `<span class="wbp">Qty ${q.toLocaleString("en-IN")} · ${t != null ? `<i class="${MM.cls(+t.toFixed(2))}" title="Total profit or loss on your shares">${signRs(t)}</i>` : `<i title="${b ? "No latest price for this stock yet" : "Add a buy price (E button) to see profit or loss"}">–</i>`}</span>`; }
-    return h; }
+    return h + recTag(s, now); }
   function wlTotal(syms) {
     let inv = 0, val = 0, n = 0, held = 0;
     for (const s of syms) { const b = (W.bp || {})[s], q = (W.qt || {})[s]; if (!b && !q) continue; held++; const p = pxOf(s).p; if (b && q && p != null) { inv += b * q; val += p * q; n++; } }
@@ -1736,7 +1739,7 @@ body.popped #po{display:none}
   $("#wlist").addEventListener("click", e => { if (e.target.closest("[data-clr2]")) { e.preventDefault(); P.wf = { d: "", bo: 0, hi: 0, cap: "" }; save(); wlDraw(); } });
   $("#wlist").onclick = async e => { const rm = e.target.closest("[data-rm]"), cp = e.target.closest("[data-cp]");
     if (rm) { e.stopPropagation(); const l = wlCur(); wlSet(l, wlSyms(l).filter(x => x !== rm.dataset.rm));
-      if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg", "qt"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
+      if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg", "mj", "eq", "qt"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
       wlDraw(); return; }
     if (cp) { e.stopPropagation(); lpOpen(cp.dataset.cp, cp); return; }
     if (e.target.closest("[data-copyall]")) { const l = wlCur(), n = (await ask("Name for your copy:", l.name) || "").trim(); if (!n) return;
@@ -1823,7 +1826,7 @@ body.popped #po{display:none}
           W.lists = W.lists.filter(y => y.id !== x.id); W.lists.push({ id: String(x.id), name: String(x.name || "List").slice(0, 40), syms: Array.isArray(x.syms) ? x.syms.map(String) : [] }); nl++; }
         if (Array.isArray(j.main) && j.main.length) wlSet(W.lists.find(l => l.id === "main"), wlSyms(W.lists.find(l => l.id === "main")).concat(j.main.map(String)));
         if (j.wl && j.wl.cur && W.lists.find(l => l.id === j.wl.cur)) W.cur = j.wl.cur;
-        for (const k of ["bp", "sl", "tg", "qt"]) if (j.wl && j.wl[k]) W[k] = Object.assign({}, W[k], j.wl[k]);
+        for (const k of ["bp", "sl", "tg", "mj", "eq", "qt"]) if (j.wl && j.wl[k]) W[k] = Object.assign({}, W[k], j.wl[k]);
         wlSave();
         if (j.alerts && Array.isArray(j.alerts.list)) { try { localStorage.setItem(ALK, JSON.stringify(j.alerts)); na = j.alerts.list.length; } catch (er) {} }
         wlDraw(); drawAL(); hint(`Restored ${nl} lists${na ? " and " + na + " alerts" : ""}`, 5000); };
@@ -1908,15 +1911,17 @@ body.popped #po{display:none}
   const UK = "mmwl_undo";
   const undoFor = l => { try { const u = JSON.parse(localStorage.getItem(UK) || "null"); return u && u.id === l.id ? u : null; } catch (e) { return null; } };
   const elsewhere = (s, L) => W.lists.some(x => x !== L && wlSyms(x).includes(s));
-  async function replaceList(L, pick, asked) {
+  async function replaceList(L, pick, asked, key) {
+    key = key || "bp";
     const old = wlSyms(L).slice(), now = pick.map(x => x[0]), gone = old.filter(s => !now.includes(s));
     if (!asked && !(await sure(`Replace “${L.name}” with the ${now.length} ticked stocks?${gone.length ? ` Will be removed (${gone.length}): ${gone.join(", ")}.` : ""}`))) return;
     W.bp = W.bp || {}; W.qt = W.qt || {};
-    const u = { id: L.id, syms: old, bp: {}, qt: {} };
-    for (const s of new Set(old.concat(now))) { u.bp[s] = W.bp[s] ?? null; u.qt[s] = W.qt[s] ?? null; }
+    const u = { id: L.id, syms: old, bp: {}, qt: {}, k: key, kv: {} };
+    if (key !== "bp") W[key] = W[key] || {};
+    for (const s of new Set(old.concat(now))) { u.bp[s] = W.bp[s] ?? null; u.qt[s] = W.qt[s] ?? null; if (key !== "bp") u.kv[s] = W[key][s] ?? null; }
     try { localStorage.setItem(UK, JSON.stringify(u)); } catch (e) {}
-    for (const s of gone) if (!elsewhere(s, L)) { delete W.bp[s]; delete W.qt[s]; }
-    for (const [s, px, q] of pick) { if (px != null) W.bp[s] = px; if (q != null) W.qt[s] = q; }
+    for (const s of gone) if (!elsewhere(s, L)) { delete W.bp[s]; delete W.qt[s]; if (key !== "bp") delete W[key][s]; }
+    for (const [s, px, q] of pick) { if (px != null) W[key][s] = px; if (q != null) W.qt[s] = q; }
     wlSet(L, now); W.cur = W.own = L.id; wlSave(); impClose(); openSide("wl"); wlDraw(); hint(`${L.name} now has ${now.length} stocks. To go back: ⋯ → Undo the last replace`, 6000);
   }
   // Zerodha (Console family or personal holdings): the whole page copied with Ctrl+A, Ctrl+C and pasted here.
@@ -1969,7 +1974,7 @@ body.popped #po{display:none}
     m.hidden = false; $("#imback").hidden = false; $("#ztxt").focus();
     $("#zno").onclick = impClose;
     if ($("#zundo")) $("#zundo").onclick = async e => { e.stopPropagation(); impClose(); await undoReplace(L); };
-    let res = null, tt;
+    let res = null, tt, zk = /mojo/i.test(LN) ? "mj" : /equ|eqn|equant/i.test(LN) ? "eq" : "mj";
     const show = () => {
       const v = $("#ztxt").value, out = $("#zout"), go = $("#zgo"); out.innerHTML = ""; go.disabled = true; res = null; $("#istat").textContent = "";
       if (!v.trim()) return;
@@ -1978,19 +1983,21 @@ body.popped #po{display:none}
       const old = L ? wlSyms(L) : [], now = P2.rows.map(r => r[0]);
       if (!now.length) { $("#istat").textContent = "No holdings found. Copy the whole holdings page, including the Qty. and Buy avg. columns."; return; }
       const add = now.filter(x => !old.includes(x)), gone = old.filter(x => !now.includes(x));
-      const chg = P2.rows.filter(([x, px, q]) => old.includes(x) && ((q != null && (W.qt || {})[x] !== q) || (px != null && (W.bp || {})[x] !== px)));
+      const chg = P2.rows.filter(([x, px, q]) => old.includes(x) && ((q != null && (W.qt || {})[x] !== q) || (px != null && (W[wlOnly ? zk : "bp"] || {})[x] !== px)));
       const short = wlOnly || gone.length > Math.max(3, old.length * 0.2) || P2.bad.length > 0;
-      res = { rows: P2.rows, gone };
+      res = { rows: P2.rows, gone, key: wlOnly ? zk : "bp" };
       $("#istat").innerHTML = `<b>${now.length} stocks found</b>${wlOnly ? " (names and entry price; no quantity)" : ""}`;
       const line = (cls, t) => `<div class="${cls}">${t}</div>`, n = x => x.toLocaleString("en-IN", { maximumFractionDigits: 2 });
       out.innerHTML = `<div class="found zfound">`
         + (add.length ? line("up", `+ New (${add.length}): ${add.map(x => { const px = (P2.rows.find(r2 => r2[0] === x) || [])[1]; return esc(x) + (wlOnly ? (px != null ? " @ ₹" + n(px) : " (no entry price found)") : ""); }).join(", ")}`) : "")
-        + (chg.length ? line("", `Changed (${chg.length}):` + chg.map(([x, px, q]) => `<br>${esc(x)}: ${q != null ? `qty ${(W.qt || {})[x] != null ? n(W.qt[x]) + " → " : ""}${n(q)}, ` : ""}${wlOnly ? "entry" : "buy"} ${(W.bp || {})[x] != null ? "₹" + n(W.bp[x]) + " → " : ""}₹${n(px)}`).join("")) : "")
+        + (chg.length ? line("", `Changed (${chg.length}):` + chg.map(([x, px, q]) => `<br>${esc(x)}: ${q != null ? `qty ${(W.qt || {})[x] != null ? n(W.qt[x]) + " → " : ""}${n(q)}, ` : ""}${wlOnly ? "entry" : "buy"} ${(W[wlOnly ? zk : "bp"] || {})[x] != null ? "₹" + n(W[wlOnly ? zk : "bp"][x]) + " → " : ""}₹${n(px)}`).join("")) : "")
         + (gone.length ? line("down", `− Not in this paste (${gone.length}): ${esc(gone.join(", "))}`) : "")
         + (!add.length && !chg.length && !gone.length ? line("", "Everything already matches.") : "")
         + (P2.bad.length ? line("down", `Could not read: ${esc(P2.bad.join(", "))}`) : "") + `</div>`
         + (gone.length ? `<label class="zrm"><input type="checkbox" id="zrm" ${short ? "" : "checked"}> Remove the ${gone.length} not in this paste (sold)</label>` : "")
+        + (wlOnly ? `<label class="zrm">These prices are the <select id="zk"><option value="mj" ${zk === "mj" ? "selected" : ""}>Mojo entry price</option><option value="eq" ${zk === "eq" ? "selected" : ""}>Equentis entry price</option></select><br><small>Your own entry price (E) stays separate and is not changed.</small></label>` : "")
         + (short && gone.length ? `<div class="stat">This paste may be incomplete, so nothing will be removed unless you tick the box.</div>` : "");
+      if ($("#zk")) $("#zk").onchange = ev => { zk = ev.target.value; show(); };
       go.disabled = false;
     };
     $("#ztxt").oninput = () => { clearTimeout(tt); $("#zgo").disabled = true; tt = setTimeout(show, 250); };
@@ -1999,7 +2006,7 @@ body.popped #po{display:none}
       const T2 = L || wlNew("PORTFOLIO", []), keep = $("#zrm") && $("#zrm").checked ? [] : res.gone.map(x => [x, null, null]);
       const was = W.zu || "";
       W.zu = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-      await replaceList(T2, res.rows.concat(keep), true);
+      await replaceList(T2, res.rows.concat(keep), true, res.key);
       const u = undoFor(T2); if (u) { u.zu = was; try { localStorage.setItem(UK, JSON.stringify(u)); } catch (er) {} }
       hint(`${LN} updated: ${res.rows.length} stocks from Zerodha. To go back: ⋯ → Undo the last replace`, 6000);
     };
@@ -2007,7 +2014,8 @@ body.popped #po{display:none}
   async function undoReplace(L) {
     const u = undoFor(L); if (!u || !(await sure(`Put “${L.name}” back as it was before the last replace (${u.syms.length} stocks)?`))) return;
     W.bp = W.bp || {}; W.qt = W.qt || {};
-    for (const k of ["bp", "qt"]) for (const s in u[k]) { if (u[k][s] == null) delete W[k][s]; else W[k][s] = u[k][s]; }
+    const sets = [["bp", u.bp], ["qt", u.qt]]; if (u.k && u.k !== "bp") sets.push([u.k, u.kv || {}]);
+    for (const [kk, uu] of sets) { W[kk] = W[kk] || {}; for (const s in uu) { if (uu[s] == null) delete W[kk][s]; else W[kk][s] = uu[s]; } }
     if (u.zu != null) W.zu = u.zu; wlSet(L, u.syms); wlSave(); try { localStorage.removeItem(UK); } catch (e) {} wlDraw(); hint("Put back", 3000);
   }
   function impChoose() {
