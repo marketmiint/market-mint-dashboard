@@ -364,6 +364,8 @@ body.popped #po{display:none}
 :root[data-theme="dark"] .wst.on{color:#f0b44c;border-color:#6b4f1d}
 :root[data-theme="dark"] .hint{background:#e8ebef;color:#111418}
 :root[data-theme="dark"] .wbo,:root[data-theme="dark"] .boinfo{background:#14281f;color:#5fdca5}
+.cpage{background:var(--bg,#f6f7f9);border-top:1px solid var(--line)}.cpage .cph{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:800;font-size:14px;background:var(--card,#fff);border-bottom:1px solid var(--line)}.cpage .cph a{margin-left:auto;font-weight:600;font-size:12.5px;color:var(--mint-d,#2f7a40);text-decoration:none}
+.cpage iframe{display:block;width:100%;border:0;height:900px;background:transparent}body.popped .cpage{display:none}
 #ipop .lens{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}#ipop .it .lens button{min-width:34px;padding-left:6px;padding-right:6px}
 .epop{position:fixed;z-index:70;width:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 70px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(15,23,42,.25);padding:10px 12px;font-size:13px}
 .epop h4{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:13px}.epop .f{padding:7px 0;border-top:1px solid var(--line)}
@@ -385,7 +387,6 @@ body.popped #po{display:none}
     <label class="fs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Change stock…" autocomplete="off" aria-label="Pick a stock to chart"></label>
     <div class="sym"><div class="nm" id="nm">–</div><div class="px" id="px"></div><button class="bt wst" id="wst" title="Add to watchlist (Alt+W)">☆</button></div>
-    <a class="bt hide-sm" id="cpl" href="../s/" target="_blank" rel="noopener" title="Open this stock's full company page in a new tab" style="text-decoration:none;color:inherit;white-space:nowrap">Company ↗</a>
     <span class="seg" id="tf" aria-label="Candle size"><button data-p="d" title="Daily candles">D</button><button data-p="w" title="Weekly candles">W</button><button data-p="m" title="Monthly candles">M</button></span>
     <select class="bt" id="ty" aria-label="Chart type" title="Chart type">
       <option value="candle_solid">Candles</option><option value="candle_stroke">Hollow candles</option><option value="heikin">Heikin Ashi</option>
@@ -446,6 +447,7 @@ body.popped #po{display:none}
   <div class="pop gpop" id="gpop" hidden><b style="font-size:13px">Go to date</b><input type="date" id="gdi"><div class="nbt" style="display:flex;gap:6px;justify-content:flex-end"><button class="bt" id="gdc">Cancel</button><button class="bt okb" id="gdo">Go</button></div></div>
   <div class="kd" id="kd" hidden><input id="kq" aria-label="Type a stock name, or a candle size like 1D, 1W, 1M" autocomplete="off" spellcheck="false"><div class="kl" id="kl"></div><div class="kh" id="kh"></div></div>
 </main>
+<section class="cpage" id="cpage"><div class="cph"><span id="cpt">Company page</span><a id="cpo" href="../s/" target="_blank" rel="noopener">Open full page ↗</a></div><iframe id="cframe" title="Company page" loading="lazy"></iframe></section>
 <div class="hlp" id="hlp" hidden><div class="box" id="hlpb"></div></div>
 <script>
 (function () {
@@ -1783,7 +1785,7 @@ body.popped #po{display:none}
     m.innerHTML = l.ro ? `<button data-a="copyto">Copy to a new list of mine</button><button data-a="addall">Add all to “${esc(own.name)}”</button><button data-a="new">＋ New empty list</button><hr>${out}`
       : `<button data-a="new">＋ New list</button><button data-a="ren">Rename “${esc(l.name)}”</button>${l.id !== "main" ? `<button data-a="del">Delete “${esc(l.name)}”</button>` : ""}
       <hr><div class="lab">Add many at once</div><button data-a="add">Add with price (screenshot or manual)</button><button data-a="shot">Add from screenshot</button><button data-a="file">Import a file (Zerodha, Fyers, Groww, TradingView)</button><button data-a="paste">Paste symbols or names</button>
-      <hr><div class="lab">After you buy or sell</div><button data-a="zer">Update PORTFOLIO from Zerodha (paste)</button><button data-a="repl">Replace this list from a file</button>${undoFor(l) ? `<button data-a="undo">Undo the last replace</button>` : ""}
+      <hr><div class="lab">After you buy or sell</div><button data-a="zer">${zerList() === l ? "Update PORTFOLIO from Zerodha (paste)" : "Paste from Zerodha into “" + esc(l.name) + "”"}</button><button data-a="repl">Replace this list from a file</button>${undoFor(l) ? `<button data-a="undo">Undo the last replace</button>` : ""}
       <hr>${out}<button data-a="clear">Empty this list</button>`;
     m.hidden = false; const r = $("#wmb").getBoundingClientRect(), base = $("#cp").getBoundingClientRect();
     m.style.left = Math.max(6, r.right - base.left - m.offsetWidth) + "px"; m.style.top = (r.bottom - base.top + 6) + "px"; };
@@ -1807,7 +1809,7 @@ body.popped #po{display:none}
     else if (a === "tv") { dl(fnm(l.name) + ".txt", wlShown().map(tvSym).join(","), "text/plain"); hint("Downloaded. In TradingView: watchlist menu → Import list", 4000); }
     else if (a === "csv") { dl(fnm(l.name) + ".csv", "Symbol,Company,Sector,Price,Change %\n" + wlShown().map(s => { const r = BY[s] || {}, x = pxOf(s); return [s, r.n || "", r.i || "", x.p ?? "", x.c != null ? x.c.toFixed(2) : ""].map(csvQ).join(","); }).join("\n"), "text/csv"); }
     else if (a === "add" || a === "shot" || a === "file" || a === "paste" || a === "repl") impOpen(a);
-    else if (a === "zer") zerOpen();
+    else if (a === "zer") zerOpen(l);
     else if (a === "undo") undoReplace(l);
     else if (a === "bk") { const g = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (er) { return null; } };
       dl("market-mint-backup.json", JSON.stringify({ mm: "backup", v: 1, made: new Date().toISOString().slice(0, 10), wl: g(WK), main: g(MAIN), alerts: g(ALK) }), "application/json");
@@ -1939,13 +1941,13 @@ body.popped #po{display:none}
     return { rows: [...got].map(([s, o]) => [s, Math.round(o.v / o.q * 100) / 100, o.q]), bad };
   }
   const zerList = () => W.lists.find(x => x.id !== "main" && String(x.name).trim().toLowerCase() === "portfolio");
-  function zerOpen() {
-    const m = $("#imp"), L = zerList(); IMPF = [];
-    m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Update PORTFOLIO from Zerodha</h3>
-      <div class="sub">Open your holdings (or family holdings) page in Zerodha Console, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>C</kbd>, and paste below. Only stock names, quantity and buy price are kept, and nothing changes until you press Update.${W.zu ? `<br>Last updated: ${esc(W.zu)}` : ""}</div>
-      <textarea id="ztxt" class="ztxt" placeholder="Paste your Zerodha page here" aria-label="Paste your Zerodha page here"></textarea>
+  function zerOpen(tg) {
+    const m = $("#imp"), L = (tg && !tg.ro) ? tg : zerList(), LN = L ? L.name : "PORTFOLIO"; IMPF = [];
+    m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Update ${esc(LN)} from Zerodha</h3>
+      <div class="sub">Open your holdings page in Zerodha Console, or your watchlist in Kite, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>C</kbd>, and paste below. Only stock names, quantity and buy price are kept, and nothing changes until you press Update.${W.zu ? `<br>Last updated: ${esc(W.zu)}` : ""}</div>
+      <textarea id="ztxt" class="ztxt" placeholder="Paste your Zerodha page here (holdings or watchlist)" aria-label="Paste your Zerodha page here"></textarea>
       <div class="stat" id="istat" role="status"></div><div id="zout"></div>
-      <div class="row"><button class="bt pri" id="zgo" disabled>Update PORTFOLIO</button><button class="bt" id="zno">Cancel</button>${L && undoFor(L) ? `<button class="bt" id="zundo">Undo last update</button>` : ""}</div>`;
+      <div class="row"><button class="bt pri" id="zgo" disabled>Update ${esc(LN)}</button><button class="bt" id="zno">Cancel</button>${L && undoFor(L) ? `<button class="bt" id="zundo">Undo last update</button>` : ""}</div>`;
     m.hidden = false; $("#imback").hidden = false; $("#ztxt").focus();
     $("#zno").onclick = impClose;
     if ($("#zundo")) $("#zundo").onclick = async e => { e.stopPropagation(); impClose(); await undoReplace(L); };
@@ -1953,13 +1955,15 @@ body.popped #po{display:none}
     const show = () => {
       const v = $("#ztxt").value, out = $("#zout"), go = $("#zgo"); out.innerHTML = ""; go.disabled = true; res = null; $("#istat").textContent = "";
       if (!v.trim()) return;
-      const P2 = zerParse(v), old = L ? wlSyms(L) : [], now = P2.rows.map(r => r[0]);
+      let P2 = zerParse(v), wlOnly = false;
+      if (!P2.rows.length) { const mt = matchText(v, false).filter(x => x.st >= 2); if (mt.length) { P2 = { rows: mt.map(x => [x.s, null, null]), bad: [] }; wlOnly = true; } }
+      const old = L ? wlSyms(L) : [], now = P2.rows.map(r => r[0]);
       if (!now.length) { $("#istat").textContent = "No holdings found. Copy the whole holdings page, including the Qty. and Buy avg. columns."; return; }
       const add = now.filter(x => !old.includes(x)), gone = old.filter(x => !now.includes(x));
       const chg = P2.rows.filter(([x, px, q]) => old.includes(x) && ((W.qt || {})[x] !== q || (W.bp || {})[x] !== px));
-      const short = gone.length > Math.max(3, old.length * 0.2) || P2.bad.length > 0;
+      const short = wlOnly || gone.length > Math.max(3, old.length * 0.2) || P2.bad.length > 0;
       res = { rows: P2.rows, gone };
-      $("#istat").innerHTML = `<b>${now.length} stocks found</b>`;
+      $("#istat").innerHTML = `<b>${now.length} stocks found</b>${wlOnly ? " (watchlist: names only, no quantity or price)" : ""}`;
       const line = (cls, t) => `<div class="${cls}">${t}</div>`, n = x => x.toLocaleString("en-IN", { maximumFractionDigits: 2 });
       out.innerHTML = `<div class="found zfound">`
         + (add.length ? line("up", `+ New (${add.length}): ${esc(add.join(", "))}`) : "")
@@ -1974,12 +1978,12 @@ body.popped #po{display:none}
     $("#ztxt").oninput = () => { clearTimeout(tt); $("#zgo").disabled = true; tt = setTimeout(show, 250); };
     $("#zgo").onclick = async e => {
       e.stopPropagation(); if (!res) return;
-      const T2 = zerList() || wlNew("PORTFOLIO", []), keep = $("#zrm") && $("#zrm").checked ? [] : res.gone.map(x => [x, null, null]);
+      const T2 = L || wlNew("PORTFOLIO", []), keep = $("#zrm") && $("#zrm").checked ? [] : res.gone.map(x => [x, null, null]);
       const was = W.zu || "";
       W.zu = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
       await replaceList(T2, res.rows.concat(keep), true);
       const u = undoFor(T2); if (u) { u.zu = was; try { localStorage.setItem(UK, JSON.stringify(u)); } catch (er) {} }
-      hint(`PORTFOLIO updated: ${res.rows.length} stocks from Zerodha. To go back: ⋯ → Undo the last replace`, 6000);
+      hint(`${LN} updated: ${res.rows.length} stocks from Zerodha. To go back: ⋯ → Undo the last replace`, 6000);
     };
   }
   async function undoReplace(L) {
@@ -2165,10 +2169,10 @@ body.popped #po{display:none}
   function findStocks(q) {
     q = q.trim().toUpperCase(); if (!q || !IDX) return [];
     const words = q.split(/\s+/), out = [];
-    for (const r of IDX.list.concat(MMChart.idxRows())) { const s = r.s, n = (r.n || "").toUpperCase(), nw = n.split(/[\s&.,()-]+/); let sc = -1;
+    for (const r of IDX.list) { const s = r.s, n = (r.n || "").toUpperCase(), nw = n.split(/[\s&.,()-]+/); let sc = -1;
       if (s === q) sc = 1000; else if (s.startsWith(q)) sc = 600 - s.length; else if (n.startsWith(q)) sc = 500;
       else if (words.every(w => s.includes(w) || nw.some(x => x.startsWith(w)))) sc = 200;
-      if (sc >= 0) out.push([sc + Math.log10((r.m || 1) + 1) * 10 + (r.idx ? 60 : 0), r]); }
+      if (sc >= 0) out.push([sc + Math.log10((r.m || 1) + 1) * 10, r]); }
     return out.sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]);
   }
   function parseTf(v) {
@@ -2331,8 +2335,12 @@ body.popped #po{display:none}
   const first = [...qs.keys()].find(k => k === k.toUpperCase() && k.length > 0) || qs.get("s") || localStorage.getItem("mmk_last") || "RELIANCE";
   { const m = /^(\d{0,2})([dwm])$/i.exec(qs.get("tf") || ""); if (m) { PER = m[2].toLowerCase(); SPAN = Math.max(1, +m[1] || 1); } }
 
-  // "Company ↗" link in the top bar follows the open stock
-  { let t = 0; window.mmCompany = sym => { clearTimeout(t); t = setTimeout(() => { document.getElementById("cpl").href = "../s/?" + encodeURIComponent(sym); }, 300); }; }
+  // company page under the chart
+  { let t = 0, cur = ""; const fr = document.getElementById("cframe");
+    window.addEventListener("message", e => { if (e.source === fr.contentWindow && e.data && e.data.mmh) fr.style.height = Math.max(400, e.data.mmh) + "px"; });
+    window.mmCompany = sym => { if (sym === cur) return; cur = sym; clearTimeout(t); t = setTimeout(() => {
+      fr.src = "../s/?" + encodeURIComponent(sym) + "&embed=1"; document.getElementById("cpt").textContent = sym + " · company page";
+      document.getElementById("cpo").href = "../s/?" + encodeURIComponent(sym); }, 500); }; }
   const _go = go; go = (s, p) => { try { localStorage.setItem("mmk_last", String(s).toUpperCase()); } catch (e) {} try { mmCompany(String(s).toUpperCase().trim()); } catch (e) {} return _go(s, p); };
   requestAnimationFrame(() => { fit(); go(first); });
 })();
