@@ -64,7 +64,7 @@
     const out = a.filter((_, k) => keep[k]).map(x => Object.assign({}, x));
     for (let i = out.length - 1; i > 0; i--) {
       const r = out[i].c / out[i - 1].c;
-      if (r < 0.7 || r > 1.43) { const f = splSnap(r);
+      if (r < 0.7 || r > 1.43) { const f = out[i].t - out[i - 1].t > 120 ? null : splSnap(r);   // a hole of months = no trading, a real jump (KOVAI 2023-26), not a missed split
         if (f && out[i - 1].c >= 1 && out[i].c >= 1) for (let k = 0; k < i; k++) { const x = out[k]; x.o *= f; x.h *= f; x.l *= f; x.c *= f; } }
     }
     for (const x of out) for (const k of ["o", "h", "l", "c"]) x[k] = +x[k].toFixed(x[k] < 100 ? 3 : 2);
