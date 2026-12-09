@@ -293,6 +293,7 @@ body.popped #po{display:none}
 .imp .fp{width:96px;text-align:right}.imp .alt{width:100%;font-size:11px;color:var(--muted)}.imp .alt button{margin-left:5px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:inherit;cursor:pointer}
 .imp .mrow{display:flex;gap:8px;margin:8px 0}.imp .mrow .ms{flex:1;width:0}.imp .mrow .mp{width:96px}
 .wpadd{width:100%;margin-top:6px;padding:7px;border:1.5px dashed var(--line);border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.wer{display:block;margin:3px 0 1px;font-size:11px;color:var(--muted)}.wer .bar{position:relative;height:8px;border-radius:4px;background:var(--line);margin:4px 0 3px}.wer .bz{position:absolute;top:0;height:8px;border-radius:4px;background:#16a34a;opacity:.45}.wer .dot{position:absolute;top:-2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transform:translateX(-50%);border:2px solid var(--bg,#fff);box-sizing:border-box}.wer b{font-weight:700}
 .wbp{display:block;font-size:11px;color:var(--muted)}.wbp i{font-style:normal;font-weight:700}.wbp i.up{color:var(--up)}.wbp i.down{color:var(--down)}
 .imp .pri{background:#2f7a40;color:#fff;border-color:#2f7a40;font-weight:700}
 .zbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid var(--line)}.zbar small{color:var(--muted);font-size:11px}
@@ -372,6 +373,7 @@ body.popped #po{display:none}
 .epop .r{display:flex;align-items:center;gap:6px}.epop .r b{flex:1}.epop input[type=number]{width:104px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
 .epop input[type=range]{width:100%;margin:6px 0 0}.epop button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;font:inherit;font-weight:700;cursor:pointer;min-width:30px;min-height:30px}
 .epop .n{font-size:11.5px;color:var(--muted)}.epop .up{color:var(--up)}.epop .down{color:var(--down)}.epop input[type=range]{flex:1;min-width:0;margin:0}.epop .s{display:flex;align-items:center;gap:6px;margin-top:6px}
+.epop label.dl{border-top:0;padding-top:4px;font-size:12px;color:var(--muted)}
 .epop label{display:flex;gap:7px;align-items:center;padding-top:7px;border-top:1px solid var(--line);cursor:pointer}
 </style>
 </head>
@@ -1100,7 +1102,7 @@ body.popped #po{display:none}
   let ALV = [];                                    // prices of the alerts on this chart (for stacking the tags)
   const alCol = (hit, a) => hit ? `rgba(120,128,140,${a})` : `rgba(217,119,6,${a})`;
   K.registerOverlay({ name: "mmAlert", totalStep: 2, needDefaultPointFigure: false,
-    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { if (!c.length || P.nl) return []; const x = o.extendData || {};
+    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { const x = o.extendData || {}; if (!c.length || !lineOn("al:" + x.id)) return [];
       return [{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: alCol(x.hit, .7), size: 1, style: "dashed", dashedValue: [5, 4] } }]; },
     createYAxisFigures: ({ coordinates: c, overlay: o, yAxis }) => { if (!c.length || !yAxis) return []; const x = o.extendData || {}, v = o.points[0].value;
       const y = tagY(yAxis, v, c[0].y);
@@ -1252,6 +1254,8 @@ body.popped #po{display:none}
   // my levels per stock: entry (W.bp, a tag on the price scale only), stop-loss (W.sl) and target (W.tg) with draggable lines
   const MY = [["bp", "E", "Entry price", "#2563eb"], ["mj", "MJ", "Mojo entry price", "#7c3aed"], ["eq", "EQ", "Equentis entry price", "#ea580c"], ["sl", "SL", "Stop-loss", "#dc2626"], ["tg", "T", "Target", "#15803d"]];
   const myVal = k => (SYM && W[k] && W[k][SYM]) || null;
+  // dotted line on/off, one switch per level and per alert (P.ln[key]); default: on, except the entry line
+  const lineOn = k => P.ln && k in P.ln ? !!P.ln[k] : (k === "bp" ? !!P.el : true);
   let TAGY = {};                                   // where each of my tags was drawn on the price scale (for dragging the E tag)
   // price-scale tags (my levels + alerts) are stacked so they never cover each other or the live price tag
   function tagY(yAxis, v, own) {
@@ -1263,7 +1267,7 @@ body.popped #po{display:none}
     return own;
   }
   K.registerOverlay({ name: "mmMine", totalStep: 2, needDefaultPointFigure: false,
-    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { const x = o.extendData || {}; if (!c.length || P.nl || (x.k === "bp" && !P.el)) return [];       // entry line is off unless switched on
+    createPointFigures: ({ coordinates: c, bounding: b, overlay: o }) => { const x = o.extendData || {}; if (!c.length || !lineOn(x.k)) return [];       // each level has its own dotted-line switch
       return [{ type: "line", attrs: { coordinates: [{ x: 0, y: c[0].y }, { x: b.width, y: c[0].y }] }, styles: { color: x.c, size: 1, style: "dashed", dashedValue: [8, 4] } }]; },
     createYAxisFigures: ({ coordinates: c, overlay: o, yAxis }) => { if (!c.length || !yAxis) return []; const x = o.extendData || {}, v = o.points[0].value;
       const y = TAGY[x.k] = tagY(yAxis, v, c[0].y);
@@ -1341,7 +1345,8 @@ body.popped #po{display:none}
       <button data-del="${key}" title="Remove ${name.toLowerCase()}" ${v ? "" : "disabled style='opacity:.35'"}>✕</button></div>
       <div class="s"><button data-step="-1" data-key="${key}" title="Down ₹${myStep(base)}">−</button>
       <input type="range" data-r="${key}" min="${(Math.min(base * .5, v || base)).toFixed(2)}" max="${(Math.max(base * 1.5, v || base)).toFixed(2)}" step="0.05" value="${v || base}" style="accent-color:${c}" aria-label="${name} slider">
-      <button data-step="1" data-key="${key}" title="Up ₹${myStep(base)}">+</button></div></div>`;
+      <button data-step="1" data-key="${key}" title="Up ₹${myStep(base)}">+</button></div>
+      <label class="dl"><input type="checkbox" data-line="${key}" ${lineOn(key) ? "checked" : ""}> Dotted line</label></div>`;
   }
   // one setter for everything in the panel: "bp" / "sl" / "tg" or "al:<alert id>"
   const epVal = key => key.startsWith("al:") ? (myAls().find(a => a.id === key.slice(3)) || {}).v || null : myVal(key);
@@ -1361,8 +1366,7 @@ body.popped #po{display:none}
       + (HIST.some(h => h.s === SYM) ? `<div class="f"><button data-undo style="width:100%">Undo last change</button></div>` : "")
       + `<label><input type="checkbox" data-pl ${P.npl ? "" : "checked"}> Show profit / loss % at the top</label>`
       + `<label><input type="checkbox" data-show ${P.eh ? "" : "checked"}> Show my levels on chart</label>`
-      + `<label><input type="checkbox" data-lines ${P.nl ? "" : "checked"}> Dotted lines (stop-loss, target, alerts)</label>`
-      + `<label><input type="checkbox" data-eline ${P.el ? "checked" : ""} ${P.nl ? "disabled" : ""}> Entry line too</label>`;
+      ;
     el.scrollTop = top;
     const r = $("#epb").getBoundingClientRect();
     el.style.top = Math.round(r.bottom + 6) + "px"; el.style.left = Math.round(Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, r.right - el.offsetWidth))) + "px";
@@ -1401,7 +1405,7 @@ body.popped #po{display:none}
     if (!e.target.closest || !e.target.closest("#epop")) return; const d = e.target.dataset;
     if ("pl" in d) { P.npl = e.target.checked ? 0 : 1; save(); return drawPL(); }
     if ("show" in d) { P.eh = e.target.checked ? 0 : 1; save(); drawEntry(); drawAL(); return; }
-    if ("lines" in d || "eline" in d) { if ("lines" in d) P.nl = e.target.checked ? 0 : 1; else P.el = e.target.checked ? 1 : 0; save(); drawEntry(); drawAL(); return epDraw(); }
+    if ("line" in d) { P.ln = Object.assign({}, P.ln); P.ln[d.line] = e.target.checked ? 1 : 0; save(); drawEntry(); drawAL(); return; }
     if ("q" in d) {
       const raw = e.target.value, n = +raw;
       if (raw === "" && !e.target.validity.badInput) return mySet("qt", null);
@@ -1535,7 +1539,7 @@ body.popped #po{display:none}
   if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "chg", lists: [] };      // new visitors: best % change first in every list
   if (W.sort === "px") W.sort = "chg"; else if (W.sort === "pxup") W.sort = "chgup";
   if (!W.lists.find(l => l.id === "main")) W.lists.unshift({ id: "main", name: "My watchlist" });
-  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, mj: W.mj || {}, eq: W.eq || {}, qt: W.qt || {}, zu: W.zu || "", lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
+  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, mj: W.mj || {}, eq: W.eq || {}, er: W.er || {}, qt: W.qt || {}, zu: W.zu || "", lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
   const wlCur = () => W.lists.find(l => l.id === W.cur) || RLB[W.cur] || W.lists[0];
   const wlOwn = () => { const l = wlCur(); return l.ro ? (W.lists.find(x => x.id === W.own) || W.lists[0]) : l; };   // where + / ★ / Alt+W add to
   const wlSyms = l => { if (l.ro) return l.syms; if (l.id === "main") { try { const a = JSON.parse(localStorage.getItem(MAIN) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return l.syms || (l.syms = []); };
@@ -1589,12 +1593,20 @@ body.popped #po{display:none}
   const recTag = (s, now) => [["mj", "Mojo entry"], ["eq", "Equentis entry"]].map(([k, nm]) => { const v = W[k] && W[k][s]; if (!v) return "";
     const g = now != null ? (now / v - 1) * 100 : null;
     return `<span class="wbp" title="${nm} price, and the gain or loss since then at the latest price">${nm} ₹${v.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>`; }).join("");
-  function bpTag(s, now) { const b = W.bp && W.bp[s], q = W.qt && W.qt[s]; if (!b && !q) return recTag(s, now);
+  const erTag = (s, now) => { const e = W.er && W.er[s]; if (!e || !e.bl) return "";
+    const lo = Math.min(e.bl, now || e.bl) * 0.93, hi = Math.max(e.th, now || 0) * 1.03, pc = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+    const st = now == null ? "" : now < e.bl ? "below the buy range" : now > e.bh ? "above the buy range" : "inside the buy range";
+    const g = now ? (e.th / now - 1) * 100 : null, f = v => v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    return `<span class="wer" title="Equentis recommendation: buy range, target range and upside. The dot is the latest price.">`
+      + `<div class="bar"><i class="bz" style="left:${pc(e.bl)}%;width:${Math.max(2, pc(e.bh) - pc(e.bl))}%"></i>${now ? `<i class="dot" style="left:${pc(now)}%"></i>` : ""}</div>`
+      + `Buy <b>₹${f(e.bl)}–${f(e.bh)}</b> · Target <b>₹${f(e.tl)}–${f(e.th)}</b><br>Upside <b>+${e.up}%</b> (Equentis)${g != null ? ` · <b>${g >= 0 ? "+" : "−"}${Math.abs(g).toFixed(0)}%</b> from now to top target` : ""}${st ? ` · ${st}` : ""}`
+      + `${e.t ? `<br>${esc(e.t)}${e.a ? " · " + e.a + "% of portfolio" : ""}${e.h ? " · " + esc(e.h) : ""}` : ""}</span>`; };
+  function bpTag(s, now) { const b = W.bp && W.bp[s], q = W.qt && W.qt[s]; if (!b && !q) return recTag(s, now) + erTag(s, now);
     const g = b && now != null ? (now / b - 1) * 100 : null;
     let h = b ? `<span class="wbp" title="Your buy price, and the gain or loss at the latest price">Buy ₹${b.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>` : "";
     if (q) { const t = b && now != null ? (now - b) * q : null;
       h += `<span class="wbp">Qty ${q.toLocaleString("en-IN")} · ${t != null ? `<i class="${MM.cls(+t.toFixed(2))}" title="Total profit or loss on your shares">${signRs(t)}</i>` : `<i title="${b ? "No latest price for this stock yet" : "Add a buy price (E button) to see profit or loss"}">–</i>`}</span>`; }
-    return h + recTag(s, now); }
+    return h + recTag(s, now) + erTag(s, now); }
   function wlTotal(syms) {
     let inv = 0, val = 0, n = 0, held = 0;
     for (const s of syms) { const b = (W.bp || {})[s], q = (W.qt || {})[s]; if (!b && !q) continue; held++; const p = pxOf(s).p; if (b && q && p != null) { inv += b * q; val += p * q; n++; } }
@@ -1739,7 +1751,7 @@ body.popped #po{display:none}
   $("#wlist").addEventListener("click", e => { if (e.target.closest("[data-clr2]")) { e.preventDefault(); P.wf = { d: "", bo: 0, hi: 0, cap: "" }; save(); wlDraw(); } });
   $("#wlist").onclick = async e => { const rm = e.target.closest("[data-rm]"), cp = e.target.closest("[data-cp]");
     if (rm) { e.stopPropagation(); const l = wlCur(); wlSet(l, wlSyms(l).filter(x => x !== rm.dataset.rm));
-      if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg", "mj", "eq", "qt"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
+      if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg", "mj", "eq", "er", "qt"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
       wlDraw(); return; }
     if (cp) { e.stopPropagation(); lpOpen(cp.dataset.cp, cp); return; }
     if (e.target.closest("[data-copyall]")) { const l = wlCur(), n = (await ask("Name for your copy:", l.name) || "").trim(); if (!n) return;
@@ -1826,7 +1838,7 @@ body.popped #po{display:none}
           W.lists = W.lists.filter(y => y.id !== x.id); W.lists.push({ id: String(x.id), name: String(x.name || "List").slice(0, 40), syms: Array.isArray(x.syms) ? x.syms.map(String) : [] }); nl++; }
         if (Array.isArray(j.main) && j.main.length) wlSet(W.lists.find(l => l.id === "main"), wlSyms(W.lists.find(l => l.id === "main")).concat(j.main.map(String)));
         if (j.wl && j.wl.cur && W.lists.find(l => l.id === j.wl.cur)) W.cur = j.wl.cur;
-        for (const k of ["bp", "sl", "tg", "mj", "eq", "qt"]) if (j.wl && j.wl[k]) W[k] = Object.assign({}, W[k], j.wl[k]);
+        for (const k of ["bp", "sl", "tg", "mj", "eq", "er", "qt"]) if (j.wl && j.wl[k]) W[k] = Object.assign({}, W[k], j.wl[k]);
         wlSave();
         if (j.alerts && Array.isArray(j.alerts.list)) { try { localStorage.setItem(ALK, JSON.stringify(j.alerts)); na = j.alerts.list.length; } catch (er) {} }
         wlDraw(); drawAL(); hint(`Restored ${nl} lists${na ? " and " + na + " alerts" : ""}`, 5000); };
@@ -1911,17 +1923,18 @@ body.popped #po{display:none}
   const UK = "mmwl_undo";
   const undoFor = l => { try { const u = JSON.parse(localStorage.getItem(UK) || "null"); return u && u.id === l.id ? u : null; } catch (e) { return null; } };
   const elsewhere = (s, L) => W.lists.some(x => x !== L && wlSyms(x).includes(s));
-  async function replaceList(L, pick, asked, key) {
+  async function replaceList(L, pick, asked, key, xk) {
     key = key || "bp";
     const old = wlSyms(L).slice(), now = pick.map(x => x[0]), gone = old.filter(s => !now.includes(s));
     if (!asked && !(await sure(`Replace “${L.name}” with the ${now.length} ticked stocks?${gone.length ? ` Will be removed (${gone.length}): ${gone.join(", ")}.` : ""}`))) return;
     W.bp = W.bp || {}; W.qt = W.qt || {};
-    const u = { id: L.id, syms: old, bp: {}, qt: {}, k: key, kv: {} };
+    const u = { id: L.id, syms: old, bp: {}, qt: {}, k: key, kv: {}, xk: xk || "", xv: {} };
+    if (xk) { W[xk] = W[xk] || {}; for (const s of new Set(old.concat(now))) u.xv[s] = W[xk][s] ?? null; }
     if (key !== "bp") W[key] = W[key] || {};
     for (const s of new Set(old.concat(now))) { u.bp[s] = W.bp[s] ?? null; u.qt[s] = W.qt[s] ?? null; if (key !== "bp") u.kv[s] = W[key][s] ?? null; }
     try { localStorage.setItem(UK, JSON.stringify(u)); } catch (e) {}
     for (const s of gone) if (!elsewhere(s, L)) { delete W.bp[s]; delete W.qt[s]; if (key !== "bp") delete W[key][s]; }
-    for (const [s, px, q] of pick) { if (px != null) W[key][s] = px; if (q != null) W.qt[s] = q; }
+    for (const [s, px, q, ex] of pick) { if (px != null) W[key][s] = px; if (q != null) W.qt[s] = q; if (xk && ex) W[xk][s] = ex; }
     wlSet(L, now); W.cur = W.own = L.id; wlSave(); impClose(); openSide("wl"); wlDraw(); hint(`${L.name} now has ${now.length} stocks. To go back: ⋯ → Undo the last replace`, 6000);
   }
   // Zerodha (Console family or personal holdings): the whole page copied with Ctrl+A, Ctrl+C and pasted here.
@@ -1977,6 +1990,28 @@ body.popped #po{display:none}
     });
     return { rows, bad };
   }
+  // Equentis recommendations page: "(SYMBOL | BSE code | ISIN)", then "S.G 4%", then "buy range  R<price>  target range", then upside %
+  function zerEquentis(text) {
+    const lines = String(text).split(/\r?\n/).map(x => x.replace(/ /g, " ").trim()).filter(Boolean), rows = [], bad = [], seen = new Set();
+    const SYMRE = /^\(\s*([A-Z0-9&.\-]+)\s*\|\s*\d+\s*\|\s*[A-Z0-9]+\s*\)$/, RNG = /^(\d[\d,]*\.?\d*)\s*-\s*(\d[\d,]*\.?\d*)\s+R\s*(\d[\d,]*\.?\d*)\s+(\d[\d,]*\.?\d*)\s*-\s*(\d[\d,]*\.?\d*)/;
+    const TY = { "S.G": "Structural Growth", "M.O": "Momentum", "S.O": "Special Opportunity" }, N = v => toPx(v);
+    let head = "", hor = "";
+    lines.forEach((ln, i) => {
+      const hm = ln.match(/^(.*?)\s+Know More$/i); if (hm) { head = hm[1].replace(/\s+Stocks?$/i, "").trim(); hor = /^\d+\s+(months?|years?)$/i.test(lines[i + 1] || "") ? lines[i + 1] : ""; return; }
+      const m = ln.match(SYMRE); if (!m) return; const sym = m[1];
+      let ty = "", al = null, rg = null, up = null;
+      for (let j = i + 1; j <= i + 4 && j < lines.length && !SYMRE.test(lines[j]); j++) {
+        const L = lines[j]; let t;
+        if ((t = L.match(/^([A-Z]\.[A-Z])\s+(\d+(?:\.\d+)?)%$/))) { ty = TY[t[1]] || ""; al = +t[2]; }
+        else if ((t = L.match(RNG))) rg = t;
+        else if (rg && up == null && (t = L.match(/^(\d+(?:\.\d+)?)%$/))) up = +t[1];
+      }
+      if (!BY[sym] || !rg) { bad.push(sym); return; } if (seen.has(sym)) return; seen.add(sym);
+      const bl = N(rg[1]), bh = N(rg[2]), rp = N(rg[3]), tl = N(rg[4]), th = N(rg[5]);
+      rows.push([sym, rp, null, { bl, bh, tl, th, up: up == null ? Math.round((th / rp - 1) * 100) : up, t: ty || (head ? head : ""), a: al, h: hor }]);
+    });
+    return { rows, bad };
+  }
   // Equentis / MarketsMojo style pastes: stock name + one entry price (no quantity). Looks at the stock's line and the few lines under it.
   function zerEntry(text) {
     const lines = String(text).split(/\r?\n/).map(x => x.replace(/ /g, " ").trim()).filter(Boolean), hits = lines.map(x => matchText(x, false).filter(f => f.st >= 2).map(f => f.s));
@@ -2010,7 +2045,7 @@ body.popped #po{display:none}
       const v = $("#ztxt").value, out = $("#zout"), go = $("#zgo"); out.innerHTML = ""; go.disabled = true; res = null; $("#istat").textContent = "";
       if (!v.trim()) return;
       let P2 = zerParse(v), wlOnly = false;
-      if (!P2.rows.length) { const E2 = zerMojo(v); if (E2.rows.length) { P2 = E2; wlOnly = true; if (!zkTouched) zk = "mj"; } else { const E3 = zerEntry(v); if (E3.rows.length) { P2 = E3; wlOnly = true; } } }
+      if (!P2.rows.length) { const E1 = zerEquentis(v); if (E1.rows.length) { P2 = E1; wlOnly = true; if (!zkTouched) zk = "eq"; } else { const E2 = zerMojo(v); if (E2.rows.length) { P2 = E2; wlOnly = true; if (!zkTouched) zk = "mj"; } else { const E3 = zerEntry(v); if (E3.rows.length) { P2 = E3; wlOnly = true; } } } }
       const old = L ? wlSyms(L) : [], now = P2.rows.map(r => r[0]);
       if (!now.length) { $("#istat").textContent = "No holdings found. Copy the whole holdings page, including the Qty. and Buy avg. columns."; return; }
       const add = now.filter(x => !old.includes(x)), gone = old.filter(x => !now.includes(x));
@@ -2020,7 +2055,7 @@ body.popped #po{display:none}
       $("#istat").innerHTML = `<b>${now.length} stocks found</b>${wlOnly ? " (names and entry price; no quantity)" : ""}`;
       const line = (cls, t) => `<div class="${cls}">${t}</div>`, n = x => x.toLocaleString("en-IN", { maximumFractionDigits: 2 });
       out.innerHTML = `<div class="found zfound">`
-        + (add.length ? line("up", `+ New (${add.length}): ${add.map(x => { const px = (P2.rows.find(r2 => r2[0] === x) || [])[1]; return esc(x) + (wlOnly ? (px != null ? " @ ₹" + n(px) : " (no entry price found)") : ""); }).join(", ")}`) : "")
+        + (add.length ? line("up", `+ New (${add.length}): ${add.map(x => { const px = (P2.rows.find(r2 => r2[0] === x) || [])[1]; return esc(x) + (wlOnly ? (px != null ? " @ ₹" + n(px) : " (no entry price found)") : "") + (((P2.rows.find(r2 => r2[0] === x) || [])[3]) ? " · buy " + n(P2.rows.find(r2 => r2[0] === x)[3].bl) + "–" + n(P2.rows.find(r2 => r2[0] === x)[3].bh) + " · +" + P2.rows.find(r2 => r2[0] === x)[3].up + "%" : ""); }).join(", ")}`) : "")
         + (chg.length ? line("", `Changed (${chg.length}):` + chg.map(([x, px, q]) => `<br>${esc(x)}: ${q != null ? `qty ${(W.qt || {})[x] != null ? n(W.qt[x]) + " → " : ""}${n(q)}, ` : ""}${wlOnly ? "entry" : "buy"} ${(W[wlOnly ? zk : "bp"] || {})[x] != null ? "₹" + n(W[wlOnly ? zk : "bp"][x]) + " → " : ""}₹${n(px)}`).join("")) : "")
         + (gone.length ? line("down", `− Not in this paste (${gone.length}): ${esc(gone.join(", "))}`) : "")
         + (!add.length && !chg.length && !gone.length ? line("", "Everything already matches.") : "")
@@ -2037,7 +2072,7 @@ body.popped #po{display:none}
       const T2 = L || wlNew("PORTFOLIO", []), keep = $("#zrm") && $("#zrm").checked ? [] : res.gone.map(x => [x, null, null]);
       const was = W.zu || "";
       W.zu = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-      await replaceList(T2, res.rows.concat(keep), true, res.key);
+      await replaceList(T2, res.rows.concat(keep), true, res.key, "er");
       const u = undoFor(T2); if (u) { u.zu = was; try { localStorage.setItem(UK, JSON.stringify(u)); } catch (er) {} }
       hint(`${LN} updated: ${res.rows.length} stocks from Zerodha. To go back: ⋯ → Undo the last replace`, 6000);
     };
@@ -2045,7 +2080,7 @@ body.popped #po{display:none}
   async function undoReplace(L) {
     const u = undoFor(L); if (!u || !(await sure(`Put “${L.name}” back as it was before the last replace (${u.syms.length} stocks)?`))) return;
     W.bp = W.bp || {}; W.qt = W.qt || {};
-    const sets = [["bp", u.bp], ["qt", u.qt]]; if (u.k && u.k !== "bp") sets.push([u.k, u.kv || {}]);
+    const sets = [["bp", u.bp], ["qt", u.qt]]; if (u.k && u.k !== "bp") sets.push([u.k, u.kv || {}]); if (u.xk) sets.push([u.xk, u.xv || {}]);
     for (const [kk, uu] of sets) { W[kk] = W[kk] || {}; for (const s in uu) { if (uu[s] == null) delete W[kk][s]; else W[kk][s] = uu[s]; } }
     if (u.zu != null) W.zu = u.zu; wlSet(L, u.syms); wlSave(); try { localStorage.removeItem(UK); } catch (e) {} wlDraw(); hint("Put back", 3000);
   }
