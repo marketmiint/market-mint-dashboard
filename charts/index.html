@@ -1946,6 +1946,37 @@ body.popped #po{display:none}
     });
     return { rows: [...got].map(([s, o]) => [s, Math.round(o.v / o.q * 100) / 100, o.q]), bad };
   }
+  // MarketsMojo "Entry list" page: each stock = name line, score line, rating line, then one tab-separated line
+  // "price+change  cap  sector  entry date  ENTRY PRICE  duration  return  index". Names are short forms (Inds., Natl., Fn), matched to our company names.
+  const MJ_ALIAS = { "C P C L": "CHENNPETRO" };
+  function zerMojo(text) {
+    const lines = String(text).split(/\r?\n/).map(x => x.replace(/ /g, " ").trim()), rows = [], bad = [], seen = new Set();
+    const DATE = /^\d{1,2} [A-Za-z]{3} \d{2,4}$/, RATING = /^(strong buy|buy|hold|sell|strong sell|avoid|accumulate|reduce|neutral)$/i;
+    const stop = new Set("LIMITED LTD THE AND OF CO INC".split(" "));
+    const toks = nm => String(nm).toUpperCase().replace(/&/g, " ").replace(/\(([A-Z]+)\)/g, " ($1) ").split(/[^A-Z0-9()]+/).filter(t => t && !stop.has(t)).map(t => t[0] === "(" ? { t: t.slice(1, -1), par: true } : { t, par: false });
+    const wm = (k, w) => { const t = k.t; if (t.length === 1) return k.par ? w[0] === t : w === t; if (w.startsWith(t)) return true; if (t[0] !== w[0]) return false; let i = 1; for (const c of t.slice(1)) { i = w.indexOf(c, i); if (i < 0) return false; i++; } return true; };
+    const ni = IDX ? IDX.list : [];
+    const pick = (nm, cmp) => {
+      const al = MJ_ALIAS[nm.toUpperCase().replace(/\s+/g, " ")]; if (al && BY[al]) return al;
+      const ex = nm.toUpperCase().replace(/\s+/g, ""); if (BY[ex]) return ex;
+      const tk = toks(nm), c = [];
+      for (const r of ni) { const w = nrm(r.n || "").split(" ").filter(Boolean); let j = 0, ok = tk.length > 0, first = -1;
+        for (const k of tk) { while (j < w.length && !wm(k, w[j])) j++; if (j >= w.length) { ok = false; break; } if (first < 0) first = j; j++; }
+        if (ok && first === 0) c.push({ s: r.s, p: r.p, n: w.length }); }
+      if (!c.length) return null;
+      c.sort((a, b) => (a.p && cmp ? Math.abs(a.p - cmp) / cmp : 9) - (b.p && cmp ? Math.abs(b.p - cmp) / cmp : 9) || a.n - b.n);
+      return c[0].s; };
+    lines.forEach((ln, i) => {
+      if (ln.indexOf("\t") < 0) return; const cells = ln.split("\t").map(x => x.trim()), k = cells.findIndex(x => DATE.test(x)); if (k < 0 || !cells[k + 1]) return;
+      const entry = toPx(cells[k + 1]); let j = i - 1;
+      while (j >= 0 && (!lines[j] || RATING.test(lines[j]) || /^\d{1,3}$/.test(lines[j]))) j--;
+      if (j < 0) return; const nm = lines[j].replace(/^\[(.*?)\]\(.*\)$/, "$1").trim(), m = cells[0].match(/^\d[\d,]*\.\d{2}/), cmp = m ? toPx(m[0]) : null;
+      const sy = pick(nm, cmp);
+      if (!sy || entry == null) { bad.push(nm); return; }
+      if (seen.has(sy)) return; seen.add(sy); rows.push([sy, entry, null]);
+    });
+    return { rows, bad };
+  }
   // Equentis / MarketsMojo style pastes: stock name + one entry price (no quantity). Looks at the stock's line and the few lines under it.
   function zerEntry(text) {
     const lines = String(text).split(/\r?\n/).map(x => x.replace(/ /g, " ").trim()).filter(Boolean), hits = lines.map(x => matchText(x, false).filter(f => f.st >= 2).map(f => f.s));
@@ -1974,12 +2005,12 @@ body.popped #po{display:none}
     m.hidden = false; $("#imback").hidden = false; $("#ztxt").focus();
     $("#zno").onclick = impClose;
     if ($("#zundo")) $("#zundo").onclick = async e => { e.stopPropagation(); impClose(); await undoReplace(L); };
-    let res = null, tt, zk = /mojo/i.test(LN) ? "mj" : /equ|eqn|equant/i.test(LN) ? "eq" : "mj";
+    let res = null, tt, zkTouched = false, zk = /mojo/i.test(LN) ? "mj" : /equ|eqn|equant/i.test(LN) ? "eq" : "mj";
     const show = () => {
       const v = $("#ztxt").value, out = $("#zout"), go = $("#zgo"); out.innerHTML = ""; go.disabled = true; res = null; $("#istat").textContent = "";
       if (!v.trim()) return;
       let P2 = zerParse(v), wlOnly = false;
-      if (!P2.rows.length) { const E2 = zerEntry(v); if (E2.rows.length) { P2 = E2; wlOnly = true; } }
+      if (!P2.rows.length) { const E2 = zerMojo(v); if (E2.rows.length) { P2 = E2; wlOnly = true; if (!zkTouched) zk = "mj"; } else { const E3 = zerEntry(v); if (E3.rows.length) { P2 = E3; wlOnly = true; } } }
       const old = L ? wlSyms(L) : [], now = P2.rows.map(r => r[0]);
       if (!now.length) { $("#istat").textContent = "No holdings found. Copy the whole holdings page, including the Qty. and Buy avg. columns."; return; }
       const add = now.filter(x => !old.includes(x)), gone = old.filter(x => !now.includes(x));
@@ -1997,7 +2028,7 @@ body.popped #po{display:none}
         + (gone.length ? `<label class="zrm"><input type="checkbox" id="zrm" ${short ? "" : "checked"}> Remove the ${gone.length} not in this paste (sold)</label>` : "")
         + (wlOnly ? `<label class="zrm">These prices are the <select id="zk"><option value="mj" ${zk === "mj" ? "selected" : ""}>Mojo entry price</option><option value="eq" ${zk === "eq" ? "selected" : ""}>Equentis entry price</option></select><br><small>Your own entry price (E) stays separate and is not changed.</small></label>` : "")
         + (short && gone.length ? `<div class="stat">This paste may be incomplete, so nothing will be removed unless you tick the box.</div>` : "");
-      if ($("#zk")) $("#zk").onchange = ev => { zk = ev.target.value; show(); };
+      if ($("#zk")) $("#zk").onchange = ev => { zk = ev.target.value; zkTouched = true; show(); };
       go.disabled = false;
     };
     $("#ztxt").oninput = () => { clearTimeout(tt); $("#zgo").disabled = true; tt = setTimeout(show, 250); };
