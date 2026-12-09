@@ -2044,8 +2044,8 @@ body.popped #po{display:none}
     const show = () => {
       const v = $("#ztxt").value, out = $("#zout"), go = $("#zgo"); out.innerHTML = ""; go.disabled = true; res = null; $("#istat").textContent = "";
       if (!v.trim()) return;
-      let P2 = zerParse(v), wlOnly = false;
-      if (!P2.rows.length) { const E1 = zerEquentis(v); if (E1.rows.length) { P2 = E1; wlOnly = true; if (!zkTouched) zk = "eq"; } else { const E2 = zerMojo(v); if (E2.rows.length) { P2 = E2; wlOnly = true; if (!zkTouched) zk = "mj"; } else { const E3 = zerEntry(v); if (E3.rows.length) { P2 = E3; wlOnly = true; } } } }
+      let P2 = zerParse(v), wlOnly = false, det = "";
+      if (!P2.rows.length) { const E1 = zerEquentis(v); if (E1.rows.length) { P2 = E1; wlOnly = true; det = "eq"; if (!zkTouched) zk = "eq"; } else { const E2 = zerMojo(v); if (E2.rows.length) { P2 = E2; wlOnly = true; det = "mj"; if (!zkTouched) zk = "mj"; } else { const E3 = zerEntry(v); if (E3.rows.length) { P2 = E3; wlOnly = true; } } } }
       const old = L ? wlSyms(L) : [], now = P2.rows.map(r => r[0]);
       if (!now.length) { $("#istat").textContent = "No holdings found. Copy the whole holdings page, including the Qty. and Buy avg. columns."; return; }
       const add = now.filter(x => !old.includes(x)), gone = old.filter(x => !now.includes(x));
@@ -2064,7 +2064,12 @@ body.popped #po{display:none}
         + (wlOnly ? `<label class="zrm">These prices are the <select id="zk"><option value="mj" ${zk === "mj" ? "selected" : ""}>Mojo entry price</option><option value="eq" ${zk === "eq" ? "selected" : ""}>Equentis entry price</option></select><br><small>Your own entry price (E) stays separate and is not changed.</small></label>` : "")
         + (short && gone.length ? `<div class="stat">This paste may be incomplete, so nothing will be removed unless you tick the box.</div>` : "");
       if ($("#zk")) $("#zk").onchange = ev => { zk = ev.target.value; zkTouched = true; show(); };
-      go.disabled = false;
+      const hint = /mojo/i.test(LN) ? "mj" : /equ|eqn|equant/i.test(LN) ? "eq" : "", NM = { mj: "MarketsMojo", eq: "Equentis" };
+      const wrong = hint && det && hint !== det ? `This looks like ${det === "eq" ? "an" : "a"} ${NM[det]} page, but this is your “${esc(LN)}” list.` : hint && !det ? `This does not look like ${hint === "eq" ? "an" : "a"} ${NM[hint]} page, so prices may be wrong or missing.` : "";
+      if (wrong) {
+        out.insertAdjacentHTML("afterbegin", `<div class="stat zwarn" style="color:var(--down);font-weight:700">⚠ ${wrong}<label style="display:block;font-weight:400;margin-top:4px"><input type="checkbox" id="zany"> Paste it anyway</label></div>`);
+        go.disabled = true; $("#zany").onchange = ev => { go.disabled = !ev.target.checked; };
+      } else go.disabled = false;
     };
     $("#ztxt").oninput = () => { clearTimeout(tt); $("#zgo").disabled = true; tt = setTimeout(show, 250); };
     $("#zgo").onclick = async e => {
