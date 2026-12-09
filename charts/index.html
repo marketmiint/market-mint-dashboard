@@ -365,8 +365,8 @@ body.popped #po{display:none}
 :root[data-theme="dark"] .wst.on{color:#f0b44c;border-color:#6b4f1d}
 :root[data-theme="dark"] .hint{background:#e8ebef;color:#111418}
 :root[data-theme="dark"] .wbo,:root[data-theme="dark"] .boinfo{background:#14281f;color:#5fdca5}
-.cpage{background:var(--bg,#f6f7f9);border-top:1px solid var(--line)}.cpage .cph{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:800;font-size:14px;background:var(--card,#fff);border-bottom:1px solid var(--line)}.cpage .cph a{margin-left:auto;font-weight:600;font-size:12.5px;color:var(--mint-d,#2f7a40);text-decoration:none}
-.cpage iframe{display:block;width:100%;border:0;height:900px;background:transparent}body.popped .cpage{display:none}
+.cpage{display:none;position:fixed;inset:0;z-index:60;overflow:auto;background:var(--bg,#f6f7f9)}body.coopen .cpage{display:block}body.coopen{overflow:hidden}.cpage .cph{position:sticky;top:0;z-index:2}.cpage .cph button{margin-left:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;border-radius:8px;padding:4px 12px;font-size:13px;font-weight:700;cursor:pointer}.cpage .cph{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:800;font-size:14px;background:var(--card,#fff);border-bottom:1px solid var(--line)}.cpage .cph a{margin-left:auto;font-weight:600;font-size:12.5px;color:var(--mint-d,#2f7a40);text-decoration:none}
+.cpage iframe{display:block;width:100%;border:0;height:900px;background:transparent}body.popped .cpage,body.popped #cob{display:none!important}
 #ipop .lens{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}#ipop .it .lens button{min-width:34px;padding-left:6px;padding-right:6px}
 .epop{position:fixed;z-index:70;width:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 70px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(15,23,42,.25);padding:10px 12px;font-size:13px}
 .epop h4{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:13px}.epop .f{padding:7px 0;border-top:1px solid var(--line)}
@@ -396,6 +396,7 @@ body.popped #po{display:none}
     <button class="bt" id="ib" title="Indicators"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-6 4 4 9-10"/></svg>Indicators</button>
     <div class="rt">
       <button class="bt plb" id="plb" hidden></button>
+      <button class="bt" id="cob" title="Company page: results, balance sheet, shareholding, peers">Company</button>
       <button class="bt" id="epb" title="Your entry, stop-loss and target" aria-label="Your entry, stop-loss and target">E</button>
       <button class="bt" id="alb" title="Add a price alert (Alt+A)" aria-label="Add a price alert"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
       <button class="bt hide-sm" id="hb" title="Keyboard shortcuts (?)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
@@ -449,7 +450,7 @@ body.popped #po{display:none}
   <div class="pop gpop" id="gpop" hidden><b style="font-size:13px">Go to date</b><input type="date" id="gdi"><div class="nbt" style="display:flex;gap:6px;justify-content:flex-end"><button class="bt" id="gdc">Cancel</button><button class="bt okb" id="gdo">Go</button></div></div>
   <div class="kd" id="kd" hidden><input id="kq" aria-label="Type a stock name, or a candle size like 1D, 1W, 1M" autocomplete="off" spellcheck="false"><div class="kl" id="kl"></div><div class="kh" id="kh"></div></div>
 </main>
-<section class="cpage" id="cpage"><div class="cph"><span id="cpt">Company page</span><a id="cpo" href="../s/" target="_blank" rel="noopener">Open full page ↗</a></div><iframe id="cframe" title="Company page" loading="lazy"></iframe></section>
+<section class="cpage" id="cpage"><div class="cph"><span id="cpt">Company page</span><a id="cpo" href="../s/" target="_blank" rel="noopener">Open full page ↗</a><button id="coc" type="button">✕ Close</button></div><iframe id="cframe" title="Company page" loading="lazy"></iframe></section>
 <div class="hlp" id="hlp" hidden><div class="box" id="hlpb"></div></div>
 <script>
 (function () {
@@ -2436,11 +2437,15 @@ body.popped #po{display:none}
   { const m = /^(\d{0,2})([dwm])$/i.exec(qs.get("tf") || ""); if (m) { PER = m[2].toLowerCase(); SPAN = Math.max(1, +m[1] || 1); } }
 
   // company page under the chart
-  { let t = 0, cur = ""; const fr = document.getElementById("cframe");
+  { let cur = "", loaded = ""; const fr = document.getElementById("cframe"), B = document.body;
     window.addEventListener("message", e => { if (e.source === fr.contentWindow && e.data && e.data.mmh) fr.style.height = Math.max(400, e.data.mmh) + "px"; });
-    window.mmCompany = sym => { if (sym === cur) return; cur = sym; clearTimeout(t); t = setTimeout(() => {
-      fr.src = "../s/?" + encodeURIComponent(sym) + "&embed=1"; document.getElementById("cpt").textContent = sym + " · company page";
-      document.getElementById("cpo").href = "../s/?" + encodeURIComponent(sym); }, 500); }; }
+    const show = () => { if (!cur) return; if (loaded !== cur) { loaded = cur; fr.src = "../s/?" + encodeURIComponent(cur) + "&embed=1"; }
+      document.getElementById("cpt").textContent = cur + " · company page"; document.getElementById("cpo").href = "../s/?" + encodeURIComponent(cur); };
+    window.mmCompany = sym => { cur = sym; if (B.classList.contains("coopen")) show(); };
+    const open = on => { B.classList.toggle("coopen", on); if (on) { show(); document.getElementById("cpage").scrollTop = 0; } };
+    document.getElementById("cob").addEventListener("click", () => open(true));
+    document.getElementById("coc").addEventListener("click", () => open(false));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && B.classList.contains("coopen")) open(false); }); }
   const _go = go; go = (s, p) => { try { localStorage.setItem("mmk_last", String(s).toUpperCase()); } catch (e) {} try { mmCompany(String(s).toUpperCase().trim()); } catch (e) {} return _go(s, p); };
   requestAnimationFrame(() => { fit(); go(first); });
 })();
