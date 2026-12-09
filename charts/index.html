@@ -415,7 +415,7 @@ body.popped #po{display:none}
     <aside class="cside" id="side" aria-label="Watchlists and events"><div class="rsz" id="rsz" title="Drag to make the panel wider or narrower"></div>
       <section id="pwl">
         <div class="wlh"><select class="bt" id="wsel" aria-label="Pick a watchlist"></select><button class="bt" id="wpick" aria-haspopup="listbox" title="Pick a list (your lists, IPOs, indices…)"><span>My watchlist</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><button class="bt" id="wadd" title="Add a stock to this list (Alt+W adds the chart's stock)" aria-expanded="false">+</button><button class="bt" id="wmb" title="Watchlist menu" aria-label="Watchlist menu">⋯</button><button class="bt" data-close title="Close panel" aria-label="Close panel">×</button></div>
-        <div class="wladd" hidden><input id="wq" type="search" placeholder="Add a stock to this list…" autocomplete="off" aria-label="Add a stock to this list"><button type="button" class="wpadd" id="wpadd">＋ Add with price: screenshot or manual</button></div>
+        <div class="wladd" hidden><input id="wq" type="search" placeholder="Add a stock to this list…" autocomplete="off" aria-label="Add a stock to this list"><button type="button" class="wpadd" id="wpadd">＋ Add with price: screenshot or manual</button><button type="button" class="wpadd" id="wpaste">📋 Paste a copied list (Zerodha, Equentis, Mojo)</button></div>
         <div class="wfl" id="wfl"></div>
         <div class="wlist" id="wlist"></div>
       </section>
@@ -1728,6 +1728,7 @@ body.popped #po{display:none}
   $("#wsel").onchange = async () => { if ($("#wsel").value === "+new") { const n = (await ask("Name for your new list:", "List " + W.lists.length) || "").trim(); if (n) { wlNew(n, []); hint("Created " + n + ". Add stocks with the box above or + on any list"); } wlDraw(); return; }
     W.cur = $("#wsel").value; if (!RLB[W.cur]) W.own = W.cur; wlSave(); wlDraw(); $("#wlist").scrollTop = 0; };
   $("#wpadd").onclick = e => { e.stopPropagation(); impOpen("add"); };
+  $("#wpaste").onclick = e => { e.stopPropagation(); zerOpen(wlOwn()); };
   $("#wadd").onclick = () => { const b = $(".wladd"); b.hidden = !b.hidden; $("#wadd").classList.toggle("on", !b.hidden); $("#wadd").setAttribute("aria-expanded", !b.hidden); if (!b.hidden) $("#wq").focus(); };
   $("#wq").addEventListener("keydown", e => { if (e.key === "Escape" && !$("#wq").value) { $(".wladd").hidden = true; $("#wadd").classList.remove("on"); } });
   $("#wst").onclick = e => { e.stopPropagation(); lpOpen(SYM, $("#wst")); };
@@ -1785,7 +1786,7 @@ body.popped #po{display:none}
     m.innerHTML = l.ro ? `<button data-a="copyto">Copy to a new list of mine</button><button data-a="addall">Add all to “${esc(own.name)}”</button><button data-a="new">＋ New empty list</button><hr>${out}`
       : `<button data-a="new">＋ New list</button><button data-a="ren">Rename “${esc(l.name)}”</button>${l.id !== "main" ? `<button data-a="del">Delete “${esc(l.name)}”</button>` : ""}
       <hr><div class="lab">Add many at once</div><button data-a="add">Add with price (screenshot or manual)</button><button data-a="shot">Add from screenshot</button><button data-a="file">Import a file (Zerodha, Fyers, Groww, TradingView)</button><button data-a="paste">Paste symbols or names</button>
-      <hr><div class="lab">After you buy or sell</div><button data-a="zer">${zerList() === l ? "Update PORTFOLIO from Zerodha (paste)" : "Paste from Zerodha into “" + esc(l.name) + "”"}</button><button data-a="repl">Replace this list from a file</button>${undoFor(l) ? `<button data-a="undo">Undo the last replace</button>` : ""}
+      <hr><div class="lab">After you buy or sell</div><button data-a="zer">${zerList() === l ? "Update PORTFOLIO from Zerodha (paste)" : "Paste a copied list into “" + esc(l.name) + "”"}</button><button data-a="repl">Replace this list from a file</button>${undoFor(l) ? `<button data-a="undo">Undo the last replace</button>` : ""}
       <hr>${out}<button data-a="clear">Empty this list</button>`;
     m.hidden = false; const r = $("#wmb").getBoundingClientRect(), base = $("#cp").getBoundingClientRect();
     m.style.left = Math.max(6, r.right - base.left - m.offsetWidth) + "px"; m.style.top = (r.bottom - base.top + 6) + "px"; };
@@ -1943,9 +1944,9 @@ body.popped #po{display:none}
   const zerList = () => W.lists.find(x => x.id !== "main" && String(x.name).trim().toLowerCase() === "portfolio");
   function zerOpen(tg) {
     const m = $("#imp"), L = (tg && !tg.ro) ? tg : zerList(), LN = L ? L.name : "PORTFOLIO"; IMPF = [];
-    m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Update ${esc(LN)} from Zerodha</h3>
-      <div class="sub">Open your holdings page in Zerodha Console, or your watchlist in Kite, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>C</kbd>, and paste below. Only stock names, quantity and buy price are kept, and nothing changes until you press Update.${W.zu ? `<br>Last updated: ${esc(W.zu)}` : ""}</div>
-      <textarea id="ztxt" class="ztxt" placeholder="Paste your Zerodha page here (holdings or watchlist)" aria-label="Paste your Zerodha page here"></textarea>
+    m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Paste into ${esc(LN)}</h3>
+      <div class="sub">Open your list in Zerodha (Console holdings or Kite watchlist), Equentis or MarketsMojo, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>C</kbd>, and paste below. Only stock names, quantity and buy price are kept, and nothing changes until you press Update.${W.zu ? `<br>Last updated: ${esc(W.zu)}` : ""}</div>
+      <textarea id="ztxt" class="ztxt" placeholder="Paste the copied page here" aria-label="Paste your Zerodha page here"></textarea>
       <div class="stat" id="istat" role="status"></div><div id="zout"></div>
       <div class="row"><button class="bt pri" id="zgo" disabled>Update ${esc(LN)}</button><button class="bt" id="zno">Cancel</button>${L && undoFor(L) ? `<button class="bt" id="zundo">Undo last update</button>` : ""}</div>`;
     m.hidden = false; $("#imback").hidden = false; $("#ztxt").focus();
