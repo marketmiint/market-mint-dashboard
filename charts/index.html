@@ -178,8 +178,8 @@ body.popped #po{display:none}
 .ilt.up{border:0;background:none;padding:0 4px}.ilt:hover{color:var(--ink);background:var(--soft)}
 .ils{position:absolute;inset:0;pointer-events:none;z-index:6}
 /* company name watermark in the middle of the price panel (seen in full screen too) */
-.mmwm{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:2;color:var(--ink);opacity:.07;user-select:none;overflow:hidden;padding:0 5%}
-.mmwm b{font-size:clamp(28px,7vw,92px);font-weight:800;letter-spacing:.02em;line-height:1.05;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmwm{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:0;color:var(--ink);opacity:.045;user-select:none;overflow:hidden;padding:0 5%}
+.mmwm b{font-size:clamp(22px,4.2vw,56px);font-weight:800;letter-spacing:.01em;line-height:1.1;max-width:92%;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .mmwm small{font-size:clamp(12px,2vw,26px);font-weight:600;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .clg .lgn{font-weight:800;font-size:13px;color:var(--ink);margin-right:2px}
 /* indicator dropdown header */
@@ -239,6 +239,12 @@ body.popped #po{display:none}
 .wrow .p{text-align:right;font-variant-numeric:tabular-nums}.wrow .c{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .wrow .rm{opacity:0;border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px;padding:0;line-height:1}.wrow:hover .rm{opacity:1}
 .wrow.drag{opacity:.35}.wrow.over{box-shadow:inset 0 2px 0 #2563eb}
+.wal{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 0 0 5px;vertical-align:-2px;opacity:0;line-height:0}.wrow:hover .wal,.wal.on{opacity:1}.wal.on{color:#d97706}.wal:hover{color:var(--ink)}
+@media (hover:none){.wal{opacity:1}}
+.wlist.cmp .wrow small,.wlist.cmp .wbp,.wlist.cmp .wer{display:none}.wlist.cmp .wrow{padding-top:4px;padding-bottom:4px}
+.wer .wx{display:none}.wer.open .wx{display:inline}.wmt{color:#2563eb;cursor:pointer;margin-left:4px;font-weight:600}
+.wundo{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#111827;color:#fff;padding:8px 8px 8px 14px;border-radius:10px;font-size:13px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;max-width:94vw}
+.wundo.on{opacity:.96;pointer-events:auto}.wundo button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:7px;padding:4px 10px;font:inherit;font-weight:700;cursor:pointer}
 .wempty{padding:22px 14px;color:var(--muted);font-size:13px;line-height:1.5}
 .wro{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px 6px 12px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted)}
 .wro .bt{padding:3px 9px;font-size:11.5px}
@@ -419,15 +425,15 @@ body.popped #po{display:none}
     <div class="cwrap"><div class="clg" id="clg"></div>
       <button class="hdl hdl-t" data-h="t" title="Hide / show the top bar (Alt+Enter hides all)"></button><button class="hdl hdl-l" data-h="l" title="Hide / show the drawing tools"></button>
       <button class="hdl hdl-r" data-h="r" title="Hide / show the watchlist and events strip"></button><button class="hdl hdl-b" data-h="b" title="Hide / show the bottom bar"></button>
-      <div class="kbox"><div id="kc"></div><div class="mmwm" id="mmwm"></div><div class="ils" id="ils"></div><div class="dbar" id="dbar" hidden></div><div class="msg" id="msg">Loading chart…</div><div class="hint" id="hint"></div></div>
+      <div class="kbox"><div class="mmwm" id="mmwm"></div><div id="kc"></div><div class="ils" id="ils"></div><div class="dbar" id="dbar" hidden></div><div class="msg" id="msg">Loading chart…</div><div class="hint" id="hint"></div></div>
       <div class="cbot"><span class="seg" id="rg" aria-label="Range"><button data-r="3M">3M</button><button data-r="6M">6M</button><button data-r="1Y">1Y</button><button data-r="3Y">3Y</button><button data-r="5Y">5Y</button><button data-r="All">All</button></span>
         <span class="gap"></span>
         <button class="bb" id="gd" title="Go to a date (Alt+G)">Go to date</button><span class="sep2"></span>
         <button class="bb" id="pc" title="Percent scale (Alt+P)">%</button><button class="bb" id="lg" title="Log scale: equal % moves look equal (Alt+L)">log</button><button class="bb" id="iv" title="Upside-down scale (Alt+I)">inv</button><button class="bb" id="rsb" title="Reset the view (Alt+R)">reset</button><span class="sep2"></span><a class="notadv" href="../about/" target="_blank" rel="noopener" title="Market Mint is not SEBI-registered. For learning and research only.">Not advice</a></div></div>
     <aside class="cside" id="side" aria-label="Watchlists and events"><div class="rsz" id="rsz" title="Drag to make the panel wider or narrower"></div>
       <section id="pwl">
-        <div class="wlh"><select class="bt" id="wsel" aria-label="Pick a watchlist"></select><button class="bt" id="wpick" aria-haspopup="listbox" title="Pick a list (your lists, IPOs, indices…)"><span>My watchlist</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><button class="bt" id="wadd" title="Add a stock to this list (Alt+W adds the chart's stock)" aria-expanded="false">+</button><button class="bt" id="wmb" title="Watchlist menu" aria-label="Watchlist menu">⋯</button><button class="bt" data-close title="Close panel" aria-label="Close panel">×</button></div>
-        <div class="wladd" hidden><input id="wq" type="search" placeholder="Add a stock to this list…" autocomplete="off" aria-label="Add a stock to this list"><button type="button" class="wpadd" id="wpadd">＋ Add with price: screenshot or manual</button><button type="button" class="wpadd" id="wpaste">📋 Paste a copied list (Zerodha, Equentis, Mojo)</button></div>
+        <div class="wlh"><button class="bt" id="wpick" aria-haspopup="listbox" title="Pick a list (your lists, IPOs, indices…)"><span>My watchlist</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button><button class="bt" id="wadd" title="Add a stock to this list (Alt+W adds the chart's stock)" aria-expanded="false">+</button><button class="bt" id="wmb" title="Watchlist menu" aria-label="Watchlist menu">⋯</button><button class="bt" data-close title="Close panel" aria-label="Close panel">×</button></div>
+        <div class="wladd" hidden><input id="wq" type="search" placeholder="Add a stock to this list…" autocomplete="off" aria-label="Add a stock to this list"></div>
         <div class="wfl" id="wfl"></div>
         <div class="wlist" id="wlist"></div>
       </section>
@@ -927,7 +933,7 @@ body.popped #po{display:none}
     const L = BARS, i = hoverI >= 0 && hoverI < L.length ? hoverI : L.length - 1, k = L[i]; if (!k) { $("#clg").innerHTML = ""; return; }
     const prev = L[i - 1], c = k.real ?? k.close, ch = prev ? (c / (prev.real ?? prev.close) - 1) * 100 : null;
     const evs = (EVB[i] || []);
-    const wm = $("#mmwm"); if (wm) { const z = chart && chart.getSize("candle_pane"); wm.innerHTML = NAME ? `<b>${esc(SYM)}</b>${NAME !== SYM ? `<small>${esc(NAME)}</small>` : ""}` : ""; if (z) { wm.style.top = Math.round(z.top) + "px"; wm.style.height = Math.round(z.height) + "px"; } }
+    const wm = $("#mmwm"); if (wm) { const z = chart && chart.getSize("candle_pane"); wm.innerHTML = NAME ? `<b>${esc(NAME || SYM)}</b>` : ""; if (z) { wm.style.top = Math.round(z.top) + "px"; wm.style.height = Math.round(z.height) + "px"; } }
     $("#clg").innerHTML = `${NAME ? `<b class="lgn" title="${esc(NAME)}">${esc(NAME)}</b> · ` : ""}${fmtD(k.timestamp)}${SPAN > 1 ? ` (${tfName(PER, SPAN).toLowerCase()} candle)` : PER === "w" ? " (week)" : PER === "m" ? " (month)" : ""} · O <b>${num(k.open)}</b> H <b>${num(k.high)}</b> L <b>${num(k.low)}</b> C <b>${num(c)}</b>
       <span class="${MM.cls(ch)}">${ch == null ? "" : sgn(ch, 2)}</span> · Vol <b${k.volume ? "" : ' title="Volume for this candle is not available yet."'}>${vol(k.volume)}</b>`
       + (evs.length ? `<span class="ev">${evs.slice(0, 4).map(e => `<span data-ts="${e.ts}" style="border-color:${EK[e.k].color}"><span class="dot" style="background:${EK[e.k].color};width:13px;height:13px;font-size:8px;margin:0 4px 0 0;padding:0;border:0">${e.k === "s" ? (e.kind === "bonus" ? "B" : "S") : EK[e.k].letter}</span>${esc(e.title)}${e.k === "r" && e.tx ? "\n" + esc(e.tx) : ""}</span>`).join("")}${evs.length > 4 ? ` +${evs.length - 4} more` : ""}</span>` : "");
@@ -1581,7 +1587,8 @@ body.popped #po{display:none}
   function wfDraw(n, all) { WFN = [n, all]; const sw = WSORT.find(x => x[0] === ({ px: "chg", pxup: "chgup" }[W.sort] || W.sort || "")) || WSORT[0], so = sw[2], c = wfCount();
     $("#wfl").innerHTML = `<button class="wso" data-wm="sort" title="Sorted: ${esc(sw[1])}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>${esc(so)}</button>`
       + `<span class="wper" title="Change shown on the right">${Object.keys(WPER).map(k => `<button data-per="${k}" class="${P.wper === k ? "on" : ""}">${WPER[k]}</button>`).join("")}</span>`
-      + `<button class="wfb ${c ? "on" : ""}" data-wm="filt" title="Filter this list"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>${c ? `<b>${c}</b>` : ""}</button>`;
+      + `<button class="wfb ${c ? "on" : ""}" data-wm="filt" title="Filter this list"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>${c ? `<b>${c}</b>` : ""}</button>`
+      + `<button class="wfb ${P.wcm ? "on" : ""}" data-cm title="Compact list: name, price and change only"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>`;
     if (!$("#wmenu").hidden && $("#wmenu").dataset.k === "filt") wfMenu(); }
   function wmPlace(btn) { const m = $("#wmenu"), r = btn.getBoundingClientRect(), base = $("#cp").getBoundingClientRect();
     m.hidden = false; m.style.left = Math.max(6, Math.min(r.right - base.left - m.offsetWidth, base.width - m.offsetWidth - 6)) + "px"; m.style.top = (r.bottom - base.top + 4) + "px"; }
@@ -1594,6 +1601,7 @@ body.popped #po{display:none}
     m.innerHTML = `<div class="lab">Sort by</div>` + WSORT.map(([k, t]) => `<button data-s="${k}" class="${so === k ? "on" : ""}">${so === k ? "✓ " : ""}${k === "" && wlCur().ro ? "List order" : t}${/^chg/.test(k) ? ` (${WPER[P.wper]})` : ""}</button>`).join(""); }
   $("#wfl").addEventListener("click", e => { e.stopPropagation(); const pb = e.target.closest("[data-per]"), mb = e.target.closest("[data-wm]");
     if (pb) { P.wper = pb.dataset.per; save(); wlDraw(); return; }
+    if (e.target.closest("[data-cm]")) { P.wcm = !P.wcm; save(); wlDraw(); return; }
     if (!mb) return; const m = $("#wmenu"); if (!m.hidden && m.dataset.k === mb.dataset.wm) { m.hidden = true; return; }
     mb.dataset.wm === "sort" ? wsMenu() : wfMenu(); wmPlace(mb); });
   const wlShown = () => { let s = wlSyms(wlCur()).slice(); if (wfOn()) s = s.filter(wfKeep);
@@ -1612,8 +1620,8 @@ body.popped #po{display:none}
     const g = now ? (e.th / now - 1) * 100 : null, f = v => v.toLocaleString("en-IN", { maximumFractionDigits: 2 });
     return `<span class="wer" title="Equentis recommendation: buy range, target range and upside. The dot is the latest price.">`
       + `<div class="bar"><i class="bz" style="left:${pc(e.bl)}%;width:${Math.max(2, pc(e.bh) - pc(e.bl))}%"></i>${now ? `<i class="dot" style="left:${pc(now)}%"></i>` : ""}</div>`
-      + `Buy <b>₹${f(e.bl)}–${f(e.bh)}</b> · Target <b>₹${f(e.tl)}–${f(e.th)}</b><br>Upside <b>+${e.up}%</b> (Equentis)${g != null ? ` · <b>${g >= 0 ? "+" : "−"}${Math.abs(g).toFixed(0)}%</b> from now to top target` : ""}${st ? ` · ${st}` : ""}`
-      + `${e.t ? `<br>${esc(e.t)}${e.a ? " · " + e.a + "% of portfolio" : ""}${e.h ? " · " + esc(e.h) : ""}` : ""}</span>`; };
+      + `Buy <b>₹${f(e.bl)}–${f(e.bh)}</b> · Target <b>₹${f(e.tl)}–${f(e.th)}</b><a class="wmt" data-wmt>more ▾</a><span class="wx"><br>Upside <b>+${e.up}%</b> (Equentis)${g != null ? ` · <b>${g >= 0 ? "+" : "−"}${Math.abs(g).toFixed(0)}%</b> from now to top target` : ""}${st ? ` · ${st}` : ""}`
+      + `${e.t ? `<br>${esc(e.t)}${e.a ? " · " + e.a + "% of portfolio" : ""}${e.h ? " · " + esc(e.h) : ""}` : ""}</span></span>`; };
   function bpTag(s, now) { const b = W.bp && W.bp[s], q = W.qt && W.qt[s]; if (!b && !q) return recTag(s, now) + erTag(s, now);
     const g = b && now != null ? (now / b - 1) * 100 : null;
     let h = b ? `<span class="wbp" title="Your buy price, and the gain or loss at the latest price">Buy ₹${b.toLocaleString("en-IN", { maximumFractionDigits: 2 })}${g != null ? ` <i class="${MM.cls(g)}">${g >= 0 ? "▲" : "▼"} ${Math.abs(g).toFixed(1)}%</i>` : ""}</span>` : "";
@@ -1629,12 +1637,10 @@ body.popped #po{display:none}
       <small>Invested ${rs(inv)} · now ${rs(val)}${n < held ? ` · ${held - n} left out (price or quantity missing)` : ""}</small></div>`; }
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#zbtn")) { e.stopPropagation(); zerOpen(); } }, true);
   function wlDraw() {
-    drawEntry();
+    drawEntry(); $("#wlist").classList.toggle("cmp", !!P.wcm);
+    const ALC = {}; alList().forEach(a => { if (a.st !== "Triggered") ALC[a.s] = (ALC[a.s] || 0) + 1; });
     const l = wlCur(), syms = wlShown(), own = wlOwn(), inOwn = new Set(wlSyms(own));
     wfDraw(syms.length, wlSyms(l).length);
-    const opt = x => `<option value="${esc(x.id)}" ${x.id === l.id ? "selected" : ""}>${esc(x.name)}</option>`;
-    $("#wsel").innerHTML = `<optgroup label="My lists">${W.lists.map(opt).join("")}<option value="+new">＋ Create a new list…</option></optgroup>`
-      + RL.map(g => `<optgroup label="${esc(g.g)}">${g.lists.map(opt).join("")}</optgroup>`).join("");
     $("#wpick span").textContent = l.name; if (!$("#wpk").hidden) wpDraw();
     if (l.ro) $(".wladd").hidden = true; $("#wadd").hidden = !!l.ro; $("#wadd").classList.toggle("on", !$(".wladd").hidden);
     const ro = l.ro ? `<div class="wro" title="${esc(l.about || `Members of the ${l.name} index. Kept in line when NSE changes the index.`)} Tap + on a stock to put it in one of your lists.">
@@ -1643,7 +1649,7 @@ body.popped #po{display:none}
     const zb = !l.ro && l.id !== "main" && String(l.name).trim().toLowerCase() === "portfolio" ? `<div class="zbar"><button type="button" class="bt" id="zbtn">Update from Zerodha</button>${W.zu ? `<small>Last updated ${esc(W.zu)}</small>` : ""}</div>` : "";
     $("#wlist").innerHTML = ro + zb + wlTotal(wlSyms(l)) + (syms.length ? syms.map(s => { const r = BY[s] || {}, x = pxOf(s), note = l.ro && l.x && l.x[s];
       const inN = W.lists.filter(o => wlSyms(o).includes(s)).length;
-      return `<div class="wrow ${l.ro ? "" : "two"} ${s === SYM ? "on" : ""}" data-s="${esc(s)}" draggable="${W.sort || l.ro || wfOn() ? "false" : "true"}"><span><b>${esc(s)}</b>${l.ro ? "" : bpTag(s, x.p)}<small title="${esc(r.n || "")}">${esc(note || r.n || "")}</small></span>
+      return `<div class="wrow ${l.ro ? "" : "two"} ${s === SYM ? "on" : ""}" data-s="${esc(s)}" draggable="${W.sort || l.ro || wfOn() ? "false" : "true"}"><span><b>${esc(s)}</b><button class="wal ${ALC[s] ? "on" : ""}" data-al="${esc(s)}" title="${ALC[s] ? ALC[s] + " alert(s) set. Click to add another" : "Set a price alert"}" aria-label="Price alert for ${esc(s)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="${ALC[s] ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>${l.ro ? "" : bpTag(s, x.p)}<small title="${esc(r.n || "")}">${esc(note || r.n || "")}</small></span>
         <span class="p">${x.p != null ? num(x.p) : "–"}</span>${(rv => `<span class="c ${MM.cls(rv)}">${rv != null ? sgn(rv, P.wper === "1D" ? 2 : 1) : ""}</span>`)(retOf(s))}
         <button class="wcp ${(l.ro ? inN : inN > 1) ? "in" : ""}" data-cp="${esc(s)}" title="Add to / move to my other lists${inN ? ` (in ${inN} of my lists)` : ""}" aria-label="Choose lists for ${esc(s)}">${(l.ro ? inN : inN > 1) ? "✓" : "+"}</button>
         ${l.ro ? "" : `<button class="rm" data-rm="${esc(s)}" title="Remove from this list" aria-label="Remove ${esc(s)}">×</button>`}</div>`; }).join("")
@@ -1655,10 +1661,26 @@ body.popped #po{display:none}
     $("#wst").textContent = nIn ? "★" : "☆"; $("#wst").classList.toggle("on", !!nIn);
     $("#wst").title = nIn ? `In ${nIn} of your lists: click to choose lists (Alt+W = quick add to ${own.name})` : `Add to a watchlist: click to choose (Alt+W = quick add to ${own.name})`;
   }
+  const inOther = (s, id) => W.lists.filter(o => o.id !== id && wlSyms(o).includes(s)).map(o => o.name);
+  let UT = null;
+  function undoToast(msg, fn) { let t = $("#wundo"); if (!t) { t = document.createElement("div"); t.id = "wundo"; t.className = "wundo"; document.body.appendChild(t); }
+    t.innerHTML = `<span></span><button type="button">Undo</button>`; t.firstChild.textContent = msg; t.classList.add("on"); clearTimeout(UT); UT = setTimeout(() => t.classList.remove("on"), 7000);
+    t.querySelector("button").onclick = () => { t.classList.remove("on"); clearTimeout(UT); fn(); }; }
+  async function alRow(s) {
+    const p = pxOf(s).p, r = await ask(`New price alert for ${s}${p != null ? " (now ₹" + num(p) + ")" : ""}.\nAlert me when the price reaches:`, p != null ? (+p.toFixed(2)).toString() : "");
+    if (r == null) return; const v = parseFloat(String(r).replace(/[,₹\s]/g, "")); if (!(v > 0)) { hint("That is not a price"); return; }
+    const id = alId(), op = p != null && v < p ? "<" : ">";
+    HIST.push({ s, back: () => { alSave(alList().filter(x => x.id !== id)); drawAL(); wlDraw(); } });
+    alSave(alList().concat([{ id, s, op, v: +v.toFixed(2), st: "Enabled", at: Date.now() }])); if (s === SYM) drawAL();
+    try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+    hint(`Alert set: ${s} ${op} ₹${num(+v.toFixed(2), 2)}`, 4000); wlDraw(); }
   function wlToggle(s, add) {
     if (!s) return; const l = wlOwn(), a = wlSyms(l).slice(), has = a.includes(s);
     if (add === true && has) { hint(`${s} is already in ${l.name}`); return; }
-    wlSet(l, has ? a.filter(x => x !== s) : a.concat(s)); wlDraw(); hint(has ? `Removed ${s} from ${l.name}` : `Added ${s} to ${l.name}`);
+    const oth = has ? [] : inOther(s, l.id);
+    wlSet(l, has ? a.filter(x => x !== s) : a.concat(s)); wlDraw();
+    if (has) undoToast(`Removed ${s} from ${l.name}`, () => { wlSet(l, a); wlDraw(); hint("Restored " + s); });
+    else hint(`Added ${s} to ${l.name}` + (oth.length ? ` · also in ${oth.join(", ")}` : ""), oth.length ? 4500 : 2400);
   }
   function wlStep(d) {
     const a = wlShown(); if (!a.length) { hint(`“${wlCur().name}” is empty: add stocks with Alt+W`); return; } const i = a.indexOf(SYM);
@@ -1753,19 +1775,18 @@ body.popped #po{display:none}
   $("#wpk").addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); $("#wpk").hidden = true; $("#wpick").focus(); }
     else if (e.key === "Enter" && e.target.id === "wpq") { const f = $("#wpb [data-id]"); if (f) wpPick(f.dataset.id); } });
   document.addEventListener("click", e => { if (!e.target.closest("#wpk")) $("#wpk").hidden = true; });
-  $("#wsel").onchange = async () => { if ($("#wsel").value === "+new") { const n = (await ask("Name for your new list:", "List " + W.lists.length) || "").trim(); if (n) { wlNew(n, []); hint("Created " + n + ". Add stocks with the box above or + on any list"); } wlDraw(); return; }
-    W.cur = $("#wsel").value; if (!RLB[W.cur]) W.own = W.cur; wlSave(); wlDraw(); $("#wlist").scrollTop = 0; };
-  $("#wpadd").onclick = e => { e.stopPropagation(); impOpen("add"); };
-  $("#wpaste").onclick = e => { e.stopPropagation(); zerOpen(wlOwn()); };
   $("#wadd").onclick = () => { const b = $(".wladd"); b.hidden = !b.hidden; $("#wadd").classList.toggle("on", !b.hidden); $("#wadd").setAttribute("aria-expanded", !b.hidden); if (!b.hidden) $("#wq").focus(); };
   $("#wq").addEventListener("keydown", e => { if (e.key === "Escape" && !$("#wq").value) { $(".wladd").hidden = true; $("#wadd").classList.remove("on"); } });
   $("#wst").onclick = e => { e.stopPropagation(); lpOpen(SYM, $("#wst")); };
-  MM.attachSearch($("#wq"), r => { const l = wlOwn(); if (!wlSyms(l).includes(r.s)) { wlSet(l, wlSyms(l).concat(r.s)); hint(`Added ${r.s} to ${l.name}`); } wlDraw(); });
+  MM.attachSearch($("#wq"), r => { const l = wlOwn(); if (wlSyms(l).includes(r.s)) hint(`${r.s} is already in ${l.name}`, 3500); else { const o = inOther(r.s, l.id); wlSet(l, wlSyms(l).concat(r.s)); hint(`Added ${r.s} to ${l.name}` + (o.length ? ` · also in ${o.join(", ")}` : ""), o.length ? 4500 : 2400); } wlDraw(); });
   $("#wlist").addEventListener("click", e => { if (e.target.closest("[data-clr2]")) { e.preventDefault(); P.wf = { d: "", bo: 0, hi: 0, cap: "" }; save(); wlDraw(); } });
   $("#wlist").onclick = async e => { const rm = e.target.closest("[data-rm]"), cp = e.target.closest("[data-cp]");
-    if (rm) { e.stopPropagation(); const l = wlCur(); wlSet(l, wlSyms(l).filter(x => x !== rm.dataset.rm));
-      if (!W.lists.some(o => wlSyms(o).includes(rm.dataset.rm))) { for (const k of ["bp", "sl", "tg", "mj", "eq", "er", "qt"]) if (W[k]) delete W[k][rm.dataset.rm]; wlSave(); }   // gone from every list: forget its buy price and levels
-      wlDraw(); return; }
+    const mt = e.target.closest("[data-wmt]"); if (mt) { e.stopPropagation(); e.preventDefault(); const w = mt.closest(".wer"); w.classList.toggle("open"); mt.textContent = w.classList.contains("open") ? "less ▴" : "more ▾"; return; }
+    const al = e.target.closest("[data-al]"); if (al) { e.stopPropagation(); alRow(al.dataset.al); return; }
+    if (rm) { e.stopPropagation(); const l = wlCur(), s = rm.dataset.rm, old = wlSyms(l).slice(), idx = old.indexOf(s); wlSet(l, old.filter(x => x !== s)); let saved = null;
+      if (!W.lists.some(o => wlSyms(o).includes(s))) { saved = {}; for (const k of ["bp", "sl", "tg", "mj", "eq", "er", "qt"]) if (W[k] && W[k][s] !== undefined) { saved[k] = W[k][s]; delete W[k][s]; } wlSave(); }   // gone from every list: forget its buy price and levels (Undo brings them back)
+      wlDraw(); undoToast(`Removed ${s} from ${l.name}`, () => { const a = wlSyms(l).filter(x => x !== s); a.splice(idx < 0 ? a.length : Math.min(idx, a.length), 0, s); wlSet(l, a);
+        if (saved) { for (const k in saved) { W[k] = W[k] || {}; W[k][s] = saved[k]; } wlSave(); } wlDraw(); hint("Restored " + s); }); return; }
     if (cp) { e.stopPropagation(); lpOpen(cp.dataset.cp, cp); return; }
     if (e.target.closest("[data-copyall]")) { const l = wlCur(), n = (await ask("Name for your copy:", l.name) || "").trim(); if (!n) return;
       wlNew(n, wlShown()); wlDraw(); hint(`Copied ${wlShown().length} stocks to your list “${n}”`); return; }
