@@ -365,6 +365,7 @@ body.popped #po{display:none}
 :root[data-theme="dark"] .hint{background:#e8ebef;color:#111418}
 :root[data-theme="dark"] .wbo,:root[data-theme="dark"] .boinfo{background:#14281f;color:#5fdca5}
 .cpage{background:var(--bg,#f6f7f9);border-top:1px solid var(--line)}.cpage .cph{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:800;font-size:14px;background:var(--card,#fff);border-bottom:1px solid var(--line)}.cpage .cph a{margin-left:auto;font-weight:600;font-size:12.5px;color:var(--mint-d,#2f7a40);text-decoration:none}
+.cgo{position:fixed;right:14px;bottom:14px;z-index:50;display:flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card,#fff);color:var(--ink,#0f172a);font:700 13px/1 inherit;box-shadow:0 6px 18px rgba(15,23,42,.18);cursor:pointer}.cgo:hover{background:var(--mint-d,#2f7a40);color:#fff}body.popped .cgo{display:none}@media(max-width:900px){.cgo{bottom:44px}}@media(max-width:600px){.cgo{right:10px;bottom:96px;padding:8px 12px;font-size:12px}}
 .cpage iframe{display:block;width:100%;border:0;height:900px;background:transparent}body.popped .cpage{display:none}
 #ipop .lens{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}#ipop .it .lens button{min-width:34px;padding-left:6px;padding-right:6px}
 .epop{position:fixed;z-index:70;width:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 70px);overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(15,23,42,.25);padding:10px 12px;font-size:13px}
@@ -387,6 +388,7 @@ body.popped #po{display:none}
     <label class="fs"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Change stock…" autocomplete="off" aria-label="Pick a stock to chart"></label>
     <div class="sym"><div class="nm" id="nm">–</div><div class="px" id="px"></div><button class="bt wst" id="wst" title="Add to watchlist (Alt+W)">☆</button></div>
+    <a class="bt hide-sm" id="cpl" href="../s/" target="_blank" rel="noopener" title="Open this stock's full company page in a new tab" style="text-decoration:none;color:inherit;white-space:nowrap">Company ↗</a>
     <span class="seg" id="tf" aria-label="Candle size"><button data-p="d" title="Daily candles">D</button><button data-p="w" title="Weekly candles">W</button><button data-p="m" title="Monthly candles">M</button></span>
     <select class="bt" id="ty" aria-label="Chart type" title="Chart type">
       <option value="candle_solid">Candles</option><option value="candle_stroke">Hollow candles</option><option value="heikin">Heikin Ashi</option>
@@ -448,6 +450,7 @@ body.popped #po{display:none}
   <div class="kd" id="kd" hidden><input id="kq" aria-label="Type a stock name, or a candle size like 1D, 1W, 1M" autocomplete="off" spellcheck="false"><div class="kl" id="kl"></div><div class="kh" id="kh"></div></div>
 </main>
 <section class="cpage" id="cpage"><div class="cph"><span id="cpt">Company page</span><a id="cpo" href="../s/" target="_blank" rel="noopener">Open full page ↗</a></div><iframe id="cframe" title="Company page" loading="lazy"></iframe></section>
+<button class="cgo" id="cgo" type="button" title="Jump to this stock's company page below the chart">Company page ↓</button>
 <div class="hlp" id="hlp" hidden><div class="box" id="hlpb"></div></div>
 <script>
 (function () {
@@ -2333,12 +2336,18 @@ body.popped #po{display:none}
   const first = [...qs.keys()].find(k => k === k.toUpperCase() && k.length > 0) || qs.get("s") || localStorage.getItem("mmk_last") || "RELIANCE";
   { const m = /^(\d{0,2})([dwm])$/i.exec(qs.get("tf") || ""); if (m) { PER = m[2].toLowerCase(); SPAN = Math.max(1, +m[1] || 1); } }
 
+  // floating button: jump down to the company page (and back up); never scrolls by itself
+  { const b = document.getElementById("cgo"), cp = document.getElementById("cpage");
+    const down = () => cp.getBoundingClientRect().top < innerHeight * 0.5;
+    const upd = () => { b.textContent = down() ? "↑ Chart" : "Company page ↓"; };
+    b.addEventListener("click", () => { if (down()) window.scrollTo({ top: 0, behavior: "smooth" }); else cp.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    window.addEventListener("scroll", upd, { passive: true }); upd(); }
   // company page under the chart
   { let t = 0, cur = ""; const fr = document.getElementById("cframe");
     window.addEventListener("message", e => { if (e.source === fr.contentWindow && e.data && e.data.mmh) fr.style.height = Math.max(400, e.data.mmh) + "px"; });
     window.mmCompany = sym => { if (sym === cur) return; cur = sym; clearTimeout(t); t = setTimeout(() => {
       fr.src = "../s/?" + encodeURIComponent(sym) + "&embed=1"; document.getElementById("cpt").textContent = sym + " · company page";
-      document.getElementById("cpo").href = "../s/?" + encodeURIComponent(sym); }, 500); }; }
+      document.getElementById("cpo").href = document.getElementById("cpl").href = "../s/?" + encodeURIComponent(sym); }, 500); }; }
   const _go = go; go = (s, p) => { try { localStorage.setItem("mmk_last", String(s).toUpperCase()); } catch (e) {} try { mmCompany(String(s).toUpperCase().trim()); } catch (e) {} return _go(s, p); };
   requestAnimationFrame(() => { fit(); go(first); });
 })();
