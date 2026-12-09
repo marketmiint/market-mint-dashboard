@@ -2165,10 +2165,10 @@ body.popped #po{display:none}
   function findStocks(q) {
     q = q.trim().toUpperCase(); if (!q || !IDX) return [];
     const words = q.split(/\s+/), out = [];
-    for (const r of IDX.list) { const s = r.s, n = (r.n || "").toUpperCase(), nw = n.split(/[\s&.,()-]+/); let sc = -1;
+    for (const r of IDX.list.concat(MMChart.idxRows())) { const s = r.s, n = (r.n || "").toUpperCase(), nw = n.split(/[\s&.,()-]+/); let sc = -1;
       if (s === q) sc = 1000; else if (s.startsWith(q)) sc = 600 - s.length; else if (n.startsWith(q)) sc = 500;
       else if (words.every(w => s.includes(w) || nw.some(x => x.startsWith(w)))) sc = 200;
-      if (sc >= 0) out.push([sc + Math.log10((r.m || 1) + 1) * 10, r]); }
+      if (sc >= 0) out.push([sc + Math.log10((r.m || 1) + 1) * 10 + (r.idx ? 60 : 0), r]); }
     return out.sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]);
   }
   function parseTf(v) {
