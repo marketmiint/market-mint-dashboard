@@ -2034,6 +2034,7 @@ body.popped #po{display:none}
     const m = $("#imp"), L = (tg && !tg.ro) ? tg : zerList(), LN = L ? L.name : "PORTFOLIO"; IMPF = [];
     m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Paste into ${esc(LN)}</h3>
       <div class="sub">Open your list in Zerodha (Console holdings or Kite watchlist), Equentis or MarketsMojo, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>C</kbd>, and paste below. Only stock names, quantity and buy price are kept, and nothing changes until you press Update.${W.zu ? `<br>Last updated: ${esc(W.zu)}` : ""}</div>
+      <div class="sub" style="font-size:10px;opacity:.7">Paste reader: Zerodha · MarketsMojo · Equentis (version 9 Dec, 3)</div>
       <textarea id="ztxt" class="ztxt" placeholder="Paste the copied page here" aria-label="Paste your Zerodha page here"></textarea>
       <div class="stat" id="istat" role="status"></div><div id="zout"></div>
       <div class="row"><button class="bt pri" id="zgo" disabled>Update ${esc(LN)}</button><button class="bt" id="zno">Cancel</button>${L && undoFor(L) ? `<button class="bt" id="zundo">Undo last update</button>` : ""}</div>`;
