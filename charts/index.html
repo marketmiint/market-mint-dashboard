@@ -1539,7 +1539,9 @@ body.popped #po{display:none}
   if (!W || !Array.isArray(W.lists)) W = { cur: "main", sort: "chg", lists: [] };      // new visitors: best % change first in every list
   if (W.sort === "px") W.sort = "chg"; else if (W.sort === "pxup") W.sort = "chgup";
   if (!W.lists.find(l => l.id === "main")) W.lists.unshift({ id: "main", name: "My watchlist" });
-  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, mj: W.mj || {}, eq: W.eq || {}, er: W.er || {}, qt: W.qt || {}, zu: W.zu || "", lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
+  // 9 Dec: the Equentis entry mark is the LOWER end of the buy range (it used to be the recommendation-day price); fix stocks pasted earlier, once
+  if (W.er && W.erv !== 2) { W.eq = W.eq || {}; for (const k in W.er) if (W.er[k] && W.er[k].bl) W.eq[k] = W.er[k].bl; W.erv = 2; }
+  const wlSave = () => { try { localStorage.setItem(WK, JSON.stringify({ cur: W.cur, own: W.own || "", sort: W.sort || "", bp: W.bp || {}, sl: W.sl || {}, tg: W.tg || {}, mj: W.mj || {}, eq: W.eq || {}, er: W.er || {}, erv: W.erv || 0, qt: W.qt || {}, zu: W.zu || "", lists: W.lists.map(l => l.id === "main" ? { id: "main", name: l.name } : l) })); } catch (e) {} };
   const wlCur = () => W.lists.find(l => l.id === W.cur) || RLB[W.cur] || W.lists[0];
   const wlOwn = () => { const l = wlCur(); return l.ro ? (W.lists.find(x => x.id === W.own) || W.lists[0]) : l; };   // where + / ★ / Alt+W add to
   const wlSyms = l => { if (l.ro) return l.syms; if (l.id === "main") { try { const a = JSON.parse(localStorage.getItem(MAIN) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } } return l.syms || (l.syms = []); };
@@ -2034,7 +2036,7 @@ body.popped #po{display:none}
     const m = $("#imp"), L = (tg && !tg.ro) ? tg : zerList(), LN = L ? L.name : "PORTFOLIO"; IMPF = [];
     m.innerHTML = `<button class="bt x" data-ix title="Close" aria-label="Close">×</button><h3>Paste into ${esc(LN)}</h3>
       <div class="sub">Open your list in Zerodha (Console holdings or Kite watchlist), Equentis or MarketsMojo, press <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>A</kbd>, then <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>C</kbd>, and paste below. Only stock names, quantity and buy price are kept, and nothing changes until you press Update.${W.zu ? `<br>Last updated: ${esc(W.zu)}` : ""}</div>
-      <div class="sub" style="font-size:10px;opacity:.7">Paste reader: Zerodha · MarketsMojo · Equentis (version 9 Dec, 4)</div>
+      <div class="sub" style="font-size:10px;opacity:.7">Paste reader: Zerodha · MarketsMojo · Equentis (version 9 Dec, 5)</div>
       <textarea id="ztxt" class="ztxt" placeholder="Paste the copied page here" aria-label="Paste your Zerodha page here"></textarea>
       <div class="stat" id="istat" role="status"></div><div id="zout"></div>
       <div class="row"><button class="bt pri" id="zgo" disabled>Update ${esc(LN)}</button><button class="bt" id="zno">Cancel</button>${L && undoFor(L) ? `<button class="bt" id="zundo">Undo last update</button>` : ""}</div>`;
