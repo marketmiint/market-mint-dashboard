@@ -148,3 +148,8 @@ footer.mmf a{color:var(--mint-d,#0f8f55);text-decoration:none;font-weight:600}
 /* wide screens: fill the header (bigger search, roomier tabs, then labels beside every icon) */
 @media (min-width:1280px){.mmh .hs{flex:0 1 380px;max-width:380px;margin-left:28px}.mmh .tabs{gap:8px;margin-left:20px}}
 @media (min-width:1760px){.mmh .tabs a span{display:inline}.mmh .tabs a{padding:0 14px 0 12px}.mmh .hs{flex-basis:420px;max-width:420px}}
+
+/* search result type tag: Stock / ETF / Index */
+.sugg .r .ty{display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:#eef1f5;color:#4b5563}
+.sugg .r .ty.ETF{background:#e8f1ff;color:#2457c5}.sugg .r .ty.Index{background:#fff1e0;color:#b45309}
+.sugg .r{line-height:1.6}.sugg .r .up,.sugg .r .down{font-size:12px}

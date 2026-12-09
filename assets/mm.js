@@ -134,7 +134,7 @@
     if (!idxPromise) {
       idxPromise = (async () => {
         try {
-          const c = JSON.parse(sessionStorage.getItem("mm-idx2") || "null");
+          const c = JSON.parse(sessionStorage.getItem("mm-idx3") || "null");
           if (c && Date.now() - c.at < 30 * 60 * 1000) return c.d;
         } catch (e) {}
         const raw = await getJSON("index.json");
@@ -142,7 +142,7 @@
         raw.list = raw.rows.map(a => Object.fromEntries(cols.map((k, i) => [k, a[i]])));
         raw.by = {};
         delete raw.rows;
-        try { sessionStorage.setItem("mm-idx2", JSON.stringify({ at: Date.now(), d: raw })); } catch (e) {}
+        try { sessionStorage.setItem("mm-idx3", JSON.stringify({ at: Date.now(), d: raw })); } catch (e) {}
         return raw;
       })().then(async d => { d.by = Object.fromEntries(d.list.map(r => [r.s, r]));
         await live(); applyLive("index", d); liveObjs.push(["index", d]); return d; });
@@ -176,10 +176,11 @@
     let items = [], on = 0;
     const draw = () => {
       if (!input.value.trim()) { box.hidden = true; return; }
-      box.innerHTML = items.length ? items.map((r, i) => `<a href="${stockUrl(r.s)}" data-i="${i}" class="${i === on ? "on" : ""}">${logo(r.s, r.n, r.lg, "sm")}
-          <span class="l"><b>${esc(r.n)}</b><small>${esc(r.s)} · ${esc(r.i || "")}</small></span>
-          <span class="r">${r.p != null ? inr(r.p) : ""}<br><span class="${cls(r.c)}">${pct(r.c, 2)}</span></span></a>`).join("")
-        : `<div class="empty">No NSE company matches “${esc(input.value)}”.</div>`;
+      box.innerHTML = items.length ? items.map((r, i) => { const t = r.idx ? "Index" : r.t || "Stock";
+          return `<a href="${stockUrl(r.s)}" data-i="${i}" class="${i === on ? "on" : ""}">${logo(r.s, r.n, r.lg, "sm")}
+          <span class="l"><b>${esc(r.n)}</b><small>${esc(r.s)}${t === "Index" ? "" : " · NSE"}${r.i ? " · " + esc(r.i) : ""}</small></span>
+          <span class="r"><em class="ty ${t}">${t}</em>${r.p != null ? `<br>${inr(r.p)} <span class="${cls(r.c)}">${pct(r.c, 2)}</span>` : ""}</span></a>`; }).join("")
+        : `<div class="empty">No NSE stock, ETF or index matches “${esc(input.value)}”.</div>`;
       if (innerWidth <= 760) box.style.top = Math.round(input.getBoundingClientRect().bottom + 8) + "px";
       box.hidden = false;
     };

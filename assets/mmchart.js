@@ -44,7 +44,7 @@
     NIFTYPSUBANK: ["Nifty PSU Bank", "NIFTY PSU BANK"], NIFTYFINSERV: ["Nifty Financial Services", "NIFTY FINANCIAL SERVICES"],
     NIFTYINFRA: ["Nifty Infrastructure", "NIFTY INFRASTRUCTURE"], NIFTYPSE: ["Nifty PSE", "NIFTY PSE"],
     NIFTYMNC: ["Nifty MNC", "NIFTY MNC"], INDIAVIX: ["India VIX", "INDIA VIX"] };
-  const idxRows = () => Object.keys(INDICES).map(k => ({ s: k, n: INDICES[k][0] + " (index)", i: "Index", idx: 1 }));
+  const idxRows = () => Object.keys(INDICES).map(k => ({ s: k, n: INDICES[k][0], i: "", t: "Index", idx: 1 }));
   // Bad prices in the raw history: (1) a bar that jumps and snaps back within 4 days is a bad print: dropped;
   // (2) a lasting jump near a split / bonus / consolidation ratio is an adjustment that never happened: older bars are rescaled
   // so the chart is continuous (volume untouched). NSE price bands are <= 20% so only a 30%+ day is ever touched.
