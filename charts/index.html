@@ -386,11 +386,13 @@ body.popped #po{display:none}
 .epop .n{font-size:11.5px;color:var(--muted)}.epop .up{color:var(--up)}.epop .down{color:var(--down)}.epop input[type=range]{flex:1;min-width:0;margin:0}.epop .s{display:flex;align-items:center;gap:6px;margin-top:6px}
 .epop label.dl{border-top:0;padding-top:4px;font-size:12px;color:var(--muted)}
 .epop label{display:flex;gap:7px;align-items:center;padding-top:7px;border-top:1px solid var(--line);cursor:pointer}
+/* the stock search sits near the left edge: open its list to the right, not off the screen */
+@media (min-width:761px){label.fs>.sugg{left:0;right:auto}}
 </style>
 </head>
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
-<script src="../assets/mm.js?v=e062fea2"></script>
+<script src="../assets/mm.js?v=70b54371"></script>
 <script src="../assets/mmsync.js?v=eabadd16"></script>
 <script src="../assets/mmchart.js?v=f7162288"></script>
 <script src="../assets/klc.js"></script>
@@ -1817,7 +1819,7 @@ body.popped #po{display:none}
       wlSet(to, wlSyms(to).concat(LPS)); wlSet(cur, wlSyms(cur).filter(x => x !== LPS)); $("#lpk").hidden = true; wlDraw(); hint(`Moved ${LPS} to ${to.name}`); } });
   document.addEventListener("click", e => { if (!e.target.closest("#lpk")) $("#lpk").hidden = true; });
   // downloads: TradingView watchlist (.txt, import it in TradingView: watchlist menu → Import list) and a spreadsheet (.csv)
-  const tvSym = s => "NSE:" + s.replace(/[&-]/g, "_");
+  const tvSym = s => ((IDX && IDX.by && IDX.by[s] && IDX.by[s].x) || "NSE") + ":" + s.replace(/[&-]/g, "_");
   const dl = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
   const fnm = n => (n.replace(/[^\w\- ]+/g, " ").trim().replace(/\s+/g, "_") || "watchlist");
   const csvQ = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
@@ -2321,7 +2323,7 @@ body.popped #po{display:none}
       $("#kh").innerHTML = !t ? "Candle size: a number and <b>D</b>, <b>W</b>, <b>M</b> or <b>Y</b>. <kbd>1D</kbd> daily · <kbd>2W</kbd> two weeks · <kbd>3M</kbd> three months · <kbd>1Y</kbd> yearly"
         : t.err ? esc(t.err) : `Press <kbd>Enter</kbd> for <b>${tfName(t.p, t.n)}</b> candles`; return; }
     kItems = findStocks(v); kOn = Math.min(kOn, Math.max(0, kItems.length - 1));
-    $("#kl").innerHTML = kItems.map((r, i) => { const x = pxOf(r.s); return `<div class="ki ${i === kOn ? "on" : ""}" data-i="${i}"><b>${esc(r.s)}</b><span>${esc(r.n)}${r.i ? " · " + esc(r.i) : ""}</span><em style="font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:${r.idx ? "#fff1e0;color:#b45309" : r.t === "ETF" ? "#e8f1ff;color:#2457c5" : "#eef1f5;color:#4b5563"}">${r.idx ? "Index" : r.t || "Stock"}</em>
+    $("#kl").innerHTML = kItems.map((r, i) => { const x = pxOf(r.s); return `<div class="ki ${i === kOn ? "on" : ""}" data-i="${i}"><b>${esc(r.s)}</b><span>${esc(r.n)}${r.i ? " · " + esc(r.i) : ""}</span><em style="font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:${r.idx ? "#fff1e0;color:#b45309" : r.t === "ETF" ? "#e8f1ff;color:#2457c5" : "#eef1f5;color:#4b5563"}">${r.idx ? "Index" : r.x || r.t || "Stock"}</em>
       <span class="r">${x.p != null ? num(x.p) : ""} <span class="${MM.cls(x.c)}" style="color:inherit">${x.c != null ? `<b class="${MM.cls(x.c)}" style="min-width:0;font-weight:600">${sgn(x.c, 2)}</b>` : ""}</span></span></div>`; }).join("");
     $("#kh").innerHTML = !IDX ? "Loading the stock list…" : kItems.length ? "<kbd>↑</kbd> <kbd>↓</kbd> choose · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close · type <kbd>1D</kbd> <kbd>1W</kbd> <kbd>1M</kbd> for candle size"
       : v ? `No NSE company matches “${esc(v)}”.` : "Type a company name or NSE symbol";
@@ -2423,7 +2425,7 @@ body.popped #po{display:none}
     document.title = `${NAME} chart | Market Mint`;
     showQ();
     $("#nm").innerHTML = "";
-    $("#q").title = `${NAME} · NSE${ROW && ROW.i ? " · " + ROW.i : ""}. Click to change stock.`;
+    $("#q").title = `${NAME} · ${(ROW && ROW.x) || "NSE"}${ROW && ROW.i ? " · " + ROW.i : ""}. Click to change stock.`;
     if (!d) { $("#msg").innerHTML = `No price history for <b>&nbsp;${esc(sym)}&nbsp;</b> yet. Try another stock in the search box.`; $("#px").innerHTML = ""; $("#plb").hidden = true; return; }
     D = { d: d.d.map(x => Object.assign({}, x)), w: d.w.map(x => Object.assign({}, x)) };
     liveMerge(); MM.liveShown && MM.liveShown();

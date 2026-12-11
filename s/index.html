@@ -162,7 +162,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !/^#/.test(a.getAttribute("href")) && !/^javascript:/i.test(a.getAttribute("href"))) a.target = "_top"; }, true);
 }
 </script>
-<script src="../assets/mm.js?v=e062fea2"></script>
+<script src="../assets/mm.js?v=70b54371"></script>
 <script src="../assets/mmchart.js?v=f7162288"></script>
 <main class="wrap" id="app"><div class="skel">Loading…</div></main>
 
@@ -204,7 +204,9 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   const pxHtml = px => `<span class="p">${inr(px.last)}</span>
           <span class="c ${cls(px.chg)}">${pct(px.chg, 2)} <span class="muted" style="font-weight:500">${px.live ? "today" : "on the day"}</span></span>
           <small>${px.live ? `<span style="color:var(--up);font-weight:700">● Live</span> · ${px.live}` : "Close of " + fmtDate(px.d)}</small>`;
+  let BSEX = false;                  // a share that trades only on BSE (the NSE company itself)
   function render(c) {
+    BSEX = c.ex === "BSE";
     MM.onLive(() => { const e = document.getElementById("pxb"); if (e && c.px) e.innerHTML = pxHtml(c.px); });
     setTimeout(() => starBtn(c.sym), 0);
     if (MM.updated && c.px && c.px.d) MM.updated(c.px.d);
@@ -226,7 +228,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     app.innerHTML = `
       <div class="top">
         <div class="tl">${web ? `<a href="${web}" target="_blank" rel="noopener" title="Company website">${MM.logo(c.sym, c.name, c.lg, "lgx")}</a>` : MM.logo(c.sym, c.name, c.lg, "lgx")}<div class="tn"><h1>${web ? `<a class="weblink" href="${web}" target="_blank" rel="noopener" title="Open company website">${esc(c.name)}</a>` : esc(c.name)}</h1>
-          <div class="tags"><span class="tag">NSE: ${esc(c.sym)}</span>${c.cap ? `<span class="tag">${c.cap} cap</span>` : ""}${c.next ? `<span class="tag" style="color:var(--teal)">Results ${fmtDate(c.next)}</span>` : ""}</div>
+          <div class="tags"><span class="tag"${BSEX ? ` title="This share trades only on BSE: an exchange cannot list on itself."` : ""}>${BSEX ? "BSE" : "NSE"}: ${esc(c.sym)}</span>${c.cap ? `<span class="tag">${c.cap} cap</span>` : ""}${c.next ? `<span class="tag" style="color:var(--teal)">Results ${fmtDate(c.next)}</span>` : ""}</div>
           <div class="px" id="pxb">${pxHtml(px)}</div></div></div>
         <div class="tr">
           <div class="acts"><button class="btn" id="star" type="button" aria-pressed="false">☆ Watchlist</button><button class="btn" id="fullc" type="button">Full chart ⤢</button></div>
@@ -261,7 +263,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
           ${growthPanel(h.cagr, k, h.quarters)}
         </div>
       </section>
-      <div id="qstrip" class="qstrip hid"><div><span>P/E</span><b>${peT(peNow)}</b></div><div><span>P/E vs 5Y median</span><b id="qmed">–</b></div><div><span>ROE</span><b>${pct(k.roe, 1, false)}</b></div><div><span>ROCE</span><b>${pct(k.roce, 1, false)}</b></div><div><span>Debt / equity</span><b>${x(k.de, 2)}</b></div><div><span>OPM (last qtr)</span><b>${opmL == null ? "–" : opmL.toFixed(1) + "%"}</b></div><div><span>Net margin (12m)</span><b>${marg == null ? "–" : pct(marg, 1, false)}</b></div></div>
+      <div id="qstrip" class="qstrip hid"><div><span>P/E</span><b>${peT(peNow)}</b></div><div><span>P/E vs 5Y median</span><b id="qmed"${BSEX ? ` data-why="No 5-year median yet: this share listed on BSE less than a year ago."` : ""}>–</b></div><div><span>ROE</span><b>${pct(k.roe, 1, false)}</b></div><div><span>ROCE</span><b>${pct(k.roce, 1, false)}</b></div><div><span>Debt / equity</span><b>${x(k.de, 2)}</b></div><div><span>OPM (last qtr)</span><b>${opmL == null ? "–" : opmL.toFixed(1) + "%"}</b></div><div><span>Net margin (12m)</span><b>${marg == null ? "–" : pct(marg, 1, false)}</b></div></div>
       <section id="results" class="panel">${quarterly(h)}${resultsPosted(c.results, c.next, c.name)}</section>
       <section id="pl" class="panel">${yearly(h, c.annual)}</section>
       <section id="seg" class="panel nodata"></section>
@@ -296,7 +298,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const cmarks = [], clines = [];
     (c.orders || []).forEach(o => o.date && cmarks.push({ date: String(o.date).slice(0, 10), kind: "order", text: (o.st === "cancelled" ? "Cancelled order" : "Order") + (o.value_cr ? " " + crs(o.value_cr) : "") }));
     (c.results || []).forEach(o => o.filed && cmarks.push({ date: String(o.filed).slice(0, 10), kind: "result", text: "Result" + (o.rating ? " · " + MM.rtName(o.rating) : "") }));
-    const copt = { sym: c.sym, name: c.name, ex: "NSE", lines: clines, marks: cmarks, range: "1Y" };
+    const copt = { sym: c.sym, name: c.name, ex: c.ex || "NSE", lines: clines, marks: cmarks, range: "1Y" };
     const fallback = () => { const m = document.getElementById("mmchart"); if (m) m.remove();
       document.getElementById("pxhd").style.display = ""; document.getElementById("chart").hidden = false; draw("1Y");
       const f = document.getElementById("fullc"); if (f) f.hidden = true; };
@@ -465,6 +467,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     const qs = ((c.hist || {}).quarters || []).filter(x => x.q && x.sales > 0).sort((a, b) => a.q < b.q ? -1 : 1).slice(-20);
     const one = sg && sg.single, nm = esc(c.name || c.sym);
     const note = one ? `${nm} reports a single business segment in its filings, so there is no split to show. Total revenue by quarter is shown instead.`
+      : BSEX ? `Business segments are not collected for ${nm}: this share trades only on BSE. Total revenue by quarter is shown instead.`
       : `${nm}'s filings on NSE do not carry a business-segment split (or it has not been collected yet). Total revenue by quarter is shown instead.`;
     let chart = "";
     if (qs.length >= 2) {
@@ -603,7 +606,8 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     if (all.length < 30) { host.innerHTML = `<div class="empty">Not enough price and EPS history to draw this.</div>`; return; }
     let cur_rg = "Max"; peRedraw = () => draw(cur_rg);
     { const from5 = all[all.length - 1].t - 5 * 365, v5 = all.filter(p => p.t >= from5).map(p => p.pe).sort((a, b) => a - b), m5 = v5[Math.floor((v5.length - 1) / 2)], c5 = all[all.length - 1].pe, qm = document.getElementById("qmed");
-      if (qm && m5) qm.innerHTML = `<span class="${c5 > m5 ? "down" : "up"}">${pct((c5 / m5 - 1) * 100)}</span> <span class="muted" style="font-size:12px;font-weight:500">(median ${m5.toFixed(0)}×)</span>`; }
+      if (qm && BSEX && all[all.length - 1].t - all[0].t < 365) qm.dataset.why = "No 5-year median yet: this share listed on BSE less than a year ago.";
+      else if (qm && m5) qm.innerHTML = `<span class="${c5 > m5 ? "down" : "up"}">${pct((c5 / m5 - 1) * 100)}</span> <span class="muted" style="font-size:12px;font-weight:500">(median ${m5.toFixed(0)}×)</span>`; }
     const draw = rg => {
       cur_rg = rg;
       const yrs = { "1Y": 1, "3Y": 3, "5Y": 5, "10Y": 10, "Max": 99 }[rg], from = all[all.length - 1].t - yrs * 365;
@@ -756,7 +760,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   // Screener-style P&L rows (oldest column first). per = [{label, d, yoy, qoq, y3, old}]; arrows open the extra rows under a line.
   const sameBasis = (a, b) => a && b && (a.nature || null) === (b.nature || null) ? b : null;   // growth is only worked out between filings of the same kind
   const esc4 = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  const whyAttr = w => ` data-why="${esc4("January–March is blank: " + w + ".")}"`;
+  const whyAttr = w => ` data-why="${esc4(/^Only /.test(w) ? w : "January–March is blank: " + w + ".")}"`;
   function pnlBody(per, quarterly, bank, lend) {
     const last = per.length ? per[per.length - 1].d : {};
     const L = bank || !!lend;   // lenders are flagged by the server (finance industries only), not guessed from interest cost
@@ -846,7 +850,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       <div class="tscroll qtable pln" id="qtn" data-g="y"><table>${thead}<tbody>${rows}</tbody></table></div>
       <div class="tscroll qtable hid" id="qtp"><table>${thead}<tbody>${prows}</tbody></table></div>
       ${qs.length > 12 ? `<button class="more" id="qmore">Show all ${real} quarters</button>` : ""}
-      <div class="note">${h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, revenue = interest earned, financing profit = profit before provisions (after other income) and expenses = operating expenses. For NBFCs and other lenders, financing profit = revenue minus interest and other expenses (before other income and depreciation). For insurers, operating profit = profit before tax and other income (after interest cost)."}${qs.some(x => x.calc && /-03-/.test(x.q)) ? " C on a March quarter = the company's full-year filing minus its April to December quarters (NSE has no separate January–March filing)." : ""}${qs.some(x => x.calc && /-09-/.test(x.q)) ? " C on a September quarter = calculated: the company filed only an April–September total, so this is that total minus April–June (EPS is the same share of the half-year EPS)." : ""}${h.eps_adj ? " EPS from before a share split or bonus issue is restated to today's share count, so years can be compared." : ""}</div>`;
+      <div class="note">${h.src === "bse" ? "From Yahoo Finance (this share trades only on BSE). For Dec 2025 and Mar 2026 only net profit and EPS are filled, from the company's press release. Operating profit is after depreciation. " : h.src === "yahoo" ? "From Yahoo Finance: this company has no NSE results filings (BSE-only or newly listed), so only the latest quarters are shown and operating profit is after depreciation. " : "From the company's NSE results filings. Consolidated figures where the company files them, else standalone. For banks, revenue = interest earned, financing profit = profit before provisions (after other income) and expenses = operating expenses. For NBFCs and other lenders, financing profit = revenue minus interest and other expenses (before other income and depreciation). For insurers, operating profit = profit before tax and other income (after interest cost)."}${qs.some(x => x.calc && /-03-/.test(x.q)) ? " C on a March quarter = the company's full-year filing minus its April to December quarters (NSE has no separate January–March filing)." : ""}${qs.some(x => x.calc && /-09-/.test(x.q)) ? " C on a September quarter = calculated: the company filed only an April–September total, so this is that total minus April–June (EPS is the same share of the half-year EPS)." : ""}${h.eps_adj ? " EPS from before a share split or bonus issue is restated to today's share count, so years can be compared." : ""}</div>`;
   }
 
 
@@ -950,7 +954,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   const KIND = { div: ["Dividend", "div"], split: ["Split", "split"], bonus: ["Bonus", "split"], rights: ["Rights issue", "other"], buyback: ["Buyback", "other"], other: ["", "other"] };
   function actions(E, c) {
     const a = ((E && E.a) || []).slice().sort((x, y) => y.d < x.d ? -1 : 1);
-    if (!a.length) return `<h2>Corporate actions</h2><div class="empty">No dividends, splits, bonuses, buybacks or demergers found in NSE records.</div>`;
+    if (!a.length) return `<h2>Corporate actions</h2><div class="empty">${BSEX ? "Not collected: our dividend and split records come from NSE listings, and this share trades only on BSE." : "No dividends, splits, bonuses, buybacks or demergers found in NSE records."}</div>`;
     const divs = a.filter(x => x.k === "div" && x.amt != null), yr = new Date(); yr.setFullYear(yr.getFullYear() - 1);
     const last12 = divs.filter(x => new Date(x.d) >= yr).reduce((s, x) => s + x.amt, 0), px = (c.px || {}).last;
     const cnt = k => a.filter(x => (KIND[x.k] || KIND.other)[1] === k).length;
@@ -991,6 +995,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
     ((c.hist && c.hist.quarters) || []).forEach(x => { qm[x.q] = qm[x.q] || { p: x.q }; });
     const hq = new Set(((c.hist && c.hist.quarters) || []).map(x => x.q)); Object.values(qm).forEach(x => { x.hs = hq.has(x.p); });
     const qs = Object.values(qm).sort((x, y) => y.p < x.p ? -1 : 1);
+    if (BSEX) return `<h2>Documents</h2><div class="empty">Not collected: this share trades only on BSE. See the <a href="https://www.nseindia.com" target="_blank" rel="noopener">company's own website</a> for results and annual reports.</div>`;
     if (!qs.length && !ar.length) return `<h2>Documents</h2><div class="empty">No documents found on NSE for this company.</div>`;
     const btn = (u, t) => u ? `<a class="db" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="db off0">${t}</span>`;
     const lnk = (u, t) => u ? `<a class="tl" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="tl na">${t}</span>`;
@@ -1005,7 +1010,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
   }
 
   function holding(shp, pledge) {
-    if (!(shp && shp.length)) return `<h2>Shareholding</h2><div class="empty">Not available for this company.</div>`;
+    if (!(shp && shp.length)) return `<h2>Shareholding</h2><div class="empty">${BSEX ? "Not available: this share trades only on BSE and our free data does not include its shareholding." : "Not available for this company."}</div>`;
     const last = shp.find(s => s.split) || shp[0];
     const sp = last.split || { prom: last.prom, public: last.prom != null ? 100 - last.prom : null };
     const other = Math.max(0, (sp.public || 0) - (sp.fii || 0) - (sp.dii || 0));
@@ -1035,7 +1040,7 @@ if (self !== top && /[?&]embed=1\b/.test(location.search)) {
       os.push({ date: x.d, client: "", work: x.tx || "Order win", value_cr: x.v, fx: x.fx, hi: x.hi, pdf: x.pdf, dup: x.dup, source: x.u && x.u !== "-" ? x.u : "" });
     });
     os.sort((x, y) => String(y.date) < String(x.date) ? -1 : 1);
-    if (!os.length) return `<h2>Order wins</h2><div class="empty">NSE has no order announcements on record for this company, from 2005 to today. Only companies that announce orders to the exchange have entries here.</div>`;
+    if (!os.length) return `<h2>Order wins</h2><div class="empty">${BSEX ? "Order wins are collected only from NSE announcements, and this share trades only on BSE." : "NSE has no order announcements on record for this company, from 2005 to today. Only companies that announce orders to the exchange have entries here."}</div>`;
     const tot = os.reduce((s, o) => s + (o.st === "cancelled" || o.dup ? 0 : o.value_cr || 0), 0);
     return `<h2>Order wins <small>${os.length} since ${String(os[os.length - 1].date || "").slice(0, 4)} · ${crs(tot)} in all${os.some(o => o.st === "cancelled") ? ` · ${os.filter(o => o.st === "cancelled").length} cancelled, not counted` : ""}</small></h2>
       ${(() => { const ys = [...new Set(os.map(o => String(o.date).slice(0, 4)))]; return ys.length > 1 ? `<div class="fyt" id="oyr"><button class="fyb on" data-oy="all">All ${os.length}</button>${ys.map(y => `<button class="fyb" data-oy="${y}">${y}</button>`).join("")}</div>` : ""; })()}
