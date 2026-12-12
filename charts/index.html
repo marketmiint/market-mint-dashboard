@@ -392,8 +392,10 @@ body.popped #po{display:none}
 </head>
 <body data-root="../" class="cpg">
 <script>document.body.classList.add("full"); if (/[?&]full=1\b/.test(location.search)) document.body.classList.add("popped");</script>
-<script src="../assets/mm.js?v=70b54371"></script>
+<script src="../assets/mm.js?v=915da6a1"></script>
 <script src="../assets/mmsync.js?v=eabadd16"></script>
+<script>window.MM_ANGEL_URL = "https://130-210-118-211.nip.io";</script>
+<script src="../assets/mmangel.js?v=8096043d"></script>
 <script src="../assets/mmchart.js?v=f7162288"></script>
 <script src="../assets/klc.js"></script>
 <main class="cp" id="cp">
@@ -780,6 +782,7 @@ body.popped #po{display:none}
   });
   window._mmk = chart;   // for debugging in the console
 
+  window.MMAngel && MMAngel.watch(() => [SYM]);   // owner-only Angel One ticks for the stock on screen (idle until a server URL is set)
   // ---------- data: our chart files (daily back to listing; old files may still have weekly w) + live price
   let SYM = "", NAME = "", ROW = null, D = null, EV = null, PER = P.tf, SPAN = Math.max(1, +P.sp || 1), BARS = [];
   const UNIT = { d: "day", w: "week", m: "month" };

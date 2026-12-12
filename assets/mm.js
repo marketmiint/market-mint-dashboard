@@ -125,6 +125,14 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) pollLive(); });
   }
   const onLive = f => liveSubs.push(f);
+  // faster prices from outside (mmangel.js: owner-only Angel One ticks) patch the live data in place and redraw the page
+  function pushLive(patch) {
+    if (!liveD) return false;
+    try { patch(liveD); } catch (e) { return false; }
+    liveObjs.forEach(([k, o]) => applyLive(k, o));
+    liveSubs.forEach(f => { try { f(liveD); } catch (e) { console.error(e); } });
+    return true;
+  }
   // pages that patch live prices themselves (Breakout Desk) call this to show the header tag and keep polling
   function liveShown() { liveUsed = true; badge(); startPoll(); }
 
@@ -611,7 +619,7 @@
   const noPdf = u => /REG30_PARA_B[^/]*\.xml$/i.test(u || "") ? `<span class="nopdf" style="display:inline-block;align-self:center;font-size:12px;font-weight:500;color:var(--muted)" title="The company's PDF letter has not been matched to this order yet, so the link opens NSE's raw data file, which looks like code.">No PDF letter yet: opens NSE's data file</span>` : "";
   window.MM = { noPdf, ost, strip, resizable, rtName, rtPill, smallBase, share, shareBtn, toast, ROOT, DATA, TG, esc, inr, crs, pct, cls, capOf, stockUrl, fmtDate, fmtShort, index, getJSON, attachSearch, lineChart, spark,
                 TABS, svg, I, logo, co, STAGE, stagePill, stageOf, updated, earnViews,
-                live, applyLive, onLive, liveOpen, liveShown, _liveNow: () => liveD };
+                live, applyLive, onLive, pushLive, liveOpen, liveShown, _liveNow: () => liveD };
   // Show which filters are on: a filter that differs from its starting value gets a green outline,
   // and a Filters menu button turns green while any filter inside it is changed.
   { const base = new WeakMap(), SEL = "select, input[type=number], input[type=text], input[type=search], input[type=range], input[type=checkbox]";
